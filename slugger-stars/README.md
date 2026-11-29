@@ -1,0 +1,58 @@
+# Slugger Stars
+
+A baseball batting game for phones and computers. Time your swing, smash home
+runs, beat rival teams, win trophies, open reward boxes and level up heroes.
+
+Made only with free tools: plain HTML, CSS and JavaScript, plus the free
+[Three.js](https://threejs.org) library for the 3D ballpark (it's copied into
+`lib/`). There are no downloaded pictures, models or sounds: the players,
+stadium, crowd, fireworks and every sound effect are made by the code itself.
+
+## How to play
+
+- Tap anywhere (or click, or press **Space**) to swing.
+- A ring shrinks around the spot where the ball will cross. Swing when the ring
+  touches the little circle. **Perfect** timing = **home run**.
+- A **red** ring means the pitch is a ball. Don't swing! 4 balls = a free walk.
+- Your turn ends after 3 outs or 10 pitches. Score more runs than the other team
+  in 3 innings to win.
+- Every hit charges your hero's **Super**. Tap the glowing button (or press **S**).
+
+## The loop (why you keep coming back)
+
+| What | Where in the code |
+|------|-------------------|
+| A game takes about 2 minutes: 3 innings, you vs a rival team | `js/match.js` |
+| Win = trophies, coins and a reward box | `finishMatch()` in `js/state.js` |
+| Boxes take time to unlock (1 min to 3 hours), one at a time | `BOXES` in `js/data.js` |
+| A free box every 4 hours, a Star Box for 15 home runs each day | `FREE_BOX_HOURS`, `STARS_FOR_STAR_BOX` |
+| Cards + coins level up heroes | `LEVELS` in `js/data.js` |
+| Trophy Road unlocks new heroes and 6 ballparks with new pitches | `ROAD` and `ARENAS` in `js/data.js` |
+| 3 new daily quests every day | `QUESTS` in `js/data.js` |
+
+## What each file does
+
+| File | What it's for |
+|------|---------------|
+| `index.html` | The page. It loads everything else. |
+| `css/style.css` | The look of buttons, panels and the chunky outlined text. |
+| `js/data.js` | **All the numbers**: timing windows, pitches, ballparks, heroes, boxes, rewards. Change things here first! |
+| `js/match.js` | The baseball rules: balls, strikes, outs, bases and runs. |
+| `js/state.js` | Your progress: trophies, coins, heroes, boxes and quests. Saves itself. |
+| `js/world.js` | The 3D ballpark, crowd, ball flight, camera and fireworks. |
+| `js/characters.js` | Builds the cartoon players out of simple shapes. |
+| `js/portraits.js` | Takes a "photo" of each hero for the cards. |
+| `js/ui.js` | Menus, pop-ups, the scoreboard and Coach Buzz's speech bubbles. |
+| `js/audio.js` | Every sound, made with code. |
+| `js/main.js` | Starts the game and runs the lobby, games and the tutorial. |
+| `tools/balance-test.mjs` | A robot plays thousands of games in a second to check the numbers. Run `node tools/balance-test.mjs`. |
+
+## Try changing something
+
+Open `js/data.js` and find `TIMING`. Make `perfect` bigger (like `0.05`) and
+home runs get much easier. Or add a new hero to `HEROES` with your own colors!
+
+## Running it on your computer
+
+Browsers won't run this from a double-click because of the 3D modules. In this
+folder run `python3 -m http.server` and open http://localhost:8000.
