@@ -1,6 +1,7 @@
 // Takes a "photo" of each hero with a tiny 3D camera, for the cards.
 import * as THREE from 'three';
-import { makePlayer, makeBat } from './characters.js';
+import { makeBat } from './characters.js';
+import { Player } from './players.js';
 
 export function makePortraits(heroes) {
   const out = {};
@@ -16,17 +17,16 @@ export function makePortraits(heroes) {
   const rim = new THREE.DirectionalLight('#93c5fd', 1.6); rim.position.set(-3, 2, -2); scene.add(rim);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   for (const h of heroes) {
-    const p = makePlayer(h.look, {});
+    const p = new Player(h.look, { role: 'batter', bat: makeBat(h.look.bat) });
+    p.carryBat = true; p.batW = 1;
     const s = h.look.size || 1;
-    const u = p.userData;
-    u.arms[0].rotation.set(-2.4, 0, 0.3);
-    const bat = makeBat(h.look.bat); bat.position.set(-0.05, -0.32, 0.02); bat.rotation.set(-1.9, 0, 0.0); u.arms[0].add(bat);
-    p.rotation.y = 0.35; u.head.rotation.y = -0.15;
-    scene.add(p);
-    cam.position.set(0.3 * s, 1.42 * s, 2.15 * s); cam.lookAt(0, 1.2 * s, 0);
+    p.root.rotation.y = -1.15;
+    scene.add(p.root);
+    p.update(0.016);
+    cam.position.set(0.2 * s, 1.55 * s, 2.75 * s); cam.lookAt(0, 1.32 * s, 0);
     r.render(scene, cam);
     out[h.id] = r.domElement.toDataURL('image/png');
-    scene.remove(p);
+    scene.remove(p.root); p.dispose();
   }
   r.dispose();
   try { r.forceContextLoss(); } catch (e) { }

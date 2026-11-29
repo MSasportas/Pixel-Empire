@@ -7,10 +7,12 @@ import { ARENAS, HEROES, RIVAL_TEAMS, PITCHER_NAMES, TIMING, PITCHES } from './d
 import { initAudio, setSound, sfx, roar, crowd } from './audio.js';
 import { makePortraits } from './portraits.js';
 import * as UI from './ui.js';
+import { loadPlayerModel } from './players.js';
 const { $ } = UI;
 
 load();
 setSound(S.data.sound);
+try { await loadPlayerModel(); } catch (e) { console.error(e); const n = $('#title-note'); if (n) n.textContent = 'Could not load the players. Please reload.'; }
 const world = new World($('#c'));
 let shownArena = arenaIndex();
 world.setArena(ARENAS[shownArena]);
@@ -245,7 +247,7 @@ function useSuper() {
   const r = M.useSuper(); M._hinted = false;
   sfx.superGo(); crowd(0.08, 0.1); setTimeout(() => crowd(0.025, 1), 1200);
   world.shake = 0.2; world.excite = 1.2;
-  world.particles.burst(world.batter.position.clone().setY(1.2), 60, ['#fde047', '#f97316', '#fff'], 6, 0.8, -1, 1.0, true);
+  world.particles.burst(world.batter.root.position.clone().setY(1.2), 60, ['#fde047', '#f97316', '#fff'], 6, 0.8, -1, 1.0, true);
   UI.callout(M.hero.superName.toUpperCase() + '!', '', '#fde047');
   if (r.type === 'zoom') {
     setTimeout(() => UI.callout(r.runs ? `+${r.runs} RUN!` : 'Runners move up!', 'sub', '#fff'), 400);

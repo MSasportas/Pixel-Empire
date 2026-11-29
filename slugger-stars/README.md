@@ -5,8 +5,22 @@ runs, beat rival teams, win trophies, open reward boxes and level up heroes.
 
 Made only with free tools: plain HTML, CSS and JavaScript, plus the free
 [Three.js](https://threejs.org) library for the 3D ballpark (it's copied into
-`lib/`). There are no downloaded pictures, models or sounds: the players,
-stadium, crowd, fireworks and every sound effect are made by the code itself.
+`lib/`). The players are the free **Universal Animation Library** mannequin by
+[Quaternius](https://quaternius.com) (CC0, so anyone can use it; see
+`models/LICENSE-Quaternius-CC0.txt`). The code paints them as baseball players
+and gives them a round cartoon head, cap and face. The stadium, crowd,
+fireworks and every sound effect are made by the code itself.
+
+### How the players move
+- **Animation clips** (idle, jog, sprint, celebrate) come with the model. When a
+  player changes from one to another, the two are blended over a fraction of a
+  second, so nobody "snaps" into a new pose.
+- **Baseball moves** (the swing, the pitch, the glove reaching for a catch) are
+  added on top: the code turns the hips and back and moves the hands with
+  "IK", the trick that bends elbows and knees so a hand lands on a target.
+- **The ball uses real physics**: gravity, air drag and spin (so curveballs
+  really curve), thrown at real speeds, then slowed down a bit so you can hit it.
+- **The camera** glides on a spring instead of jumping to new spots.
 
 ## How to play
 
@@ -39,8 +53,10 @@ stadium, crowd, fireworks and every sound effect are made by the code itself.
 | `js/data.js` | **All the numbers**: timing windows, pitches, ballparks, heroes, boxes, rewards. Change things here first! |
 | `js/match.js` | The baseball rules: balls, strikes, outs, bases and runs. |
 | `js/state.js` | Your progress: trophies, coins, heroes, boxes and quests. Saves itself. |
-| `js/world.js` | The 3D ballpark, crowd, ball flight, camera and fireworks. |
-| `js/characters.js` | Builds the cartoon players out of simple shapes. |
+| `js/world.js` | The 3D ballpark, crowd, ball physics, camera and fireworks. |
+| `js/players.js` | Loads the 3D player model, dresses it as a baseball player and animates the swing, pitch and catches. |
+| `js/characters.js` | The bat and the soft round shadows under players. |
+| `models/player.glb` | The free rigged player model with its animations. |
 | `js/portraits.js` | Takes a "photo" of each hero for the cards. |
 | `js/ui.js` | Menus, pop-ups, the scoreboard and Coach Buzz's speech bubbles. |
 | `js/audio.js` | Every sound, made with code. |

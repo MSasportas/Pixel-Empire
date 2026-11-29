@@ -4,7 +4,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makePlayer, makeBat, mat, blob } from './characters.js';
+import { makeBat, mat, blob } from './characters.js';
+import { Player } from './players.js';
 import { TIMING } from './data.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -14,7 +15,21 @@ const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const WALL_R = 104, WALL_H = 3.4;
 const MOUND = V(0, 0.25, -18.4);
 const BATTER_POS = V(-0.82, 0, 0.12);
-export const RELEASE = V(-0.32, 1.95, -17.4);
+const G = 9.81, DRAG = 0.0058; // gravity and air drag on a baseball
+const HIT_SPEED = 1.35;          // hit balls play a bit faster than real time
+// critically damped spring: smooth, no overshoot, no snapping
+// critically damped spring, solved implicitly so it stays smooth and stable even when a frame is slow
+function springTo(x, v, target, w, dt) {
+  const f = 1 + 2 * dt * w, oo = w * w, hoo = dt * oo, hhoo = dt * hoo, det = 1 / (f + hhoo);
+  const nx = x.clone().multiplyScalar(f).addScaledVector(v, dt).addScaledVector(target, hhoo).multiplyScalar(det);
+  const nv = v.clone().addScaledVector(target.clone().sub(x), hoo).multiplyScalar(det);
+  x.copy(nx); v.copy(nv);
+}
+function turnToward(obj, target, k) {
+  const want = Math.atan2(target.x - obj.position.x, target.z - obj.position.z);
+  let d = want - obj.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+  obj.rotation.y += d * Math.min(1, k);
+}
 
 export class World {
   constructor(canvas) {
@@ -34,7 +49,7 @@ export class World {
     this.time = 0;
     this.shake = 0;
     this.camMode = 'lobby';
-    this.camPos = V(0, 2, 6); this.camLook = V(0, 1, -10);
+    this.camPos = V(0, 2, 6); this.camLook = V(0, 1, -10); this.camVel = V(); this.lookVel = V();
     this.followLook = V(); this.followPos = V();
     this.excite = 0;
     this.arenaGroup = null;
@@ -326,54 +341,50 @@ export class World {
     return { mesh: g, draw };
   }
 
-  // ---------------- players ----------------
+  // ---------------- players (real rigged models) ----------------
   setHero(hero) {
-    if (this.batter) { this.scene.remove(this.batter); }
-    const b = this.batter = makePlayer(hero.look, { number: String(hero.number || 7) });
-    const u = b.userData;
-    // bat rig: pivot -> tilt -> bat
-    const pivot = new THREE.Group(); pivot.position.set(0, 0.88, 0.06); u.body.add(pivot);
-    const tilt = new THREE.Group(); pivot.add(tilt);
-    const bat = makeBat(hero.look.bat); tilt.add(bat);
-    u.pivot = pivot; u.tilt = tilt; u.bat = bat;
-    b.add(blob(0.6, 0.3));
-    this.scene.add(b);
+    if (this.batter) { this.scene.remove(this.batter.root); this.batter.dispose(); }
+    const look = { ...hero.look, socks: hero.look.shirt, sleeve: hero.look.trim === '#ffffff' ? hero.look.shirt : hero.look.trim };
+    const b = this.batter = new Player(look, { role: 'batter', bat: makeBat(hero.look.bat) });
+    b.carryBat = true; b.batW = 1;
+    b.root.add(blob(0.7, 0.3));
+    this.scene.add(b.root);
     this.heroLook = hero.look;
     this.poseBatter(this.camMode === 'lobby' ? 'lobby' : 'stance');
   }
   poseBatter(p) {
-    const b = this.batter; if (!b) return; const u = b.userData;
-    if (p === 'lobby') {
-      b.position.set(this.portrait ? 0 : -1.25, 0, -4.2); b.rotation.set(0, this.portrait ? 0 : 0.25, 0);
-      u.pivot.position.set(0.18, 1.0, 0.05); u.pivot.rotation.set(0, 0, 0); u.tilt.rotation.set(-2.5, 0, -0.3);
-    } else {
-      b.position.copy(BATTER_POS); b.rotation.set(0, Math.PI / 2, 0);
-      u.pivot.position.set(0, 0.9, 0.05);
-    }
+    const b = this.batter; if (!b) return;
+    if (p === 'lobby') { b.root.position.set(this.portrait ? 0 : -1.0, 0, -4.4); b.root.rotation.set(0, this.portrait ? -1.2 : -1.05, 0); }
+    else { b.root.position.copy(BATTER_POS); b.root.rotation.set(0, Math.PI / 2, 0); }
+    b.carryBat = true; b.running = null;
+    b.play('Sword_Idle', 0.35);
     this.batterPose = p;
   }
   buildPitcher(look) {
-    if (this.pitcher) this.scene.remove(this.pitcher);
-    const p = this.pitcher = makePlayer(look, { glove: true, number: '1' });
-    p.position.copy(MOUND).setY(0.27);
-    p.add(blob(0.6, 0.3));
-    this.scene.add(p);
+    if (this.pitcher) { this.scene.remove(this.pitcher.root); this.pitcher.dispose(); }
+    const p = this.pitcher = new Player({ ...look, size: 1.08 }, { role: 'pitcher', glove: true });
+    p.root.position.copy(MOUND).setY(0.26);
+    p.root.add(blob(0.7, 0.3));
+    this.scene.add(p.root);
   }
   setRival(team) {
-    this.rivalLook = { skin: ['#f1c27d', '#c68642', '#8d5524', '#ffdbac', '#e0ac69'][(Math.random() * 5) | 0], shirt: team.color, trim: team.trim, pants: '#f1f5f9', cap: shade(team.color, -0.15), hair: '#2b1a0e', size: 1.05 };
+    this.rivalLook = { skin: ['#f1c27d', '#c68642', '#8d5524', '#ffdbac', '#e0ac69'][(Math.random() * 5) | 0], shirt: team.color, trim: team.trim, pants: '#f1f5f9', cap: shade(team.color, -0.15), hair: ['#2b1a0e', '#111827', '#7c4a1e', '#d4a017'][(Math.random() * 4) | 0], size: 1.0 };
     this.buildPitcher(this.rivalLook);
     this.buildFielders(this.rivalLook);
   }
   buildFielders(look) {
-    for (const f of this.fielders) this.scene.remove(f.obj);
+    for (const f of this.fielders) { this.scene.remove(f.obj); f.pl.dispose(); }
     this.fielders = [];
     look = look || { skin: '#e0ac69', shirt: '#16a34a', trim: '#facc15', pants: '#f8fafc', cap: '#15803d', hair: '#3b2414' };
+    const skins = ['#f1c27d', '#c68642', '#8d5524', '#ffdbac', '#e0ac69'];
     const spots = [[17, -24], [7, -33], [-7, -33], [-17, -24], [-30, -70], [0, -80], [30, -70]];
     for (const [x, z] of spots) {
-      const o = makePlayer({ ...look, size: 1.05 }, { glove: true }); o.position.set(x, 0, z); o.lookAt(0, 0, 0);
-      o.add(blob(0.6, 0.25));
+      const pl = new Player({ ...look, skin: skins[(Math.random() * skins.length) | 0], size: 0.95 + Math.random() * 0.12 }, { role: 'fielder', glove: true });
+      const o = pl.root; o.position.set(x, 0, z); o.lookAt(0, 0, 0);
+      o.add(blob(0.7, 0.25));
+      pl.play('Idle_Loop', 0);
       this.scene.add(o);
-      this.fielders.push({ obj: o, home: V(x, 0, z), target: null, speed: 0, run: 0 });
+      this.fielders.push({ obj: o, pl, home: V(x, 0, z), target: null, speed: 0, vel: 0, maxSpeed: 8.5 });
     }
   }
 
@@ -386,7 +397,7 @@ export class World {
       for (const off of [0, 128]) { x.beginPath(); for (let i = 0; i <= 128; i++) { const y = 64 + Math.sin(i / 128 * Math.PI * 2) * 34; i ? x.lineTo(off + i, y) : x.moveTo(off + i, y); } x.stroke(); }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
     })();
-    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, emissive: '#ffffff', emissiveIntensity: 0.15 }));
+    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.06, 24, 16), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, emissive: '#ffffff', emissiveIntensity: 0.15 }));
     this.ball.castShadow = true; this.ball.visible = false; this.scene.add(this.ball);
     this.ballGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#ffffff', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.ballGlow.scale.set(0.5, 0.5, 1); this.ball.add(this.ballGlow);
@@ -413,79 +424,134 @@ export class World {
     this.laser.visible = false; this.scene.add(this.laser);
   }
 
-  // ball position along a pitch at time t (seconds after release)
+  // ---------------- real ball physics ----------------
+  // A pitch is solved with gravity, air drag and spin (Magnus force) at real big-league speed,
+  // then played back a little slower so it's hittable. The SHAPE of the path is real.
+  solvePitch(p) {
+    const R = this.pitcher ? this.pitcher.releasePoint() : V(-0.32, 1.9, -17.2);
+    const E = V(p.tx, p.ty, 0);
+    const mph = p.mph, speed = mph * 0.447;
+    const Treal = R.distanceTo(E) / (speed * 0.93);
+    // spin acceleration (m/s^2): fastball backspin lifts, curve dives, slider sweeps
+    const S = { fast: [0, 5.5], curve: [3.2, -9], change: [-1.5, -2.5], slider: [-7.5, -2.5], knuckle: [0, 0], rocket: [0, 7] }[p.type] || [0, 0];
+    const spin = V(S[0] * p.curveSign, S[1], 0);
+    const N = 60, dt = Treal / N;
+    const sim = (v0, record) => {
+      const pos = R.clone(), v = v0.clone(), out = record ? [pos.clone()] : null;
+      for (let i = 0; i < N; i++) {
+        const sp = v.length();
+        const a = V(0, -G, 0).addScaledVector(v, -DRAG * sp).add(spin);
+        if (p.def.wobble) { const ph = i * 0.35 + p.seed; a.x += Math.sin(ph) * 6; a.y += Math.cos(ph * 1.3) * 5; }
+        v.addScaledVector(a, dt); pos.addScaledVector(v, dt);
+        if (record) out.push(pos.clone());
+      }
+      return record ? { pts: out, v } : pos;
+    };
+    let v0 = E.clone().sub(R).divideScalar(Treal);
+    for (let k = 0; k < 6; k++) { const end = sim(v0, false); v0.addScaledVector(E.clone().sub(end), 1 / Treal); }
+    const res = sim(v0, true);
+    p.path = res.pts; p.endVel = res.v; p.Treal = Treal; p.release = R;
+  }
+
+  // ball position along a pitch at time t (game seconds after release)
   pitchPos(p, t, out = V()) {
+    if (!p.path) this.solvePitch(p);
     const u = t / p.flight;
-    const S = RELEASE, E = V(p.tx, p.ty, 0.0);
-    out.lerpVectors(S, E, u);
-    const bow = 4 * u * (1 - u);
-    out.y += bow * 0.55; // gentle arc
-    out.x += -p.def.bx * p.curveSign * bow * 0.7;
-    out.y += p.def.by * bow * 0.6;
-    if (p.def.wobble) { out.x += Math.sin(u * 17 + p.seed) * 0.09 * u; out.y += Math.cos(u * 13 + p.seed) * 0.07 * u; }
-    return out;
+    if (u <= 0) return out.copy(p.path[0]);
+    if (u >= 1) return out.copy(p.path[p.path.length - 1]).addScaledVector(p.endVel, (u - 1) * p.Treal);
+    const f = u * (p.path.length - 1), i = Math.floor(f);
+    return out.lerpVectors(p.path[i], p.path[i + 1], f - i);
   }
 
   // Start the windup. Calls onRelease when the ball leaves the hand.
   startPitch(p, onRelease) {
-    this.pitch = { p, t: -0.95, released: false, onRelease, done: false, swung: false, caught: false };
+    this.pitch = { p, t: -1.2, released: false, onRelease, done: false, swung: false, caught: false };
     this.flight = null;
     this.ball.visible = false; this.trail.clear();
     this.zone.visible = true;
     this.dot.position.set(p.tx, p.ty, 0.02); this.dot.visible = true;
     this.dotMat.color.set(p.isStrike ? '#ffffff' : '#fca5a5');
     this.ringMat.color.set(p.isStrike ? '#4ade80' : '#f87171');
+    this.pitcher.startPitch();
+    p.path = null; this.solvePitch(p);
   }
   pitchTime() { return this.pitch ? this.pitch.t : -9; }
 
   swing() {
     if (this.swingT >= 0 && this.swingT < 0.4) return false;
-    this.swingT = 0; return true;
+    this.swingT = 0; this.batter.swing(); return true;
   }
 
-  // Launch the ball after a hit. o: outcome from Match.resolve
+  // Launch the ball after a hit, with real physics (gravity + drag), solved to land where the result says.
   hitBall(o, from, onDone) {
-    const g = 28 * (this.A.gravity || 1);
+    const g = G * (this.A.gravity || 1);
     const ang = o.angle * Math.PI / 180;
     const dir = V(Math.sin(ang), 0, -Math.cos(ang));
     const P0 = from.clone();
-    const H = Math.max(o.height, P0.y + 0.05);
-    let vy, T;
-    if (o.kind === 'groundout' || (o.kind === 'single' && o.height < 2.5)) { vy = -1.5; T = 0.25; }
-    else { vy = Math.sqrt(2 * g * (H - P0.y)); T = (vy + Math.sqrt(vy * vy + 2 * g * P0.y)) / g; }
-    let D = o.dist;
-    const vh = o.kind === 'groundout' ? 26 : D / T;
+    const r = Math.random();
+    const launch = { hr: 27 + r * 8, triple: 17 + r * 5, double: 14 + r * 8, single: o.height < 2.5 ? 4 + r * 6 : 10 + r * 6, flyout: 42 + r * 14, groundout: -8 + r * 4, foul: 25 + r * 35 }[o.kind] * Math.PI / 180;
+    const carry = (spd) => { // how far it flies before landing
+      const pos = P0.clone(), v = dir.clone().multiplyScalar(Math.cos(launch) * spd).setY(Math.sin(launch) * spd);
+      for (let i = 0; i < 2000; i++) { const s = v.length(); v.y -= g * 0.01; v.addScaledVector(v, -DRAG * s * 0.01); pos.addScaledVector(v, 0.01); if (pos.y <= 0) break; }
+      return Math.hypot(pos.x - P0.x, pos.z - P0.z);
+    };
+    let spd;
+    if (o.kind === 'groundout') spd = 30 + r * 6;
+    else { let lo = 5, hi = 80; for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2; if (carry(m) < o.dist) lo = m; else hi = m; } spd = (lo + hi) / 2; }
+    const vel = dir.clone().multiplyScalar(Math.cos(launch) * spd).setY(Math.sin(launch) * spd);
     this.ball.visible = true;
-    this.flight = { o, pos: P0, vel: dir.clone().multiplyScalar(vh).setY(vy), g, t: 0, T, dir, done: false, onDone, landed: false, over: false, caught: false, holdT: 0, bounces: 0, fireTrail: o.kind === 'hr' };
-    // fielders: who goes for it?
-    const land = P0.clone().addScaledVector(dir, o.kind === 'groundout' ? D : vh * T).setY(0);
-    this.flight.land = land;
+    // predict the landing spot (and when) for the fielders
+    let land = P0.clone(), T = 0;
+    { const pos = P0.clone(), v = vel.clone(); for (let i = 0; i < 2000; i++) { const s = v.length(); v.y -= g * 0.01; v.addScaledVector(v, -DRAG * s * 0.01); pos.addScaledVector(v, 0.01); T += 0.01; if (pos.y <= 0) break; } land = pos.setY(0); }
+    if (o.kind === 'groundout') { land = P0.clone().addScaledVector(dir, o.dist).setY(0); T = o.dist / (spd * 0.8); }
+    const playback = HIT_SPEED;
+    this.flight = { o, pos: P0, vel, g, t: 0, T: T / playback, dir, done: false, onDone, landed: false, over: false, caught: false, holdT: 0, bounces: 0, fireTrail: o.kind === 'hr', land };
     let best = null, bd = 1e9;
     for (const f of this.fielders) { const d = f.obj.position.distanceTo(land); if (d < bd) { bd = d; best = f; } }
     if (o.kind === 'flyout' || o.kind === 'groundout') {
-      best.target = land.clone().addScaledVector(dir, -0.5); best.speed = bd / Math.max(0.3, (o.kind === 'groundout' ? D / vh : T) * 0.9);
+      best.target = land.clone().addScaledVector(dir, o.kind === 'groundout' ? 0 : -0.4); best.maxSpeed = Math.min(11, bd / Math.max(0.4, T / playback * 0.85) + 1);
       this.flight.catcher = best;
     } else if (o.kind !== 'foul') {
-      best.target = land.clone(); best.speed = 7.5;
+      best.target = land.clone(); best.maxSpeed = 8;
       const second = this.fielders.filter(f => f !== best).sort((a, b) => a.obj.position.distanceTo(land) - b.obj.position.distanceTo(land))[0];
-      second.target = land.clone().lerp(best.obj.position, 0.5); second.speed = 6;
+      second.target = land.clone().lerp(best.obj.position, 0.5); second.maxSpeed = 6.5;
     }
-    // camera
-    if (o.kind !== 'groundout' && !(o.kind === 'single' && o.height < 2.5)) this.camMode = 'follow';
-    else this.camMode = 'followLow';
+    // the batter drops the bat and runs to first on a fair ball
+    if (o.kind !== 'foul') setTimeout(() => { if (this.flight && this.flight.o === o) this.batterRun(); }, 380);
+    this.camMode = o.kind === 'groundout' || (o.kind === 'single' && launch < 0.2) ? 'followLow' : 'follow';
     this.followT = 0;
   }
 
-  resetFielders() { for (const f of this.fielders) { f.obj.position.copy(f.home); f.target = null; f.obj.lookAt(0, 0, 0); } }
+  batterRun() {
+    const b = this.batter; if (!b || this.batterPose !== 'stance') return;
+    b.carryBat = false;
+    // toss the bat: it falls and bounces on the dirt
+    const bat = b.bat; const wp = bat.getWorldPosition(V()), wq = bat.getWorldQuaternion(new THREE.Quaternion());
+    this.scene.attach(bat); bat.position.copy(wp); bat.quaternion.copy(wq);
+    this.tossedBat = { obj: bat, v: V(1.5, 2.5, -1.2), spin: V(6, 2, 4) };
+    b.running = { to: V(19.4, 0, -19.4) };
+    b.play('Sprint_Loop', 0.25, 0.95);
+  }
+
+  resetFielders() {
+    for (const f of this.fielders) { f.target = f.home.clone(); f.maxSpeed = 5; f.pl.reach = null; f.pl.lookAt = null; }
+  }
 
   endPlay() {
     this.flight = null; this.pitch = null;
     this.ball.visible = false; this.ballShadow.visible = false;
     this.ring.visible = false; this.dot.visible = false; this.laser.visible = false;
     this.trail.clear();
-    this.camMode = 'bat';
+    if (this.camMode !== 'lobby' && this.camMode !== 'rival') this.camMode = 'bat';
     this.resetFielders();
     this.swingT = -1;
+    // batter walks back into the box (smoothly)
+    const b = this.batter;
+    if (b && this.batterPose === 'stance' && (b.running || !b.carryBat)) {
+      if (this.tossedBat) { b.root.attach(this.tossedBat.obj); this.tossedBat = null; }
+      b.running = null; b.root.position.copy(BATTER_POS); b.root.rotation.set(0, Math.PI / 2, 0);
+      b.play('Sword_Idle', 0.3); b.carryBat = true; b.batW = 0;
+    }
   }
 
   // world position -> screen pixels
@@ -511,73 +577,43 @@ export class World {
     if (this.crowdUni) { this.crowdUni.uTime.value = t; this.excite = Math.max(0, this.excite - realDt * 0.35); this.crowdUni.uJump.value = this.excite; }
     if (this.weather) this.weather.update(dt);
     this.particles.update(dt);
-    this.animBatter(dt);
-    this.animPitcher(dt);
-    this.animFielders(dt);
     this.updatePitch(dt);
     this.updateFlight(dt);
+    this.animPlayers(dt);
     this.updateCamera(realDt, dt);
   }
 
-  animBatter(dt) {
-    const b = this.batter; if (!b) return; const u = b.userData, t = this.time;
-    if (this.batterPose === 'lobby') {
-      u.body.position.y = Math.abs(Math.sin(t * 2.2)) * 0.03;
-      u.torso.rotation.z = Math.sin(t * 1.1) * 0.04;
-      u.head.rotation.y = Math.sin(t * 0.7) * 0.25;
-      u.arms[0].rotation.set(-2.3, 0, 0.35); u.arms[1].rotation.set(-0.2, 0, 0.15 + Math.sin(t * 2.2) * 0.1);
-      return;
+  animPlayers(dt) {
+    const b = this.batter;
+    if (this.swingT >= 0) this.swingT += dt;
+    if (b) {
+      if (b.running) {
+        const d = V().subVectors(b.running.to, b.root.position).setY(0);
+        if (d.length() > 0.5) { b.root.position.addScaledVector(d.normalize(), Math.min(d.length(), 7.5 * dt)); turnToward(b.root, b.running.to, dt * 8); }
+      }
+      b.update(dt);
     }
-    // stance / swing
-    let phi = -1.55, tilt = -1.05, twist = -0.35;
-    if (this.swingT >= 0) {
-      this.swingT += dt;
-      const s = this.swingT, cT = TIMING.swingLead;
-      if (s < cT) { const k = ease(s / cT); phi = lerp(-1.55, 0, k); tilt = lerp(-1.05, 0.12, k); twist = lerp(-0.35, 0.25, k); }
-      else if (s < 0.34) { const k = ease((s - cT) / (0.34 - cT)); phi = lerp(0, 2.5, k); tilt = lerp(0.12, -0.9, k); twist = lerp(0.25, 0.9, k); }
-      else if (s < 0.9) { phi = 2.5; tilt = -0.9; twist = 0.9; }
-      else { const k = ease(Math.min(1, (s - 0.9) / 0.4)); phi = lerp(2.5, -1.55, k); tilt = lerp(-0.9, -1.05, k); twist = lerp(0.9, -0.35, k); if (k >= 1) this.swingT = -1; }
-    } else {
-      phi += Math.sin(t * 3) * 0.06; // waggle
+    if (this.tossedBat) {
+      const tb = this.tossedBat; tb.v.y -= G * dt; tb.obj.position.addScaledVector(tb.v, dt);
+      tb.obj.rotation.x += tb.spin.x * dt; tb.obj.rotation.z += tb.spin.z * dt;
+      if (tb.obj.position.y < 0.05) { tb.obj.position.y = 0.05; tb.v.y = Math.abs(tb.v.y) * 0.3; tb.v.x *= 0.5; tb.v.z *= 0.5; tb.spin.multiplyScalar(0.5); }
     }
-    // ball height changes the bat angle a little
-    if (this.pitch) tilt += (0.88 - this.pitch.p.ty) * 0.25 * (this.swingT >= 0 ? 1 : 0);
-    u.pivot.rotation.set(0, phi, 0); u.tilt.rotation.set(tilt, 0, 0);
-    u.torso.rotation.y = twist; u.head.rotation.y = -twist * 0.8 + 0.25;
-    u.body.position.y = 0;
-    u.legs[0].rotation.x = -0.15; u.legs[1].rotation.x = 0.15;
-    u.legs[0].rotation.z = 0.12; u.legs[1].rotation.z = -0.12;
-    // arms reach to the bat handle
-    u.arms[0].rotation.set(-1.2, phi * 0.5 - 0.2, 0.3); u.arms[1].rotation.set(-1.2, phi * 0.5 + 0.2, -0.3);
-  }
-
-  animPitcher(dt) {
-    const p = this.pitcher; if (!p) return; const u = p.userData;
-    const P = this.pitch;
-    const t = P ? P.t : -2;
-    let arm = 0.1, leg = 0, lean = 0, armL = 0.2;
-    if (P && t < 0) {
-      const k = (t + 0.95) / 0.95; // 0..1 windup
-      if (k < 0.45) { const q = ease(k / 0.45); leg = -1.3 * q; lean = -0.25 * q; arm = lerp(0.1, 2.6, q); armL = -1.0 * q; }
-      else { const q = ease((k - 0.45) / 0.55); leg = lerp(-1.3, 0.5, q); lean = lerp(-0.25, 0.45, q); arm = lerp(2.6, -2.4, q); armL = lerp(-1, 0.6, q); }
-    } else if (P && t < 0.6) { const q = Math.min(1, t / 0.6); arm = lerp(-2.4, 0.2, ease(q)); lean = lerp(0.45, 0, q); leg = lerp(0.5, 0, q); }
-    else { u.body.position.y = Math.sin(this.time * 2) * 0.01; }
-    u.arms[0].rotation.set(arm, 0, -0.15); u.arms[1].rotation.set(armL, 0, 0.3);
-    u.legs[1].rotation.x = leg; u.torso.rotation.x = lean;
-  }
-
-  animFielders(dt) {
+    if (this.pitcher) this.pitcher.update(dt);
     for (const f of this.fielders) {
-      const o = f.obj, u = o.userData;
+      const o = f.obj, pl = f.pl;
+      let want = 0;
       if (f.target) {
         const d = V().subVectors(f.target, o.position).setY(0); const len = d.length();
-        if (len > 0.2) { const step = Math.min(len, f.speed * dt); o.position.addScaledVector(d.normalize(), step); o.lookAt(f.target.x, 0, f.target.z); f.run += dt * 14; }
-        else { f.run = 0; if (this.ball.visible) o.lookAt(this.ball.position.x, 0, this.ball.position.z); }
-      }
-      const s = Math.sin(f.run);
-      u.legs[0].rotation.x = s * 0.8; u.legs[1].rotation.x = -s * 0.8;
-      u.arms[0].rotation.x = -s * 0.7; u.arms[1].rotation.x = s * 0.7 - (f === (this.flight && this.flight.catcher) ? 1.6 : 0);
-      u.body.position.y = Math.abs(s) * 0.08;
+        if (len > 0.3) { want = Math.min(f.maxSpeed, len * 2.2); turnToward(o, f.target, dt * 7); }
+        f.vel += (want - f.vel) * Math.min(1, dt * 4); // accelerate / slow down smoothly
+        if (len > 0.05) o.position.addScaledVector(d.normalize(), Math.min(len, f.vel * dt));
+        if (len <= 0.3 && f.target.distanceTo(f.home) < 0.5) { f.target = null; }
+      } else { f.vel += (0 - f.vel) * Math.min(1, dt * 5); }
+      if (!f.target || f.vel < 0.6) { const look = this.ball.visible ? this.ball.position : V(0, 0, 0); turnToward(o, look, dt * 4); }
+      const anim = f.vel > 5.5 ? 'Sprint_Loop' : f.vel > 1.2 ? 'Jog_Fwd_Loop' : (this.pitch ? 'Crouch_Idle_Loop' : 'Idle_Loop');
+      pl.play(anim, 0.3, anim === 'Sprint_Loop' ? f.vel / 7.5 : anim === 'Jog_Fwd_Loop' ? f.vel / 3.2 : 1);
+      pl.lookAt = this.ball.visible ? this.ball.position.clone() : null;
+      pl.update(dt);
     }
   }
 
@@ -585,12 +621,14 @@ export class World {
     const P = this.pitch; if (!P || this.flight) return;
     P.t += dt;
     const p = P.p;
+    // ball sits in the pitcher's hand during the windup
+    if (!P.released && P.t > -0.6) { this.ball.visible = true; this.pitcher.handWorld('R', this.ball.position); this.ballShadow.visible = false; }
     if (!P.released && P.t >= 0) { P.released = true; this.ball.visible = true; P.onRelease && P.onRelease(); }
     if (!P.released) return;
     const pos = this.pitchPos(p, P.t, this.ball.position);
-    this.ball.rotation.x -= dt * 30;
+    this.ball.rotation.x -= dt * 40;
     this.ballShadow.visible = true; this.ballShadow.position.set(pos.x, 0.06, pos.z);
-    this.trail.push(pos, p.def.color, 0.13);
+    this.trail.push(pos, p.def.color, 0.1);
     // timing ring: smallest at the perfect moment to tap
     const ideal = p.flight - TIMING.swingLead;
     const show = ideal * p.ring;
@@ -600,11 +638,10 @@ export class World {
       const sc = 1 + Math.max(0, k) * 3.2;
       this.ring.scale.setScalar(sc);
       this.ring.position.set(p.tx, p.ty, 0.03);
-      this.ringMat.opacity = k < 0 ? 0.95 * (1 + k * 4) : 0.95;
+      this.ringMat.opacity = k < 0 ? 0.95 * (1 + k * 4) : Math.min(0.95, (1 - k) * 4);
     } else this.ring.visible = false;
     this.ring.lookAt(this.camera.position); this.dot.lookAt(this.camera.position);
     if (p.laser && !P.swung) {
-      // a laser line from the ball to the target, it turns gold at the perfect moment
       this.laser.visible = true;
       const a = pos.clone(), b = V(p.tx, p.ty, 0);
       this.laser.position.lerpVectors(a, b, 0.5); this.laser.scale.set(1, Math.max(0.01, a.distanceTo(b)), 1);
@@ -612,7 +649,7 @@ export class World {
       this.laser.material.color.set(Math.abs(k) < 0.12 ? '#fde047' : '#22d3ee');
     } else this.laser.visible = false;
     // missed: ball goes into the catcher's mitt
-    if (P.t > p.flight + 0.12 && !P.caught) {
+    if (P.t > p.flight * 1.2 && !P.caught) {
       P.caught = true; this.ball.visible = false; this.ballShadow.visible = false; this.trail.clear();
       this.ring.visible = false; this.laser.visible = false;
       this.onMitt && this.onMitt();
@@ -621,87 +658,99 @@ export class World {
 
   updateFlight(dt) {
     const F = this.flight; if (!F) return;
-    F.t += dt;
     const b = this.ball;
-    if (F.caught) { F.holdT += dt; const c = F.catcher.obj; b.position.set(c.position.x + 0.3, 1.2 + c.userData.size * 0.2, c.position.z); if (F.holdT > 0.7 && !F.done) { F.done = true; F.onDone && F.onDone('caught'); } return; }
-    if (F.done && F.landed && F.holdT > 0) { F.holdT += dt; }
-    F.vel.y -= F.g * dt;
-    b.position.addScaledVector(F.vel, dt);
-    b.rotation.x -= dt * 20;
-    const r = Math.hypot(b.position.x, b.position.z);
-    // catches
-    if (F.catcher && !F.caught) {
-      const c = F.catcher.obj.position; const d = Math.hypot(b.position.x - c.x, b.position.z - c.z);
-      if ((F.o.kind === 'flyout' && b.position.y < 2.2 && F.vel.y < 0 && d < 3) || (F.o.kind === 'groundout' && d < 1.2)) {
-        F.caught = true; this.particles.burst(b.position.clone(), 14, ['#ffffff'], 3, 0.4, 2, 1.2);
-        this.onCatch && this.onCatch(F.o);
+    if (F.caught) {
+      F.holdT += dt; const c = F.catcher.pl; c.handWorld('L', b.position);
+      if (F.holdT > 0.7 && !F.done) { F.done = true; F.onDone && F.onDone('caught'); }
+      return;
+    }
+    // physics, in small steps, a bit faster than real time so plays don't drag
+    const steps = 4, h = dt * HIT_SPEED / steps;
+    for (let s = 0; s < steps; s++) {
+      F.t += h / HIT_SPEED;
+      if (F.g > 0) {
+        const sp = F.vel.length();
+        F.vel.y -= F.g * h;
+        F.vel.addScaledVector(F.vel, -DRAG * sp * h);
+      }
+      b.position.addScaledVector(F.vel, h);
+      const r = Math.hypot(b.position.x, b.position.z);
+      // the glove reaches out as the ball arrives
+      if (F.catcher && !F.caught) {
+        const c = F.catcher.obj.position; const d = Math.hypot(b.position.x - c.x, b.position.z - c.z);
+        if (d < 6 && (F.o.kind === 'groundout' || b.position.y < 4)) F.catcher.pl.reach = b.position.clone();
+        if ((F.o.kind === 'flyout' && b.position.y < 2.0 && F.vel.y < 0 && d < 2.6) || (F.o.kind === 'groundout' && d < 1.4)) {
+          F.caught = true; this.particles.burst(b.position.clone(), 12, ['#ffffff'], 3, 0.4, 2, 0.5);
+          this.onCatch && this.onCatch(F.o);
+          return;
+        }
+      }
+      if (!F.over && r > WALL_R && b.position.y > WALL_H) { F.over = true; this.onOverWall && this.onOverWall(F.o, b.position.clone()); }
+      if (r > WALL_R + 2 && F.over) {
+        const hgt = WALL_H + 1.2 + (r - WALL_R - 3) * (24.8 / 33);
+        if ((b.position.y < hgt || r > WALL_R + 40) && !F.landed) {
+          F.landed = true; this.particles.burst(b.position.clone(), 40, ['#fde047', '#ffffff'], 8, 0.9, 6, 1.6, true); this.excite = 1.3;
+          F.vel.set(0, 0, 0); F.g = 0; b.visible = false; this.trail.clear();
+          setTimeout(() => { if (this.flight === F && !F.done) { F.done = true; F.onDone && F.onDone('hr'); } }, 1100);
+        }
+      }
+      if (!F.over && r > WALL_R - 0.3 && b.position.y < WALL_H) {
+        const n = V(b.position.x, 0, b.position.z).normalize(); const vn = F.vel.dot(n);
+        if (vn > 0) { F.vel.addScaledVector(n, -1.5 * vn); F.vel.multiplyScalar(0.6); }
+      }
+      if (b.position.y < 0.04 && F.g > 0) {
+        b.position.y = 0.04;
+        if (F.vel.y < -1.2) { F.vel.y = -F.vel.y * 0.4; F.vel.x *= 0.7; F.vel.z *= 0.7; F.bounces++; this.particles.burst(b.position.clone(), 8, [this.A.night ? '#a3a3a3' : '#d6b48a'], 2.5, 0.5, 3, 0.5); }
+        else { F.vel.y = 0; const fr = Math.pow(0.4, h); F.vel.x *= fr; F.vel.z *= fr; }
+        if (!F.landed) { F.landed = true; this.onLand && this.onLand(F.o); }
       }
     }
-    // home run: over the wall
-    if (!F.over && r > WALL_R && b.position.y > WALL_H) { F.over = true; this.onOverWall && this.onOverWall(F.o, b.position.clone()); }
-    // stands
-    if (r > WALL_R + 2 && F.over) {
-      const h = WALL_H + 1.2 + (r - WALL_R - 3) * (24.8 / 33);
-      if (b.position.y < h || r > WALL_R + 40) { if (!F.landed) { F.landed = true; this.particles.burst(b.position.clone(), 40, ['#fde047', '#ffffff'], 8, 0.9, 6, 2.2, true); this.excite = 1.3; F.vel.set(0, 0, 0); F.g = 0; b.visible = false; this.trail.clear(); setTimeout(() => { if (this.flight === F && !F.done) { F.done = true; F.onDone && F.onDone('hr'); } }, 1100); } }
-    }
-    // wall bounce
-    if (!F.over && r > WALL_R - 0.3 && b.position.y < WALL_H) {
-      const n = V(b.position.x, 0, b.position.z).normalize(); const vn = F.vel.dot(n);
-      if (vn > 0) { F.vel.addScaledVector(n, -1.5 * vn); F.vel.multiplyScalar(0.6); }
-    }
-    // ground
-    if (b.position.y < 0.075 && F.g > 0) {
-      b.position.y = 0.075;
-      if (F.vel.y < -1) { F.vel.y = -F.vel.y * 0.42; F.vel.x *= 0.75; F.vel.z *= 0.75; F.bounces++; this.particles.burst(b.position.clone(), 8, [this.A.night ? '#a3a3a3' : '#d6b48a'], 2.5, 0.5, 3, 1); }
-      else { F.vel.y = 0; F.vel.x *= Math.pow(0.35, dt); F.vel.z *= Math.pow(0.35, dt); }
-      if (!F.landed) { F.landed = true; this.onLand && this.onLand(F.o); }
-    }
+    b.rotation.x -= dt * 25;
+    const r = Math.hypot(b.position.x, b.position.z);
     this.ballShadow.visible = b.visible && r < WALL_R; this.ballShadow.position.set(b.position.x, 0.05, b.position.z);
     const sz = clamp(1 + b.position.y * 0.02, 1, 2.2); this.ballShadow.scale.set(sz, sz, 1);
-    const far = Math.hypot(b.position.x, b.position.z) > 8;
+    const far = r > 8;
     if (b.visible && far) this.trail.push(b.position, F.fireTrail ? '#fb923c' : '#ffffff', F.fireTrail ? 0.45 : 0.25);
     if (F.fireTrail && b.visible && far && Math.random() < 0.7) this.particles.burst(b.position.clone(), 2, ['#f97316', '#fde047'], 1.2, 0.5, -1, 0.9, true);
-    // end of a normal play
-    const limit = { foul: 1.4, single: 2.2, double: 2.6, triple: 2.8 }[F.o.kind];
+    const limit = { foul: 1.6, single: 2.4, double: 2.8, triple: 3.0 }[F.o.kind];
     if (limit && F.t > limit && !F.done) { F.done = true; F.onDone && F.onDone('hit'); }
-    if (F.t > 7 && !F.done) { F.done = true; F.onDone && F.onDone('timeout'); }
+    if (F.t > 8 && !F.done) { F.done = true; F.onDone && F.onDone('timeout'); }
   }
 
+  // smooth camera: every move eases with a spring, nothing snaps
   updateCamera(realDt, dt) {
     const cam = this.camera;
-    let pos, look;
+    let pos, look, stiff = 3.2;
     const portrait = this.portrait;
+    const batPos = portrait ? V(0.3, 1.72, 4.2) : V(0.45, 1.6, 3.5);
+    const batLook = portrait ? V(-0.05, 1.3, -12) : V(0, 1.12, -12);
     if (this.camMode === 'lobby') {
       const t = this.time * 0.12;
-      pos = V(Math.sin(t) * 0.6, 1.45, -4.2 + (portrait ? 4.1 : 3.1));
-      look = V(0, portrait ? 1.25 : 1.0, -12);
-    } else if (this.camMode === 'bat') {
-      pos = portrait ? V(0.3, 1.72, 4.2) : V(0.45, 1.6, 3.5);
-      look = portrait ? V(-0.05, 1.3, -12) : V(0, 1.12, -12);
-    } else if (this.camMode === 'follow' || this.camMode === 'followLow') {
+      const hx = this.batter ? this.batter.root.position.x : 0;
+      pos = V(hx + Math.sin(t) * 0.5 + (portrait ? 0 : 1.0), 1.5, -4.4 + (portrait ? 4.2 : 3.4));
+      look = V(portrait ? 0 : 1.0, portrait ? 1.3 : 1.05, -12);
+      stiff = 2.2;
+    } else if (this.camMode === 'bat') { pos = batPos; look = batLook; stiff = 2.6; }
+    else if (this.camMode === 'follow' || this.camMode === 'followLow') {
       this.followT = (this.followT || 0) + realDt;
       const b = this.ball.position;
       const low = this.camMode === 'followLow';
-      const k = clamp(this.followT * 1.3, 0, 1);
-      const bat = portrait ? V(0.3, 1.72, 4.2) : V(0.45, 1.6, 3.5);
+      const k = clamp(this.followT * 0.9, 0, 1);
       const tgtPos = V(b.x * 0.25, low ? 5 : 3 + Math.min(18, b.y * 0.45 + 4), b.z * 0.25 + (low ? 10 : 9));
-      pos = bat.lerp(tgtPos, ease(k));
+      pos = batPos.clone().lerp(tgtPos, ease(k));
       look = V(b.x, Math.max(0.5, b.y * 0.85), b.z);
-      // smooth the look so it doesn't jitter
-      this.followLook.lerp(look, 1 - Math.pow(0.0005, realDt));
-      look = this.followLook;
+      stiff = 4.5;
     } else if (this.camMode === 'rival') {
       const t = this.time * 0.25;
-      pos = V(Math.sin(t) * 30, 22, 12 + Math.cos(t) * 6); look = V(0, 0, -40);
+      pos = V(Math.sin(t) * 30, 22, 12 + Math.cos(t) * 6); look = V(0, 0, -40); stiff = 1.6;
     }
     if (!pos) return;
-    const sm = this.camMode === 'follow' || this.camMode === 'followLow' ? 1 : 1 - Math.pow(0.002, realDt);
-    if (this.snapCam) { this.camPos.copy(pos); this.camLook.copy(look); this.snapCam = false; }
-    else { this.camPos.lerp(pos, sm); this.camLook.lerp(look, this.camMode.startsWith('follow') ? 1 : sm); }
+    if (this.snapCam) { this.camPos.copy(pos); this.camLook.copy(look); this.camVel.set(0, 0, 0); this.lookVel.set(0, 0, 0); this.snapCam = false; }
+    else { springTo(this.camPos, this.camVel, pos, stiff, realDt); springTo(this.camLook, this.lookVel, look, stiff * 1.6, realDt); }
+    if (this.camPos.y < 0.4) { this.camPos.y = 0.4; this.camVel.y = Math.max(0, this.camVel.y); }
     cam.position.copy(this.camPos);
-    if (this.shake > 0) { cam.position.x += (Math.random() - 0.5) * this.shake; cam.position.y += (Math.random() - 0.5) * this.shake; this.shake = Math.max(0, this.shake - realDt * 1.6); }
+    if (this.shake > 0) { const s = this.shake; cam.position.x += Math.sin(this.time * 90) * s * 0.5; cam.position.y += Math.cos(this.time * 77) * s * 0.5; this.shake = Math.max(0, this.shake - realDt * 1.4); }
     cam.lookAt(this.camLook);
-    if (this.camMode !== 'follow' && this.camMode !== 'followLow') this.followLook.copy(this.camLook);
   }
 
   render() { this.composer.render(); }
