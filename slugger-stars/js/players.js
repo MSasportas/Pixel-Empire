@@ -8,7 +8,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 let base = null;
 const _wv = new THREE.Vector4(), _jv = new THREE.Vector4();
-export async function loadPlayerModel(url = 'models/player.glb') {
+export async function loadPlayerModel(url = 'models/player.json') {
   const g = await new GLTFLoader().loadAsync(url);
   base = g;
   // remember each vertex's body part (by its strongest bone) so we can paint uniforms on it

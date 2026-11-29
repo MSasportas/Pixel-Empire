@@ -56,7 +56,7 @@ fireworks and every sound effect are made by the code itself.
 | `js/world.js` | The 3D ballpark, crowd, ball physics, camera and fireworks. |
 | `js/players.js` | Loads the 3D player model, dresses it as a baseball player and animates the swing, pitch and catches. |
 | `js/characters.js` | The bat and the soft round shadows under players. |
-| `models/player.glb` | The free rigged player model with its animations. |
+| `models/player.json` | The free rigged player model with its animations (a glTF file with everything packed inside). |
 | `js/portraits.js` | Takes a "photo" of each hero for the cards. |
 | `js/ui.js` | Menus, pop-ups, the scoreboard and Coach Buzz's speech bubbles. |
 | `js/audio.js` | Every sound, made with code. |
