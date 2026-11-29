@@ -730,7 +730,7 @@ export class World {
       pos = V(hx + Math.sin(t) * 0.5 + (portrait ? 0 : 1.0), 1.5, -4.4 + (portrait ? 4.2 : 3.4));
       look = V(portrait ? 0 : 1.0, portrait ? 1.3 : 1.05, -12);
       stiff = 2.2;
-    } else if (this.camMode === 'bat') { pos = batPos; look = batLook; stiff = 2.6; }
+    } else if (this.camMode === 'bat') { pos = batPos; look = batLook; stiff = 4; }
     else if (this.camMode === 'follow' || this.camMode === 'followLow') {
       this.followT = (this.followT || 0) + realDt;
       const b = this.ball.position;
