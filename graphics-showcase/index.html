@@ -25,7 +25,7 @@
   color-scheme: dark;
 }
 [hidden] { display: none !important; }
-html, body { height: 100%; margin: 0; overflow: hidden; background: var(--night); color: var(--ink); font-family: var(--hud); }
+html, body { height: 100%; margin: 0; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; background: var(--night); color: var(--ink); font-family: var(--hud); }
 #stage { position: fixed; inset: 0; touch-action: none; }
 #stage canvas { display: block; width: 100%; height: 100%; }
 
@@ -77,10 +77,21 @@ button.go:focus-visible, #mute:focus-visible { outline: 2px solid #fff; outline-
 #finalScore { font-family: var(--display); font-size: clamp(34px, 9vw, 52px); color: #fff; text-shadow: 0 0 24px rgba(95, 242, 255, 0.7); }
 #newBest { color: var(--gold); letter-spacing: 0.2em; font-size: 13px; text-transform: uppercase; }
 
-#mute { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); font: 600 12px var(--hud); letter-spacing: 0.16em; text-transform: uppercase;
+#corner { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); display: flex; gap: 8px; }
+#mute, #full { font: 600 12px var(--hud); letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--dim); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
 #err { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 18px; }
 @media (max-width: 520px) { .val { font-size: 24px; } .panel { padding: 24px 18px 20px; } .panel p { font-size: 15px; } }
+.panel { max-height: calc(100% - 24px); overflow-y: auto; }
+#mute, #full { min-height: 40px; transition: opacity .3s; }
+body.playing #corner { opacity: 0.45; }
+body.playing #full { display: none; }
+@media (max-height: 520px) {
+  .panel { gap: 8px; padding: 16px 22px 14px; width: min(560px, calc(100vw - 32px)); }
+  h1 { font-size: 30px; } .panel p { font-size: 14px; line-height: 1.4; } .foot { display: none; } .hint { font-size: 12px; }
+  button.go { padding: 10px 32px; } .val { font-size: 22px; } #hud { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
+  .stats b { font-size: 20px; } #finalScore { font-size: 36px; }
+}
 @media (prefers-reduced-motion: reduce) { .pop { animation-duration: 1.4s; } }
 </style>
 
@@ -100,7 +111,7 @@ button.go:focus-visible, #mute:focus-visible { outline: 2px solid #fff; outline-
   <p>Pilot a light glider over a night ocean under the northern lights. Fly through rings to build your combo, grab gold shards, and steer around the red crystals.</p>
   <div class="legend"><span><i class="dot r"></i>Rings</span><span><i class="dot g"></i>Shards</span><span><i class="dot d"></i>Avoid</span></div>
   <button class="go" id="play" type="button">Launch</button>
-  <div class="hint">Steer with the mouse, arrow keys or WASD. On a phone or tablet, drag your finger.</div>
+  <div class="hint" id="hint">Steer with the mouse, arrow keys or WASD. On a phone or tablet, drag your finger.</div>
   <div class="foot">Every wave, star, crystal and light is drawn by code in real time. No images.</div>
 </section>
 
@@ -116,7 +127,7 @@ button.go:focus-visible, #mute:focus-visible { outline: 2px solid #fff; outline-
   <button class="go" id="again" type="button">Fly again</button>
 </section>
 
-<button id="mute" type="button">Sound on</button>
+<div id="corner"><button id="full" type="button" hidden>Full screen</button><button id="mute" type="button">Sound on</button></div>
 <div id="err" hidden>This game needs WebGL, which this browser has turned off. Try Chrome, Edge, Firefox or Safari on a computer.</div>
 
 <script type="importmap">
@@ -134,10 +145,11 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // ---------- quality ----------
-const isTouch = matchMedia('(pointer: coarse)').matches;
+const isTouch = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+// phones get lighter shaders and fewer objects, and start at a lower render scale that rises if the phone keeps up
 const Q = isTouch
-  ? { pr: Math.min(devicePixelRatio, 1.25), seg: 150, sky: 9, refl: 3, decor: 120, parts: 2500 }
-  : { pr: Math.min(devicePixelRatio, 1.5), seg: 256, sky: 14, refl: 5, decor: 200, parts: 4000 };
+  ? { pr: Math.min(devicePixelRatio, 1.1), prMin: 0.6, prMax: Math.min(devicePixelRatio, 1.7), seg: 128, sky: 7, refl: 2, cry: 2, decor: 110, parts: 1800 }
+  : { pr: Math.min(devicePixelRatio, 1.5), prMin: 0.75, prMax: Math.min(devicePixelRatio, 1.5), seg: 256, sky: 14, refl: 5, cry: 3, decor: 200, parts: 4000 };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let renderer;
@@ -284,7 +296,7 @@ void main(){
   col += MOON_COL * pow(max(dot(R, MOON_DIR), 0.), 1200.) * 3.;
   float sd = length(vWorld.xz - uShip.xz);
   col += vec3(0.05, 0.55, 1.0) * (0.5 / (1. + uShip.y*0.35)) * exp(-sd*0.5);
-  col += vec3(1.0, 0.25, 0.1) * uFlash * exp(-sd*0.08);
+  col += vec3(1.0, 0.25, 0.1) * uFlash * 0.35 * exp(-sd*0.2);
   col = mix(col, horizonCol(-V), fogAmt(dist));
   gl_FragColor = vec4(col, 1.);
 }`,
@@ -314,7 +326,7 @@ void main(){
   float ndv = clamp(dot(N, V), 0., 1.);
   float rim = pow(1. - ndv, 2.6);
   vec3 R = reflect(-V, N);
-  vec3 col = vCol*0.02 + skyColor(R, 3)*0.3;
+  vec3 col = vCol*0.02 + skyColor(R, ${Q.cry})*0.3;
   col += vCol * rim * 1.7;
   col += vCol * 0.25 * max(dot(N, MOON_DIR), 0.);
   float band = smoothstep(0.93, 1., sin(vWorld.y*0.55 - uTime*2.6 + vWorld.x*0.07 + vWorld.z*0.03));
@@ -496,7 +508,7 @@ const lens = new ShaderPass({
   void main(){ vec2 c = vUv - 0.5; float r = dot(c, c); vec2 off = c * uAb * (0.6 + r*4.);
     vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
     col *= 1. - r*1.25;
-    col += vec3(1.0, 0.15, 0.05) * uHit * smoothstep(0.05, 0.5, r) * 0.9;
+    col += vec3(1.0, 0.15, 0.05) * uHit * smoothstep(0.12, 0.5, r) * 0.35;
     float n = fract(sin(dot(gl_FragCoord.xy + fract(uTime)*100., vec2(12.9898, 78.233))) * 43758.5453);
     col += (n - 0.5) * 0.010;
     gl_FragColor = vec4(col, 1.); }`,
@@ -504,7 +516,9 @@ const lens = new ShaderPass({
 composer.addPass(lens);
 composer.addPass(new OutputPass());
 
+function laneFor(aspect) { return 13 * THREE.MathUtils.clamp(aspect * 1.7, 0.62, 1); }
 function resize() {
+  LANE = laneFor(innerWidth / innerHeight);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
   fx.mat.uniforms.uPR.value = renderer.getPixelRatio() * innerHeight / 900;
@@ -538,12 +552,22 @@ const Sound = {
   toggle() { this.on = !this.on; if (this.master) this.master.gain.setTargetAtTime(this.on ? 0.5 : 0, this.ctx.currentTime, 0.05); },
 };
 const muteBtn = document.getElementById('mute');
+const fullBtn = document.getElementById('full');
+const fsEl = document.documentElement;
+if (isTouch) document.getElementById('hint').textContent = 'Drag your finger anywhere on the screen to steer. Turn your phone sideways for a wider view.';
+if (isTouch && (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen)) fullBtn.hidden = false;
+fullBtn.onclick = () => {
+  const on = document.fullscreenElement || document.webkitFullscreenElement;
+  try { const r = on ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); r?.catch?.(() => { fullBtn.hidden = true; }); } catch (e) { fullBtn.hidden = true; }
+};
+document.addEventListener('fullscreenchange', () => { fullBtn.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
 muteBtn.onclick = () => { Sound.start(); Sound.toggle(); muteBtn.textContent = Sound.on ? 'Sound on' : 'Sound off'; };
 
 // ---------- game state ----------
-const LANE = 13, YMIN = 2.1, YMAX = 9.5, SEG = 64, RUN = 60;
+let LANE = 13; const YMIN = 2.1, YMAX = 9.5, SEG = 64, RUN = 60;
 const S = { mode: 'title', left: RUN, score: 0, combo: 1, shields: 3, rings: 0, shards: 0, speed: 36, boost: 0, invuln: 0, shake: 0, hit: 0, elapsed: 0, best: 0 };
 try { S.best = +localStorage.getItem('auroraDriftBest') || 0; } catch (e) {}
+LANE = laneFor(innerWidth / innerHeight);
 const pos = ship.position; pos.set(0, 4.5, 0);
 const vel = new THREE.Vector2();
 const target = new THREE.Vector2(0, 4.5);
@@ -556,7 +580,7 @@ function freeAll() {
 }
 function spawnSegment(z, safe) {
   const r = rings.find(r => !r.active); if (!r) return;
-  const rx = THREE.MathUtils.clamp(prevRing.x + (Math.random() - 0.5) * 16, -LANE + 3, LANE - 3);
+  const rx = THREE.MathUtils.clamp(prevRing.x + (Math.random() - 0.5) * LANE * 1.2, -LANE + 3, LANE - 3);
   const ry = THREE.MathUtils.clamp(prevRing.y + (Math.random() - 0.5) * 4, YMIN + 1.2, YMAX - 1.5);
   Object.assign(r, { active: true, passed: false, fade: 0 });
   r.g.position.set(rx, ry, z); r.g.scale.setScalar(1); r.g.visible = true; r.m.opacity = 1; r.hm.opacity = 1;
@@ -571,8 +595,8 @@ function spawnSegment(z, safe) {
     const n = 1 + (Math.random() * (S.mode === 'play' ? 2.6 : 2) | 0);
     for (let k = 0; k < n; k++) {
       let x, tries = 0;
-      do { x = (Math.random() * 2 - 1) * LANE; tries++; } while (Math.abs(x - pathX) < 5.2 && tries < 20);
-      if (Math.abs(x - pathX) >= 5.2) spawnLane(x, mz + (Math.random() - 0.5) * 18);
+      do { x = (Math.random() * 2 - 1) * LANE; tries++; } while (Math.abs(x - pathX) < 3.4 + LANE * 0.14 && tries < 20);
+      if (Math.abs(x - pathX) >= 3.4 + LANE * 0.14) spawnLane(x, mz + (Math.random() - 0.5) * 18);
     }
   }
   prevRing = { x: rx, y: ry, z };
@@ -602,15 +626,16 @@ function startGame() {
   Sound.start();
   Object.assign(S, { mode: 'play', left: RUN, score: 0, combo: 1, shields: 3, rings: 0, shards: 0, boost: 0, invuln: 0, elapsed: 0 });
   target.set(pos.x, pos.y); resetWorld(); lastHud = '';
-  $('title').hidden = true; $('over').hidden = true; hud.hidden = false; drawHud();
+  $('title').hidden = true; $('over').hidden = true; hud.hidden = false; document.body.classList.add('playing'); drawHud();
   Sound.tone(220, 0.5, 'sawtooth', 0.12, 4);
+  if (isTouch) setTimeout(() => S.mode === 'play' && pop('Drag anywhere to steer', 'miss'), 300);
 }
 function endGame(why) {
   S.mode = 'over';
   const newBest = S.score > S.best; if (newBest) { S.best = S.score; try { localStorage.setItem('auroraDriftBest', S.best); } catch (e) {} }
   $('overWhy').textContent = why; $('finalScore').textContent = S.score.toLocaleString();
   $('stRings').textContent = S.rings; $('stShards').textContent = S.shards; $('stBest').textContent = S.best.toLocaleString();
-  $('newBest').hidden = !newBest; hud.hidden = true; $('over').hidden = false;
+  $('newBest').hidden = !newBest; hud.hidden = true; document.body.classList.remove('playing'); $('over').hidden = false;
   setTimeout(() => $('again').focus(), 50);
 }
 $('play').onclick = startGame; $('again').onclick = startGame;
@@ -633,8 +658,9 @@ addEventListener('pointermove', e => {
     target.x = (e.clientX / innerWidth * 2 - 1) * LANE * 1.1;
     target.y = THREE.MathUtils.lerp(YMAX, YMIN, e.clientY / innerHeight);
   } else if (drag) {
-    target.x += (e.clientX - drag.x) / innerWidth * LANE * 3.2;
-    target.y -= (e.clientY - drag.y) / innerHeight * (YMAX - YMIN) * 2.2;
+    const base = Math.min(innerWidth, innerHeight);
+    target.x += (e.clientX - drag.x) / base * LANE * 1.9;
+    target.y -= (e.clientY - drag.y) / base * (YMAX - YMIN) * 1.5;
     drag = { x: e.clientX, y: e.clientY };
   }
 });
@@ -643,7 +669,7 @@ addEventListener('pointermove', e => {
 const clock = new THREE.Clock();
 const tmpV = new THREE.Vector3(), camGoal = new THREE.Vector3(), lookAt = new THREE.Vector3();
 const engL = new THREE.Vector3(-0.48, 0, 1.75), engR = new THREE.Vector3(0.48, 0, 1.75);
-let frameAvg = 16, lowered = 0;
+let frameAvg = 16, lastScale = 0, scaleLocked = false;
 
 function nextRing() { let best = null; for (const r of rings) if (r.active && !r.passed && r.g.position.z < pos.z - 1 && (!best || r.g.position.z > best.g.position.z)) best = r; return best; }
 
@@ -666,7 +692,11 @@ function tick() {
 
   // adaptive resolution: if the machine struggles, drop render scale
   frameAvg = frameAvg * 0.95 + dt * 1000 * 0.05;
-  if (frameAvg > 26 && lowered < 2 && uTime.value > 4) { lowered++; frameAvg = 16; renderer.setPixelRatio(renderer.getPixelRatio() * 0.75); resize(); }
+  if (uTime.value > 3 && uTime.value - lastScale > 2.5) {
+    const pr = renderer.getPixelRatio();
+    if (frameAvg > 23 && pr > Q.prMin) { renderer.setPixelRatio(Math.max(Q.prMin, pr * 0.82)); scaleLocked = true; lastScale = uTime.value; frameAvg = 16; resize(); }
+    else if (frameAvg < 18 && !scaleLocked && pr < Q.prMax) { renderer.setPixelRatio(Math.min(Q.prMax, pr * 1.15)); lastScale = uTime.value; resize(); }
+  }
 
   // steering
   if (playing) {
@@ -755,6 +785,7 @@ function tick() {
       fx.burst(d.x, pos.y, d.z, 80, 10, C.white, 0.5, 0.6, 2.5);
       Sound.noise(0.7, 0.5); Sound.tone(160, 0.5, 'square', 0.12, 0.3);
       pop('Shield hit!', 'bad');
+      try { navigator.vibrate?.(120); } catch (e) {}
       if (S.shields <= 0) { endGame('Out of shields'); }
     }
   }
@@ -794,7 +825,7 @@ function tick() {
   oceanMat.uniforms.uShip.value.copy(pos);
   oceanMat.uniforms.uFlash.value = S.hit;
   lens.uniforms.uTime.value = uTime.value;
-  lens.uniforms.uAb.value = 0.002 + S.boost * 0.012 + S.hit * 0.02;
+  lens.uniforms.uAb.value = (isTouch ? 0.0008 : 0.002) + S.boost * 0.008 + S.hit * 0.006;
   lens.uniforms.uHit.value = S.hit;
   bloom.strength = 0.65 + S.boost * 0.3;
 

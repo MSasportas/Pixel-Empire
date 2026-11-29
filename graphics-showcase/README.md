@@ -12,3 +12,8 @@ What is in it:
 - Bloom, chromatic aberration, vignette and film grain post-processing
 - Particle engine trails, water spray and explosion sparks
 - A tiny synth for engine hum and pickup sounds
+
+Phone version:
+- Phones get lighter shaders and fewer objects, then the game raises or lowers its sharpness to keep the frame rate smooth
+- Drag anywhere to steer; works in portrait and landscape (the flying lane narrows on a tall screen)
+- Full screen button where the phone allows it, a buzz on crashes, and a compact menu for short landscape screens
