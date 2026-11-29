@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<!--ARTIFACT-START-->
+<title>Level Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<!--HEAD-END-->
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bubbles"></div>
+
+<header id="top" class="hidden">
+  <button id="menu-btn" class="chip" aria-label="Levels and menu"><span class="bars"><i></i><i></i><i></i></span>Levels</button>
+  <div id="lvl-name" class="chip">My First Level</div>
+  <div class="grow"></div>
+  <div id="fans" class="chip">
+    <div class="row"><svg class="star" viewBox="0 0 24 24"><path fill="#ffd21a" stroke="#a86f00" stroke-width="1.2" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><span id="fan-num">0</span><small id="fan-next">Next: Spring</small></div>
+    <div class="bar"><i id="fan-bar"></i></div>
+  </div>
+  <button id="sound-btn" class="chip" aria-label="Sound on or off"></button>
+</header>
+<div id="testers" class="hidden"></div>
+
+<footer id="bottom" class="hidden">
+  <div id="toolbox">
+    <div id="tools"></div>
+    <button id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
+  </div>
+  <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>PLAY</button>
+</footer>
+<div id="runbar" class="hidden">
+  <button id="stop-btn">Stop</button>
+  <div id="timer" class="chip">0:30</div>
+  <button id="speed-btn">Fast</button>
+</div>
+
+<div id="title">
+  <h1>LEVEL<br><span>LAB</span></h1>
+  <p>Build levels. Robots test them. Make them tough but fair to win fans!</p>
+  <button id="title-play" class="btn go">Play</button>
+  <small id="title-note">Saves by itself on this device</small>
+</div>
+
+<div id="toast"></div>
+<div id="modal-root"></div>
+<div id="tut-layer"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.min.js",
+  "three/addons/": "./lib/jsm/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
