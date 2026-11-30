@@ -17,7 +17,6 @@ const WALL_R = 104, WALL_H = 3.4;
 const MOUND = V(0, 0.25, -18.4);
 const BATTER_POS = V(-0.82, 0, 0.12);
 // Matt's Tripo pitcher, shown on the mound in the menu
-const ACE_STATUE = 'models/ace-statue.glb.txt';
 const G = 9.81, DRAG = 0.0058; // gravity and air drag on a baseball
 const HIT_SPEED = 1.35;          // hit balls play a bit faster than real time
 // critically damped spring: smooth, no overshoot, no snapping
@@ -373,8 +372,7 @@ export class World {
     const lobby = this.batterPose === 'lobby';
     // [model, show it now?, the animated player it stands in for, height in metres]
     const slots = [
-      [this.heroLook && this.heroLook.statue, lobby, this.batter, 1.82],
-      [ACE_STATUE, lobby, this.pitcher, 1.95],
+      [this.heroLook && !(this.batter && this.batter.rigged) && this.heroLook.statue, lobby, this.batter, 1.82],
     ];
     const shown = new Set();
     for (const [url, want, pl, h] of slots) {
@@ -404,7 +402,8 @@ export class World {
   }
   buildPitcher(look) {
     if (this.pitcher) { this.scene.remove(this.pitcher.root); this.pitcher.dispose(); }
-    const p = this.pitcher = new Player({ ...look, size: 1.08 }, { role: 'pitcher', glove: true });
+    // Ace, Matt's lightning pitcher, pitches for every team
+    const p = this.pitcher = new Player({ ...look, size: 1.08, rig: 'ace' }, { role: 'pitcher', glove: true });
     p.root.position.copy(MOUND).setY(0.26);
     p.root.add(blob(0.7, 0.3));
     this.scene.add(p.root);
@@ -667,7 +666,7 @@ export class World {
     P.t += dt;
     const p = P.p;
     // ball sits in the pitcher's hand during the windup
-    if (!P.released && P.t > -0.6) { this.ball.visible = true; this.pitcher.handWorld('R', this.ball.position); this.ballShadow.visible = false; }
+    if (!P.released && (P.t > -0.6 || this.pitcher.rigged)) { this.ball.visible = true; this.pitcher.handWorld('R', this.ball.position); this.ballShadow.visible = false; }
     if (!P.released && P.t >= 0) { P.released = true; this.ball.visible = true; P.onRelease && P.onRelease(); }
     if (!P.released) return;
     const pos = this.pitchPos(p, P.t, this.ball.position);

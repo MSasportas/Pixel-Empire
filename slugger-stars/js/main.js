@@ -8,12 +8,13 @@ import { initAudio, setSound, sfx, roar, crowd } from './audio.js';
 import { makePortraits } from './portraits.js';
 import * as UI from './ui.js';
 import { loadPlayerModel } from './players.js';
+import { loadRig } from './rig.js';
 import { loadBatModel } from './characters.js';
 const { $ } = UI;
 
 load();
 setSound(S.data.sound);
-try { await Promise.all([loadPlayerModel(), loadBatModel().catch(e => console.warn(e))]); } catch (e) { console.error(e); const n = $('#title-note'); if (n) n.textContent = 'Could not load the players. Please reload.'; }
+try { await Promise.all([loadPlayerModel(), loadBatModel().catch(e => console.warn(e)), loadRig('ace').catch(e => console.warn('ace', e)), loadRig('ray').catch(e => console.warn('ray', e))]); } catch (e) { console.error(e); const n = $('#title-note'); if (n) n.textContent = 'Could not load the players. Please reload.'; }
 const world = new World($('#c'));
 let shownArena = arenaIndex();
 world.setArena(ARENAS[shownArena]);
