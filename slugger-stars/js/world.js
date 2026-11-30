@@ -344,7 +344,7 @@ export class World {
   // ---------------- players (real rigged models) ----------------
   setHero(hero) {
     if (this.batter) { this.scene.remove(this.batter.root); this.batter.dispose(); }
-    const look = { ...hero.look, socks: hero.look.shirt, sleeve: hero.look.trim === '#ffffff' ? hero.look.shirt : hero.look.trim };
+    const look = { socks: hero.look.shirt, sleeve: hero.look.trim === '#ffffff' ? hero.look.shirt : hero.look.trim, ...hero.look };
     const b = this.batter = new Player(look, { role: 'batter', bat: makeBat(hero.look.bat) });
     b.carryBat = true; b.batW = 1;
     b.root.add(blob(0.7, 0.3));
@@ -354,10 +354,12 @@ export class World {
   }
   poseBatter(p) {
     const b = this.batter; if (!b) return;
-    if (p === 'lobby') { b.root.position.set(this.portrait ? 0 : -1.0, 0, -4.4); b.root.rotation.set(0, this.portrait ? -1.2 : -1.05, 0); }
+    if (p === 'lobby') { b.root.position.set(this.portrait ? 0 : -1.0, 0, -4.4); b.root.rotation.set(0, this.portrait ? 0.2 : 0.45, 0); }
     else { b.root.position.copy(BATTER_POS); b.root.rotation.set(0, Math.PI / 2, 0); }
     b.carryBat = true; b.running = null;
-    b.play('Sword_Idle', 0.35);
+    b.setHelmet(p !== 'lobby');
+    b.showcase = p === 'lobby';
+    b.play(p === 'lobby' ? 'Idle_Loop' : 'Sword_Idle', 0.35);
     this.batterPose = p;
   }
   buildPitcher(look) {

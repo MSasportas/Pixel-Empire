@@ -11,40 +11,91 @@ const _wv = new THREE.Vector4(), _jv = new THREE.Vector4();
 export async function loadPlayerModel(url = 'models/player.json') {
   const g = await new GLTFLoader().loadAsync(url);
   base = g;
-  // remember each vertex's body part (by its strongest bone) so we can paint uniforms on it
+  // remember each vertex's body part (by its strongest bone and where it sits in the T-pose)
+  // so we can paint uniforms on it and pump up muscles
   const skinned = [];
   g.scene.traverse(o => { if (o.isSkinnedMesh) skinned.push(o); });
+  let chestZ = 0, beltZ = 0;
   for (const m of skinned) {
     const bones = m.skeleton.bones.map(b => b.name);
     const j = m.geometry.attributes.skinIndex, w = m.geometry.attributes.skinWeight, pos = m.geometry.attributes.position;
-    const region = new Uint8Array(j.count);
+    const region = new Uint8Array(j.count), stripe = new Float32Array(j.count), inflate = new Float32Array(j.count);
     const v = new THREE.Vector3();
     m.skeleton.pose(); m.updateMatrixWorld(true);
     for (let i = 0; i < j.count; i++) {
       let best = 0, bw = -1;
       _wv.fromBufferAttribute(w, i); _jv.fromBufferAttribute(j, i);
       for (let k = 0; k < 4; k++) { const ww = _wv.getComponent(k); if (ww > bw) { bw = ww; best = _jv.getComponent(k); } }
-      const n = bones[best] || '';
+      const n = (bones[best] || '').replace('DEF-', '');
       v.fromBufferAttribute(pos, i); v.applyMatrix4(m.matrixWorld);
-      region[i] = regionOf(n, v.y);
+      region[i] = regionOf(n, v);
+      if (m.material.name === 'M_Joints' && region[i] === 6 && v.y < 0.94) region[i] = 3; // hip joints are pants, not belt
+      stripe[i] = region[i] === 1 || region[i] === 3 ? 1 : 0;
+      inflate[i] = inflateAt(v);
+      if (Math.abs(v.x) < 0.1 && v.y > 1.22 && v.y < 1.36) chestZ = Math.max(chestZ, v.z);
+      if (Math.abs(v.x) < 0.05 && v.y > 0.9 && v.y < 0.96) beltZ = Math.max(beltZ, v.z);
     }
-    m.geometry.userData.region = region;
-    m.geometry.userData.isJoint = m.material.name === 'M_Joints';
+    Object.assign(m.geometry.userData, { region, stripe, inflate, isJoint: m.material.name === 'M_Joints' });
   }
+  // one shared, smooth push direction for every point (seams have split normals that would tear open)
+  const key = v => `${Math.round(v.x * 500)},${Math.round(v.y * 500)},${Math.round(v.z * 500)}`;
+  const sum = new Map(), tmp = new THREE.Vector3(), nrm = new THREE.Vector3();
+  const nm = new THREE.Matrix3();
+  for (const m of skinned) {
+    const pos = m.geometry.attributes.position, nr = m.geometry.attributes.normal; nm.getNormalMatrix(m.matrixWorld);
+    for (let i = 0; i < pos.count; i++) {
+      tmp.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); nrm.fromBufferAttribute(nr, i).applyMatrix3(nm);
+      const k = key(tmp); const e = sum.get(k); if (e) e.add(nrm); else sum.set(k, nrm.clone());
+    }
+  }
+  for (const m of skinned) {
+    const pos = m.geometry.attributes.position, dir = new Float32Array(pos.count * 3);
+    const inv = new THREE.Matrix4().copy(m.matrixWorld).invert(), invN = new THREE.Matrix3().getNormalMatrix(inv);
+    for (let i = 0; i < pos.count; i++) {
+      tmp.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+      nrm.copy(sum.get(key(tmp))).normalize().applyMatrix3(invN).normalize();
+      dir[i * 3] = nrm.x; dir[i * 3 + 1] = nrm.y; dir[i * 3 + 2] = nrm.z;
+    }
+    m.geometry.userData.pushDir = dir;
+  }
+  g.userData.chestZ = chestZ; g.userData.beltZ = beltZ;
   return g;
 }
-// 0 skin, 1 jersey, 2 sleeve, 3 pants, 4 socks, 5 shoes, 6 belt
-function regionOf(n, y) {
-  if (/head|neck/.test(n)) return 0;
-  if (/hand|f_|thumb/.test(n)) return 0;
-  if (/forearm/.test(n)) return 2;
-  if (/upper_arm|shoulder|spine00[23]/.test(n)) return 1;
-  if (/spine001/.test(n)) return y > 1.0 ? 1 : 6;
-  if (/hips/.test(n)) return y > 0.93 ? 6 : 3;
+
+// 0 skin, 1 jersey, 2 trim (sleeve ends, collar, wristbands), 3 pants, 4 socks, 5 shoes, 6 belt, 7 batting gloves
+// The model stands in a T-pose: arms along x (shoulder 0.19, elbow 0.47, wrist 0.74), knee at y 0.53.
+function regionOf(n, v) {
+  const ax = Math.abs(v.x), y = v.y;
+  if (/hand|f_|thumb|palm/.test(n)) return 7;
+  if (/upper_arm|forearm/.test(n) || (ax > 0.2 && y > 1.3)) {
+    if (ax < 0.36) return 1; if (ax < 0.405) return 2; if (ax < 0.665) return 0; if (ax < 0.74) return 2; return 7;
+  }
+  if (/head/.test(n)) return 0;
+  if (/neck/.test(n)) return y < 1.475 ? 2 : 0;
+  if (/shoulder|spine00[23]/.test(n)) return 1;
+  if (/spine001/.test(n)) return y > 0.965 ? 1 : y > 0.915 ? 6 : 3;
+  if (/hips/.test(n)) return y > 0.965 ? 1 : y > 0.915 ? 6 : 3;
   if (/thigh/.test(n)) return 3;
-  if (/shin/.test(n)) return y > 0.36 ? 3 : 4;
-  if (/foot|toe/.test(n)) return 5;
+  if (/shin/.test(n)) return y > 0.43 ? 3 : (y > 0.25 && y < 0.29) ? 3 : 4;
+  if (/foot|toe/.test(n)) return y < 0.03 ? 3 : 5;
   return 1;
+}
+// how far the skin puffs out for a muscular hero build (metres at muscle = 1).
+// It depends only on where a point is (not which bone it follows) so neighbouring pieces move together and no gaps open.
+const bump = (x, c, w) => Math.max(0, 1 - ((x - c) / w) ** 2);
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function inflateAt(v) {
+  const ax = Math.abs(v.x), y = v.y;
+  if (y > 1.33 && ax > 0.17) { // arms (T-pose)
+    const a = 0.012 + 0.018 * bump(ax, 0.21, 0.09) + 0.016 * bump(ax, 0.33, 0.12) + 0.02 * bump(ax, 0.56, 0.14);
+    return a * (1 - sstep(0.7, 0.76, ax));
+  }
+  if (y > 0.92) { // body, neck and head
+    const torso = 0.008 + 0.02 * sstep(1.02, 1.25, y) + 0.014 * sstep(-0.02, 0.06, v.z) * bump(y, 1.3, 0.13);
+    return torso * (1 - sstep(1.47, 1.56, y)) + 0.012 * bump(y, 1.5, 0.05);
+  }
+  const leg = 0.018 * sstep(0.45, 0.6, y) + (0.008 + 0.014 * bump(y, 0.4, 0.12)) * (1 - sstep(0.45, 0.6, y));
+  return (leg * (1 - sstep(0.85, 0.92, y)) + 0.008 * sstep(0.85, 0.92, y)) * sstep(0.08, 0.14, y);
 }
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
@@ -140,6 +191,24 @@ const PITCH = {
   drive: [[-1.2, 0], [-0.3, 0], [0, 0.32], [0.3, 0.45], [0.9, 0]],
 };
 
+// thin vertical pinstripes on the jersey and pants, drawn by the GPU from each point's T-pose position
+function addPinstripes(m, col) {
+  m.onBeforeCompile = sh => {
+    sh.uniforms.stripeCol = { value: col };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float stripe;\nvarying float vStripe;\nvarying vec3 vBind;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStripe = stripe; vBind = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 stripeCol;\nvarying float vStripe;\nvarying vec3 vBind;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if (vStripe > 0.5) {
+          float u = abs(vBind.x) > 0.2 && vBind.y > 1.3 ? (vBind.y + vBind.z) : (vBind.x + vBind.z * 0.35);
+          float d = abs(fract(u * 26.0) - 0.5);
+          float w = fwidth(u * 26.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, stripeCol, smoothstep(0.43 - w, 0.43 + w, 0.5 - d) * 0.9);
+        }`);
+  };
+  m.customProgramCacheKey = () => 'pinstripe';
+}
+
 export class Player {
   constructor(look, { role = 'fielder', bat = null, glove = false } = {}) {
     this.look = look; this.role = role;
@@ -151,8 +220,10 @@ export class Player {
     this.size = s;
     this.bones = {};
     model.traverse(o => { if (o.isBone) this.bones[o.name.replace('DEF-', '')] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    this.hairParts = [];
     this.paint(look);
     this.dress(look, glove);
+    this.setHelmet(true);
     this.proportions();
     // animation
     this.mixer = new THREE.AnimationMixer(model);
@@ -171,19 +242,35 @@ export class Player {
   }
 
   paint(L) {
-    const cols = [L.skin, L.shirt, L.sleeve || L.trim, L.pants, L.socks || L.shirt, L.shoes || '#1f2937', L.belt || '#1f2937'].map(c => new THREE.Color(c));
+    const cols = [L.skin, L.shirt, L.sleeve || L.trim, L.pants, L.socks || L.shirt, L.shoes || '#1f2937', L.belt || '#1f2937', L.glove || '#f1f5f9'].map(c => new THREE.Color(c));
+    const muscle = L.muscle ?? 0.55;
+    const stripeCol = L.stripe ? new THREE.Color(L.stripe) : null;
     this.model.traverse(o => {
       if (!o.isSkinnedMesh) return;
-      const reg = o.geometry.userData.region, joint = o.geometry.userData.isJoint;
+      const { region: reg, stripe, inflate, pushDir, isJoint: joint } = o.geometry.userData;
       const g = o.geometry.clone(); o.geometry = g;
       const n = g.attributes.position.count, arr = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) {
         const c = cols[reg[i]] || cols[1];
-        const k = joint ? 0.82 : 1;
+        const k = joint ? 0.9 : 1;
         arr[i * 3] = c.r * k; arr[i * 3 + 1] = c.g * k; arr[i * 3 + 2] = c.b * k;
       }
       g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-      o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: L.robot ? 0.3 : 0.6, metalness: L.robot ? 0.55 : 0.02 });
+      // muscles: push the skin out along its normals (bigger chest, shoulders, arms and calves)
+      if (muscle > 0) {
+        const p = g.attributes.position, nd = pushDir;
+        const pa = new Float32Array(n * 3); // (the attributes may be interleaved, so read them one by one)
+        for (let i = 0; i < n; i++) {
+          const k = inflate[i] * muscle;
+          pa[i * 3] = p.getX(i) + nd[i * 3] * k; pa[i * 3 + 1] = p.getY(i) + nd[i * 3 + 1] * k; pa[i * 3 + 2] = p.getZ(i) + nd[i * 3 + 2] * k;
+        }
+        g.setAttribute('position', new THREE.BufferAttribute(pa, 3));
+        g.computeBoundingSphere();
+      }
+      g.setAttribute('stripe', new THREE.BufferAttribute(stripe, 1));
+      o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6); // fixed size, no need to measure the posed skin
+      const m = o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: L.robot ? 0.3 : 0.6, metalness: L.robot ? 0.55 : 0.02 });
+      if (stripeCol) addPinstripes(m, stripeCol);
     });
   }
 
@@ -208,27 +295,45 @@ export class Player {
       put(visor, 0, (HC + 0.01) * s, 0.14 * s);
     } else {
       for (const side of [-1, 1]) {
-        const w = S(0.026 * s, M('#ffffff', { roughness: 0.3 })); w.scale.set(0.9, 1.15, 0.45);
+        const w = S(0.026 * s, M('#ffffff', { roughness: 0.3 })); w.scale.set(0.95, L.spiky ? 0.85 : 1.15, 0.45);
         put(w, side * 0.05 * s, (HC + 0.01) * s, 0.137 * s);
-        const e = S(0.017 * s, M('#111827', { roughness: 0.15 })); e.scale.set(1, 1.2, 0.5);
+        const e = S(0.017 * s, M('#3b2414', { roughness: 0.15 })); e.scale.set(1, L.spiky ? 1.0 : 1.2, 0.5);
         put(e, side * 0.048 * s, (HC + 0.006) * s, 0.147 * s);
         const hl = S(0.005 * s, M('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.6 }));
         put(hl, side * 0.048 * s + 0.006 * s, (HC + 0.014) * s, 0.154 * s);
       }
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.04 * s, 0.011 * s, 0.012 * s), M(L.hair || '#3b2414'));
-      for (const side of [-1, 1]) { const b = brow.clone(); b.rotation.z = side * -0.18; put(b, side * 0.05 * s, (HC + 0.052) * s, 0.137 * s); }
+      const hero = !!L.spiky;
+      const brow = new THREE.Mesh(new THREE.BoxGeometry((hero ? 0.05 : 0.04) * s, (hero ? 0.015 : 0.011) * s, 0.012 * s), M(L.hair || '#3b2414'));
+      for (const side of [-1, 1]) { const b = brow.clone(); b.rotation.z = side * (hero ? 0.26 : -0.18); put(b, side * 0.05 * s, (HC + (hero ? 0.04 : 0.05)) * s, 0.14 * s); }
+      if (L.eyeBlack) for (const side of [-1, 1]) { const eb = new THREE.Mesh(new THREE.BoxGeometry(0.036 * s, 0.012 * s, 0.008 * s), M('#111111', { roughness: 0.9 })); eb.rotation.z = side * -0.12; put(eb, side * 0.052 * s, (HC - 0.024) * s, 0.143 * s); }
+      if (L.jaw) { const jw = S(0.1 * s, skinM); jw.scale.set(1.22, 0.6, 0.95); put(jw, 0, (HC - 0.078) * s, 0.032 * s); }
       const nose = S(0.016 * s, skinM); nose.scale.set(1, 0.85, 0.8); put(nose, 0, (HC - 0.018) * s, 0.153 * s);
-      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.022 * s, 0.005 * s, 6, 16, Math.PI), M('#7c2d12'));
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry((L.jaw ? 0.03 : 0.022) * s, 0.005 * s, 6, 16, Math.PI), M('#7c2d12'));
       mouth.rotation.z = Math.PI; put(mouth, 0, (HC - 0.045) * s, 0.143 * s);
+      if (L.jaw) { const teeth = new THREE.Mesh(new THREE.CircleGeometry(0.029 * s, 20, Math.PI, Math.PI), M('#ffffff', { roughness: 0.3 })); put(teeth, 0, (HC - 0.045) * s, 0.141 * s); }
       if (L.hair) {
         const hm = M(L.hair, { roughness: 0.85 });
         const back = S(0.152 * s, hm); back.scale.set(1.0, 0.82, 0.88); put(back, 0, (HC + 0.015) * s, -0.03 * s);
+        if (L.spiky) {
+          // swept-up spiky hair, only seen when the helmet or cap is off
+          const top = S(0.158 * s, hm); top.scale.set(1.0, 0.7, 1.0); put(top, 0, (HC + 0.045) * s, -0.012 * s); this.hairParts.push(top);
+          const cone = new THREE.ConeGeometry(0.048 * s, 0.075 * s, 6);
+          const spots = [[0, 0.13, 0.105], [-0.055, 0.125, 0.095], [0.055, 0.125, 0.095], [-0.03, 0.15, 0.04], [0.03, 0.15, 0.04], [-0.08, 0.13, -0.01], [0.08, 0.13, -0.01], [0, 0.15, -0.05], [-0.05, 0.12, -0.1], [0.05, 0.12, -0.1]];
+          for (const [x, y, z] of spots) {
+            const sp = new THREE.Mesh(cone, hm);
+            const dir = V(x, y - 0.03, z).normalize().add(V(0, 0.35, -0.9)).normalize();
+            sp.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
+            put(sp, (x + dir.x * 0.03) * s, (HC - 0.03 + y + dir.y * 0.03) * s, (z + dir.z * 0.03) * s); this.hairParts.push(sp);
+          }
+          for (const side of [-1, 1]) { const sb = new THREE.Mesh(new THREE.BoxGeometry(0.012 * s, 0.05 * s, 0.03 * s), hm); put(sb, side * 0.146 * s, (HC + 0.03) * s, 0.02 * s); }
+        }
         if (L.ponytail) { const p = S(0.045 * s, hm); p.scale.set(1, 2, 1); p.rotation.x = 0.5; put(p, 0, HC * s, -0.16 * s); }
         if (L.beard) { const bd = S(0.12 * s, hm); bd.scale.set(1, 0.6, 0.72); put(bd, 0, (HC - 0.07) * s, 0.05 * s); }
       }
     }
     // cap (batters wear a shiny helmet with an ear flap)
     const helmet = this.role === 'batter';
+    const before = new Set(head.children);
     const capM = M(L.cap, { roughness: helmet ? 0.22 : 0.55, metalness: helmet ? 0.15 : 0 });
     const dome = new THREE.Mesh(new THREE.SphereGeometry(0.163 * s, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), capM);
     dome.scale.set(0.98, helmet ? 0.92 : 0.82, 0.98); put(dome, 0, (HC + 0.035) * s, -0.008 * s);
@@ -236,6 +341,25 @@ export class Player {
     brim.scale.set(1, 1, helmet ? 0.75 : 1.0); brim.rotation.x = 0.14; put(brim, 0, (HC + 0.05) * s, 0.115 * s);
     if (helmet) { const flap = S(0.075 * s, capM); flap.scale.set(0.5, 0.95, 0.95); put(flap, 0.135 * s, (HC + 0.0) * s, -0.01 * s); }
     const logo = S(0.022 * s, M(L.trim)); logo.scale.set(1, 1, 0.3); logo.rotation.x = -0.6; put(logo, 0, (HC + 0.105) * s, 0.112 * s);
+    this.capParts = head.children.filter(c => !before.has(c));
+    // jersey letter and number on the chest, and a shiny belt buckle
+    const muscle = L.muscle ?? 0.55;
+    const onBone = (bone, obj, x, y, z) => { obj.position.set(x, y, z); this.model.add(obj); obj.updateMatrixWorld(); bone.attach(obj); };
+    if (L.letter || L.number) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+      const txt = (t, y, size) => { x.font = `900 ${size}px Georgia, 'Times New Roman', serif`; x.lineWidth = size * 0.12; x.strokeStyle = '#7f1d1d'; x.strokeText(t, 128, y); x.fillStyle = L.trim; x.fillText(t, 128, y); };
+      if (L.letter) txt(L.letter, 82, 130);
+      if (L.number) txt(L.number, 196, 96);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
+      decal.rotation.y = 0.12;
+      onBone(this.bones.spine003, decal, 0.055, 1.29, base.userData.chestZ + 0.04 * muscle + 0.03);
+    }
+    if (L.buckle) {
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.034, 0.012), new THREE.MeshStandardMaterial({ color: L.buckle, metalness: 0.8, roughness: 0.25 }));
+      onBone(this.bones.hips, bk, 0, 0.93, base.userData.beltZ + 0.008 * muscle + 0.004);
+    }
     // glove on the left hand
     if (glove) {
       const hand = this.bones.handL;
@@ -250,8 +374,15 @@ export class Player {
   // The animation clips reset bone scale, so this runs after every mixer update.
   proportions() {
     const B = this.bones;
-    B.head.scale.setScalar(1.22);
+    B.head.scale.setScalar(this.look.head || 1.22);
     B.handL.scale.setScalar(1.15); B.handR.scale.setScalar(1.15);
+  }
+
+  // batters take the helmet off in the lobby so you can see their hair
+  setHelmet(on) {
+    if (!this.hairParts.length) on = true; // only heroes with styled hair go bare-headed
+    for (const c of this.capParts || []) c.visible = on;
+    for (const c of this.hairParts) c.visible = !on;
   }
 
   play(name, fade = 0.3, speed = 1) {
@@ -285,7 +416,19 @@ export class Player {
     const B = this.bones;
 
     // ----- batter -----
-    if (this.role === 'batter' && this.bat) {
+    // ----- lobby / hero card: bat resting on the shoulder, eyes on you -----
+    if (this.role === 'batter' && this.bat && this.showcase && this.carryBat) {
+      this.batW = 1;
+      const breathe = Math.sin(performance.now() / 1000 * 1.6) * 0.008;
+      const hand = toW(V(-0.3, 1.47 + breathe, 0.06));
+      const dirW = V(0.86, 0.3, -0.4).normalize().applyQuaternion(root.quaternion);
+      this.bat.visible = true;
+      this.batWorld(hand.clone().addScaledVector(dirW, -0.08), dirW);
+      const out = V(-1, -1.4, -0.2).applyQuaternion(root.quaternion);
+      ik(B.upper_armR, B.forearmR, B.handR, hand, B.upper_armR.getWorldPosition(new THREE.Vector3()).add(out), 1);
+      rotateWorld(B.spine003, up, -0.12);
+      this.headLook(V(0.1, 0.02, 1).applyQuaternion(root.quaternion), 0.7);
+    } else if (this.role === 'batter' && this.bat) {
       const target = this.carryBat ? 1 : 0;
       this.batW += (target - this.batW) * Math.min(1, dt * 8);
       let s = STANCE_T;

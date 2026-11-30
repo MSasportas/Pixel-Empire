@@ -8,7 +8,10 @@ Made only with free tools: plain HTML, CSS and JavaScript, plus the free
 `lib/`). The players are the free **Universal Animation Library** mannequin by
 [Quaternius](https://quaternius.com) (CC0, so anyone can use it; see
 `models/LICENSE-Quaternius-CC0.txt`). The code paints them as baseball players
-and gives them a round cartoon head, cap and face. The stadium, crowd,
+and gives them a round cartoon head, cap and face.
+Rookie Ray is built from Matt's own character art (`img/ray.png`, also used on
+his hero card): white pinstripes with red trim, "R 27" on the chest, big
+muscles, spiky hair and eye black. His bat is Matt's bat model (`models/bat.json`). The stadium, crowd,
 fireworks and every sound effect are made by the code itself.
 
 ### How the players move
@@ -56,6 +59,8 @@ fireworks and every sound effect are made by the code itself.
 | `js/world.js` | The 3D ballpark, crowd, ball physics, camera and fireworks. |
 | `js/players.js` | Loads the 3D player model, dresses it as a baseball player and animates the swing, pitch and catches. |
 | `js/characters.js` | The bat and the soft round shadows under players. |
+| `img/ray.png` | Matt's picture of Rookie Ray, shown on his hero card. |
+| `models/bat.json` | Matt's bat model. |
 | `models/player.json` | The free rigged player model with its animations (a glTF file with everything packed inside). |
 | `js/portraits.js` | Takes a "photo" of each hero for the cards. |
 | `js/ui.js` | Menus, pop-ups, the scoreboard and Coach Buzz's speech bubbles. |

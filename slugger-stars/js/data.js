@@ -48,7 +48,9 @@ export const ARENAS = [
 export const HEROES = [
   { id: 'ray', name: 'Rookie Ray', role: 'All-rounder', rarity: 'common', power: 1.0, contact: 1.0, speed: 1.0,
     super: 'sweet', superName: 'Sweet Spot', superDesc: 'Your next swing gets a giant PERFECT window.', superCost: 4,
-    look: { skin: '#f1c27d', shirt: '#2f7cf6', trim: '#ffffff', pants: '#f8fafc', cap: '#1d4ed8', hair: '#5a3214', bat: '#d8a15f', size: 1 } },
+    // Ray is built from Matt's character art (img/ray.png): white pinstripes, red trim, #27, spiky hair, eye black.
+    look: { skin: '#e8b089', shirt: '#fbfaf6', trim: '#d62828', stripe: '#d62828', pants: '#fbfaf6', socks: '#d62828', shoes: '#d62828', belt: '#b91c1c', buckle: '#f2c14e', glove: '#ffffff',
+      cap: '#d62828', hair: '#6b3a1e', bat: '#ba7945', size: 1.04, muscle: 1.3, head: 1.06, spiky: true, eyeBlack: true, jaw: true, letter: 'R', number: '27', art: 'img/ray.png' } },
   { id: 'sal', name: 'Slugger Sal', role: 'Power hitter', rarity: 'rare', power: 1.3, contact: 0.92, speed: 0.85,
     super: 'moon', superName: 'Moonshot', superDesc: 'The next ball you hit is a HOME RUN. Guaranteed!', superCost: 5,
     look: { skin: '#c68642', shirt: '#ef4444', trim: '#fde047', pants: '#f8fafc', cap: '#b91c1c', hair: '#1f130a', bat: '#6b4423', size: 1.12 } },

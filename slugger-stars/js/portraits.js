@@ -17,12 +17,14 @@ export function makePortraits(heroes) {
   const rim = new THREE.DirectionalLight('#93c5fd', 1.6); rim.position.set(-3, 2, -2); scene.add(rim);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   for (const h of heroes) {
+    if (h.look.art) { out[h.id] = h.look.art; continue; }
     const p = new Player(h.look, { role: 'batter', bat: makeBat(h.look.bat) });
-    p.carryBat = true; p.batW = 1;
+    p.carryBat = true; p.batW = 1; p.showcase = true; p.setHelmet(false); p.play('Idle_Loop', 0);
     const s = h.look.size || 1;
-    p.root.rotation.y = -1.15;
+    p.root.rotation.y = 0.3;
     scene.add(p.root);
-    p.update(0.016);
+    p.root.updateMatrixWorld(true);
+    for (let i = 0; i < 3; i++) { p.update(0.016); p.root.updateMatrixWorld(true); }
     cam.position.set(0.2 * s, 1.55 * s, 2.75 * s); cam.lookAt(0, 1.32 * s, 0);
     r.render(scene, cam);
     out[h.id] = r.domElement.toDataURL('image/png');

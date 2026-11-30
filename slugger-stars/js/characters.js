@@ -1,5 +1,6 @@
 // Small shared 3D pieces: the bat, materials, and soft round shadows. (The players themselves are in players.js.)
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const matCache = new Map();
 export function mat(color, opts = {}) {
@@ -18,12 +19,22 @@ function mesh(geo, m, sx, sy, sz, x = 0, y = 0, z = 0) {
   const o = new THREE.Mesh(geo, m); o.scale.set(sx, sy ?? sx, sz ?? sx); o.position.set(x, y, z);
   o.castShadow = true; return o;
 }
+// the bat model (from models/bat.json); it stands along +y from the knob, so we lay it along +z
+let batGeo = null;
+export async function loadBatModel(url = 'models/bat.json') {
+  const g = await new GLTFLoader().loadAsync(url);
+  g.scene.traverse(o => { if (o.isMesh && !batGeo) { batGeo = o.geometry.clone(); batGeo.rotateX(Math.PI / 2); batGeo.computeVertexNormals(); } });
+}
 export function makeBat(color) {
   const g = new THREE.Group();
-  const geo = new THREE.CylinderGeometry(0.055, 0.022, 0.86, 16);
-  geo.rotateX(Math.PI / 2); geo.translate(0, 0, 0.47);
-  const b = new THREE.Mesh(geo, mat(color, { roughness: 0.35 })); b.castShadow = true; g.add(b);
-  const tip = mesh(G.sphere, mat(color, { roughness: 0.35 }), 0.055, 0.055, 0.03, 0, 0, 0.9); g.add(tip);
+  if (batGeo) {
+    const b = new THREE.Mesh(batGeo, mat(color, { roughness: 0.4 })); b.castShadow = true; b.position.z = 0.02; g.add(b);
+  } else {
+    const geo = new THREE.CylinderGeometry(0.055, 0.022, 0.86, 16);
+    geo.rotateX(Math.PI / 2); geo.translate(0, 0, 0.47);
+    const b = new THREE.Mesh(geo, mat(color, { roughness: 0.35 })); b.castShadow = true; g.add(b);
+    const tip = mesh(G.sphere, mat(color, { roughness: 0.35 }), 0.055, 0.055, 0.03, 0, 0, 0.9); g.add(tip);
+  }
   const knob = mesh(G.cyl, mat('#2b2b2b'), 0.035, 0.02, 0.035, 0, 0, 0.03); knob.rotation.x = Math.PI / 2; g.add(knob);
   const grip = mesh(G.cyl, mat('#1f2937'), 0.026, 0.22, 0.026, 0, 0, 0.15); grip.rotation.x = Math.PI / 2; g.add(grip);
   return g;
