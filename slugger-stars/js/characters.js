@@ -1,6 +1,6 @@
 // Small shared 3D pieces: the bat, materials, and soft round shadows. (The players themselves are in players.js.)
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadModel } from './models.js';
 
 const matCache = new Map();
 export function mat(color, opts = {}) {
@@ -19,10 +19,10 @@ function mesh(geo, m, sx, sy, sz, x = 0, y = 0, z = 0) {
   const o = new THREE.Mesh(geo, m); o.scale.set(sx, sy ?? sx, sz ?? sx); o.position.set(x, y, z);
   o.castShadow = true; return o;
 }
-// the bat model (from models/bat.json); it stands along +y from the knob, so we lay it along +z
+// the bat model (from models/bat.glb.txt); it stands along +y from the knob, so we lay it along +z
 let batGeo = null;
-export async function loadBatModel(url = 'models/bat.json') {
-  const g = await new GLTFLoader().loadAsync(url);
+export async function loadBatModel(url = 'models/bat.glb.txt') {
+  const g = await loadModel(url);
   g.scene.traverse(o => { if (o.isMesh && !batGeo) { batGeo = o.geometry.clone(); batGeo.rotateX(Math.PI / 2); batGeo.computeVertexNormals(); } });
 }
 export function makeBat(color) {

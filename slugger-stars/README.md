@@ -11,7 +11,7 @@ Made only with free tools: plain HTML, CSS and JavaScript, plus the free
 and gives them a round cartoon head, cap and face.
 Rookie Ray is built from Matt's own character art (`img/ray.png`, also used on
 his hero card): white pinstripes with red trim, "R 27" on the chest, big
-muscles, spiky hair and eye black. His bat is Matt's bat model (`models/bat.json`). The stadium, crowd,
+muscles, spiky hair and eye black. His bat is Matt's bat model (`models/bat.glb.txt`). The stadium, crowd,
 fireworks and every sound effect are made by the code itself.
 
 ### How the players move
@@ -60,9 +60,9 @@ fireworks and every sound effect are made by the code itself.
 | `js/players.js` | Loads the 3D player model, dresses it as a baseball player and animates the swing, pitch and catches. |
 | `js/characters.js` | The bat and the soft round shadows under players. |
 | `img/ray.png` | Matt's picture of Rookie Ray, shown on his hero card. |
-| `models/bat.json` | Matt's bat model. |
-| `models/ray-statue.json` | Matt's detailed 3D Ray (made with Tripo from his art, shrunk from 20 MB to under 3 MB). Shown on the menu screen. |
-| `models/player.json` | The free rigged player model with its animations (a glTF file with everything packed inside). |
+| `models/bat.glb.txt` | Matt's bat model. |
+| `models/ray-statue.glb.txt` | Matt's detailed 3D Ray (made with Tripo from his art, shrunk from 20 MB to under 3 MB). Shown on the menu screen. |
+| `models/player.glb.txt` | The free rigged player model with its animations (a .glb packed as text by `tools/pack-model.py`). |
 | `js/portraits.js` | Takes a "photo" of each hero for the cards. |
 | `js/ui.js` | Menus, pop-ups, the scoreboard and Coach Buzz's speech bubbles. |
 | `js/audio.js` | Every sound, made with code. |

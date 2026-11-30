@@ -3,13 +3,13 @@
 //   1. motion-captured style clips (idle, run, dance...) played by an AnimationMixer with cross-fades
 //   2. hand-made baseball moves (swing, pitch, catch) that turn the spine and move the hands with IK
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadModel } from './models.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 let base = null;
 const _wv = new THREE.Vector4(), _jv = new THREE.Vector4();
-export async function loadPlayerModel(url = 'models/player.json') {
-  const g = await new GLTFLoader().loadAsync(url);
+export async function loadPlayerModel(url = 'models/player.glb.txt') {
+  const g = await loadModel(url);
   base = g;
   // remember each vertex's body part (by its strongest bone and where it sits in the T-pose)
   // so we can paint uniforms on it and pump up muscles

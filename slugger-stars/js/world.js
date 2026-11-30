@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeBat, mat, blob } from './characters.js';
 import { Player } from './players.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadModel } from './models.js';
 import { TIMING } from './data.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -371,7 +371,7 @@ export class World {
     const url = this.heroLook && this.heroLook.statue, want = !!url && this.batterPose === 'lobby';
     if (want && !this.statues[url]) {
       this.statues[url] = 'loading';
-      new GLTFLoader().loadAsync(url).then(g => {
+      loadModel(url).then(g => {
         const holder = new THREE.Group(), m = g.scene;
         const box = new THREE.Box3().setFromObject(m);
         m.scale.setScalar(1.82 / (box.max.y - box.min.y)); m.position.y = -box.min.y * m.scale.x;
