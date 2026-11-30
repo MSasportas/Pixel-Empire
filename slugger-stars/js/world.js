@@ -16,6 +16,8 @@ const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const WALL_R = 104, WALL_H = 3.4;
 const MOUND = V(0, 0.25, -18.4);
 const BATTER_POS = V(-0.82, 0, 0.12);
+// Matt's Tripo pitcher, shown on the mound in the menu
+const ACE_STATUE = 'models/ace-statue.glb.txt';
 const G = 9.81, DRAG = 0.0058; // gravity and air drag on a baseball
 const HIT_SPEED = 1.35;          // hit balls play a bit faster than real time
 // critically damped spring: smooth, no overshoot, no snapping
@@ -355,7 +357,7 @@ export class World {
   }
   poseBatter(p) {
     const b = this.batter; if (!b) return;
-    if (p === 'lobby') { b.root.position.set(this.portrait ? 0 : -1.0, 0, -4.4); b.root.rotation.set(0, this.portrait ? 0.2 : 0.1, 0); }
+    if (p === 'lobby') { b.root.position.set(this.portrait ? -0.8 : -1.0, 0, -4.4); b.root.rotation.set(0, this.portrait ? 0.2 : 0.1, 0); }
     else { b.root.position.copy(BATTER_POS); b.root.rotation.set(0, Math.PI / 2, 0); }
     b.carryBat = true; b.running = null;
     b.setHelmet(p !== 'lobby');
@@ -368,27 +370,37 @@ export class World {
   // It stands in for the animated player on the menu screen; at the plate the animated player bats.
   syncStatue() {
     this.statues = this.statues || {};
-    const url = this.heroLook && this.heroLook.statue, want = !!url && this.batterPose === 'lobby';
-    if (want && !this.statues[url]) {
+    const lobby = this.batterPose === 'lobby';
+    // [model, show it now?, the animated player it stands in for, height in metres]
+    const slots = [
+      [this.heroLook && this.heroLook.statue, lobby, this.batter, 1.82],
+      [ACE_STATUE, lobby, this.pitcher, 1.95],
+    ];
+    const shown = new Set();
+    for (const [url, want, pl, h] of slots) {
+      if (!url || !pl) continue;
+      const st = want ? this.getStatue(url, h) : null;
+      if (st) { st.position.copy(pl.root.position); st.userData.baseRot = pl.root.rotation.y; st.rotation.y = st.userData.baseRot; shown.add(st); }
+      pl.root.visible = !st;
+    }
+    for (const h of Object.values(this.statues)) if (typeof h !== 'string') h.visible = shown.has(h);
+    this.shownStatues = [...shown];
+  }
+  getStatue(url, height) {
+    const h = this.statues[url];
+    if (h && typeof h !== 'string') return h;
+    if (!h) {
       this.statues[url] = 'loading';
       loadModel(url).then(g => {
         const holder = new THREE.Group(), m = g.scene;
         const box = new THREE.Box3().setFromObject(m);
-        m.scale.setScalar(1.82 / (box.max.y - box.min.y)); m.position.y = -box.min.y * m.scale.x;
+        m.scale.setScalar(height / (box.max.y - box.min.y)); m.position.y = -box.min.y * m.scale.x;
         m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         holder.add(m); holder.add(blob(0.75, 0.3)); holder.visible = false;
         this.scene.add(holder); this.statues[url] = holder; this.syncStatue();
-      }).catch(e => { console.warn('statue', e); this.statues[url] = 'failed'; });
+      }).catch(e => { console.warn('statue', url, e); this.statues[url] = 'failed'; });
     }
-    let shown = null;
-    for (const [k, h] of Object.entries(this.statues)) {
-      if (typeof h === 'string') continue;
-      h.visible = want && k === url;
-      if (h.visible) shown = h;
-    }
-    if (shown && this.batter) { shown.position.copy(this.batter.root.position); shown.rotation.y = this.batter.root.rotation.y; }
-    this.shownStatue = shown;
-    if (this.batter) this.batter.root.visible = !shown;
+    return null;
   }
   buildPitcher(look) {
     if (this.pitcher) { this.scene.remove(this.pitcher.root); this.pitcher.dispose(); }
@@ -396,6 +408,7 @@ export class World {
     p.root.position.copy(MOUND).setY(0.26);
     p.root.add(blob(0.7, 0.3));
     this.scene.add(p.root);
+    this.syncStatue && this.batterPose && this.syncStatue();
   }
   setRival(team) {
     this.rivalLook = { skin: ['#f1c27d', '#c68642', '#8d5524', '#ffdbac', '#e0ac69'][(Math.random() * 5) | 0], shirt: team.color, trim: team.trim, pants: '#f1f5f9', cap: shade(team.color, -0.15), hair: ['#2b1a0e', '#111827', '#7c4a1e', '#d4a017'][(Math.random() * 4) | 0], size: 1.0 };
@@ -614,7 +627,8 @@ export class World {
   }
 
   animPlayers(dt) {
-    if (this.shownStatue) { const t = this.time; const m = this.shownStatue.children[0]; m.scale.y = m.scale.x * (1 + Math.sin(t * 1.7) * 0.006); this.shownStatue.rotation.y = (this.batter ? this.batter.root.rotation.y : 0) + Math.sin(t * 0.5) * 0.06; }
+    // statues breathe and sway a little so they feel alive
+    (this.shownStatues || []).forEach((st, i) => { const t = this.time + i * 1.3; const m = st.children[0]; m.scale.y = m.scale.x * (1 + Math.sin(t * 1.7) * 0.006); st.rotation.y = st.userData.baseRot + Math.sin(t * 0.5) * 0.06; });
     const b = this.batter;
     if (this.swingT >= 0) this.swingT += dt;
     if (b) {
@@ -758,7 +772,7 @@ export class World {
     if (this.camMode === 'lobby') {
       const t = this.time * 0.12;
       const hx = this.batter ? this.batter.root.position.x : 0;
-      pos = V(hx + Math.sin(t) * 0.5 + (portrait ? 0 : 1.0), 1.5, -4.4 + (portrait ? 4.2 : 3.4));
+      pos = V(hx * (portrait ? 0.3 : 1) + Math.sin(t) * 0.5 + (portrait ? 0 : 1.0), 1.5, -4.4 + (portrait ? 4.2 : 3.4));
       look = V(portrait ? 0 : 1.0, portrait ? 1.3 : 1.05, -12);
       stiff = 2.2;
     } else if (this.camMode === 'bat') { pos = batPos; look = batLook; stiff = 4; }

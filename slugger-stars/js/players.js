@@ -451,6 +451,8 @@ export class Player {
       if (w > 0.01) {
         // turn hips and spine (around the body's up axis)
         rotateWorld(B.hips, up, hip * w);
+        // the legs are children of the hips: turn them back so the feet stay planted and only the body turns
+        rotateWorld(B.thighL, up, -hip * w * 0.85); rotateWorld(B.thighR, up, -hip * w);
         const t3 = (twist - hip) / 3 * w;
         rotateWorld(B.spine001, up, t3); rotateWorld(B.spine002, up, t3); rotateWorld(B.spine003, up, t3);
         // front knee lift (timing step)
@@ -477,6 +479,7 @@ export class Player {
       const breathe = Math.sin(performance.now() / 1000 * 1.8) * 0.01;
       const side = V(1, 0, 0).applyQuaternion(root.quaternion);
       rotateWorld(B.hips, up, keyed(PITCH.twist, t) * 0.5);
+      rotateWorld(B.thighL, up, -keyed(PITCH.twist, t) * 0.5); rotateWorld(B.thighR, up, -keyed(PITCH.twist, t) * 0.5);
       const tw = keyed(PITCH.twist, t) * 0.5 / 3;
       for (const b of [B.spine001, B.spine002, B.spine003]) { rotateWorld(b, up, tw); rotateWorld(b, side, keyed(PITCH.lean, t) / 3); }
       const knee = keyed(PITCH.knee, t), stride = keyed(PITCH.stride, t), drive = keyed(PITCH.drive, t);
