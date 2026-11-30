@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<!--ARTIFACT-START-->
+<title>Slugger Stars</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<!--HEAD-END-->
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tap-layer" class="hidden" aria-label="Tap to swing"></div>
+
+<!-- ===== in-game HUD ===== -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <button id="pause-btn" class="round-btn" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
+    <div id="scorebug">
+      <div class="team you"><span class="tname">YOU</span><b id="sc-you">0</b></div>
+      <div class="mid">
+        <div id="sc-inning">▲1</div>
+        <svg id="diamond" viewBox="0 0 40 40"><rect id="b2" x="15" y="4" width="10" height="10" transform="rotate(45 20 9)"/><rect id="b3" x="4" y="15" width="10" height="10" transform="rotate(45 9 20)"/><rect id="b1" x="26" y="15" width="10" height="10" transform="rotate(45 31 20)"/></svg>
+      </div>
+      <div class="team rival"><b id="sc-rival">0</b><span class="tname" id="rival-short">RIVAL</span></div>
+    </div>
+    <div class="grow"></div>
+  </div>
+  <div id="count">
+    <div class="cnt"><span>B</span><i></i><i></i><i></i></div>
+    <div class="cnt"><span>S</span><i></i><i></i></div>
+    <div class="cnt"><span>OUT</span><i></i><i></i></div>
+  </div>
+  <div id="pleft"><b>10</b>pitches</div>
+  <div id="pitch-info"></div>
+  <div id="timing-meter" class="hidden"><div class="segs"></div><div class="mark"></div><div class="labels"><span>EARLY</span><span>LATE</span></div></div>
+  <button id="super-btn" aria-label="Super"><div class="ring"></div><div class="core"><span id="super-name">SUPER</span><small id="super-hint">Hit to charge</small></div></button>
+  <div id="super-on" class="hidden"></div>
+  <div id="tap-hint" class="hidden">TAP TO SWING</div>
+</div>
+<div id="callouts"></div>
+<div id="rival-panel" class="hidden"></div>
+
+<!-- ===== lobby ===== -->
+<div id="lobby" class="hidden">
+  <div class="lobby-top">
+    <button id="tr-chip" class="chip trophy"></button>
+    <div class="grow"></div>
+    <div id="coin-chip" class="chip coin"></div>
+    <div id="gem-chip" class="chip gem"></div>
+    <button id="gear-btn" class="round-btn small" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 000-2l2-1.6-2-3.4-2.4 1a7 7 0 00-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 00-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 000 2l-2 1.6 2 3.4 2.4-1a7 7 0 001.7 1l.4 2.5h4l.4-2.5a7 7 0 001.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
+  <button id="arena-card"></button>
+  <div class="lobby-mid">
+    <div id="side-left" class="side"></div>
+    <div class="grow"></div>
+    <div id="side-right" class="side"></div>
+  </div>
+  <div id="hero-tag"></div>
+  <button id="play-btn" class="btn big go"><span>PLAY</span><small id="play-sub"></small></button>
+  <div id="slots"></div>
+  <nav id="nav">
+    <button data-tab="heroes"><span class="ic">🧢</span>Heroes<i class="badge"></i></button>
+    <button data-tab="home" class="on"><span class="ic">⚾</span>Play</button>
+    <button data-tab="road"><span class="ic">🏆</span>Road<i class="badge"></i></button>
+    <button data-tab="quests"><span class="ic">📜</span>Quests<i class="badge"></i></button>
+  </nav>
+</div>
+<div id="sheet" class="hidden"></div>
+
+<!-- ===== title ===== -->
+<div id="title">
+  <div class="logo"><span class="l1">SLUGGER</span><span class="l2">STARS</span><div class="ballicon"></div></div>
+  <p class="tag">Time your swing. Smash home runs. Become a legend!</p>
+  <button id="title-play" class="btn big go"><span>PLAY</span></button>
+  <small id="title-note">Loading the ballpark…</small>
+</div>
+
+<div id="modal-root"></div>
+<div id="coach" class="hidden"></div>
+<div id="pointer" class="hidden"></div>
+<div id="toast"></div>
+<div id="confetti"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.min.js",
+  "three/addons/": "./lib/jsm/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
