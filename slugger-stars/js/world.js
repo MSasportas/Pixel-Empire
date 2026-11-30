@@ -354,7 +354,7 @@ export class World {
   }
   poseBatter(p) {
     const b = this.batter; if (!b) return;
-    if (p === 'lobby') { b.root.position.set(this.portrait ? 0 : -1.0, 0, -4.4); b.root.rotation.set(0, this.portrait ? 0.2 : 0.45, 0); }
+    if (p === 'lobby') { b.root.position.set(this.portrait ? 0 : -1.0, 0, -4.4); b.root.rotation.set(0, this.portrait ? 0.2 : 0.1, 0); }
     else { b.root.position.copy(BATTER_POS); b.root.rotation.set(0, Math.PI / 2, 0); }
     b.carryBat = true; b.running = null;
     b.setHelmet(p !== 'lobby');

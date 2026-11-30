@@ -421,7 +421,7 @@ export class Player {
       this.batW = 1;
       const breathe = Math.sin(performance.now() / 1000 * 1.6) * 0.008;
       const hand = toW(V(-0.3, 1.47 + breathe, 0.06));
-      const dirW = V(0.86, 0.3, -0.4).normalize().applyQuaternion(root.quaternion);
+      const dirW = V(0.8, 0.42, -0.3).normalize().applyQuaternion(root.quaternion);
       this.bat.visible = true;
       this.batWorld(hand.clone().addScaledVector(dirW, -0.08), dirW);
       const out = V(-1, -1.4, -0.2).applyQuaternion(root.quaternion);
