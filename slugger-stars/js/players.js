@@ -407,7 +407,13 @@ export class Player {
   handWorld(side = 'R', out = new THREE.Vector3()) { return this.bones['hand' + side].getWorldPosition(out); }
 
   update(dt) {
+    // Three's mixer only writes a bone when its animated value changes. Our baseball moves are added on top of
+    // the bones every frame, so on a still pose they would pile up and the player would spin. So first we put
+    // back the clean animated pose from last frame, then let the mixer move on, then remember the new clean pose.
+    if (this._pose) for (const [b, q] of this._pose) b.quaternion.copy(q);
     this.mixer.update(dt);
+    if (!this._pose) { this._pose = []; this.model.traverse(o => { if (o.isBone) this._pose.push([o, o.quaternion.clone()]); }); }
+    else for (const [b, q] of this._pose) q.copy(b.quaternion);
     this.proportions();
     this.model.updateMatrixWorld(true);
     const root = this.root;
