@@ -61,6 +61,7 @@ fireworks and every sound effect are made by the code itself.
 | `js/characters.js` | The bat and the soft round shadows under players. |
 | `img/ray.png` | Matt's picture of Rookie Ray, shown on his hero card. |
 | `models/bat.json` | Matt's bat model. |
+| `models/ray-statue.json` | Matt's detailed 3D Ray (made with Tripo from his art, shrunk from 20 MB to under 3 MB). Shown on the menu screen. |
 | `models/player.json` | The free rigged player model with its animations (a glTF file with everything packed inside). |
 | `js/portraits.js` | Takes a "photo" of each hero for the cards. |
 | `js/ui.js` | Menus, pop-ups, the scoreboard and Coach Buzz's speech bubbles. |

@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeBat, mat, blob } from './characters.js';
 import { Player } from './players.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { TIMING } from './data.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -361,6 +362,33 @@ export class World {
     b.showcase = p === 'lobby';
     b.play(p === 'lobby' ? 'Idle_Loop' : 'Sword_Idle', 0.35);
     this.batterPose = p;
+    this.syncStatue();
+  }
+  // Some heroes have a detailed hand-made 3D statue (like Ray's, made from Matt's art).
+  // It stands in for the animated player on the menu screen; at the plate the animated player bats.
+  syncStatue() {
+    this.statues = this.statues || {};
+    const url = this.heroLook && this.heroLook.statue, want = !!url && this.batterPose === 'lobby';
+    if (want && !this.statues[url]) {
+      this.statues[url] = 'loading';
+      new GLTFLoader().loadAsync(url).then(g => {
+        const holder = new THREE.Group(), m = g.scene;
+        const box = new THREE.Box3().setFromObject(m);
+        m.scale.setScalar(1.82 / (box.max.y - box.min.y)); m.position.y = -box.min.y * m.scale.x;
+        m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        holder.add(m); holder.add(blob(0.75, 0.3)); holder.visible = false;
+        this.scene.add(holder); this.statues[url] = holder; this.syncStatue();
+      }).catch(e => { console.warn('statue', e); this.statues[url] = 'failed'; });
+    }
+    let shown = null;
+    for (const [k, h] of Object.entries(this.statues)) {
+      if (typeof h === 'string') continue;
+      h.visible = want && k === url;
+      if (h.visible) shown = h;
+    }
+    if (shown && this.batter) { shown.position.copy(this.batter.root.position); shown.rotation.y = this.batter.root.rotation.y; }
+    this.shownStatue = shown;
+    if (this.batter) this.batter.root.visible = !shown;
   }
   buildPitcher(look) {
     if (this.pitcher) { this.scene.remove(this.pitcher.root); this.pitcher.dispose(); }
@@ -586,6 +614,7 @@ export class World {
   }
 
   animPlayers(dt) {
+    if (this.shownStatue) { const t = this.time; const m = this.shownStatue.children[0]; m.scale.y = m.scale.x * (1 + Math.sin(t * 1.7) * 0.006); this.shownStatue.rotation.y = (this.batter ? this.batter.root.rotation.y : 0) + Math.sin(t * 0.5) * 0.06; }
     const b = this.batter;
     if (this.swingT >= 0) this.swingT += dt;
     if (b) {
