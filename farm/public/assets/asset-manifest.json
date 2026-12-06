@@ -1,0 +1,1052 @@
+{
+ "version": 1,
+ "scale": 2,
+ "sprites": {
+  "plot.plowed": {
+   "key": "plot.plowed",
+   "atlas": "farm",
+   "frame": "plot.plowed",
+   "logicalWidth": 98,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5357
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "ground",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "plot.fallow": {
+   "key": "plot.fallow",
+   "atlas": "farm",
+   "frame": "plot.fallow",
+   "logicalWidth": 98,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5357
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "ground",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "plot.withered": {
+   "key": "plot.withered",
+   "atlas": "farm",
+   "frame": "plot.withered",
+   "logicalWidth": 98,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5357
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "ground",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.strawberry.seeded": {
+   "key": "crop.strawberry.seeded",
+   "atlas": "farm",
+   "frame": "crop.strawberry.seeded",
+   "logicalWidth": 76,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.strawberry.early": {
+   "key": "crop.strawberry.early",
+   "atlas": "farm",
+   "frame": "crop.strawberry.early",
+   "logicalWidth": 76,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.strawberry.mid": {
+   "key": "crop.strawberry.mid",
+   "atlas": "farm",
+   "frame": "crop.strawberry.mid",
+   "logicalWidth": 77,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5065,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.strawberry.late": {
+   "key": "crop.strawberry.late",
+   "atlas": "farm",
+   "frame": "crop.strawberry.late",
+   "logicalWidth": 81,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.5062,
+    "y": 0.5088
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.strawberry.ripe": {
+   "key": "crop.strawberry.ripe",
+   "atlas": "farm",
+   "frame": "crop.strawberry.ripe",
+   "logicalWidth": 82,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5088
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.strawberry.withered": {
+   "key": "crop.strawberry.withered",
+   "atlas": "farm",
+   "frame": "crop.strawberry.withered",
+   "logicalWidth": 76,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.wheat.seeded": {
+   "key": "crop.wheat.seeded",
+   "atlas": "farm",
+   "frame": "crop.wheat.seeded",
+   "logicalWidth": 76,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.wheat.early": {
+   "key": "crop.wheat.early",
+   "atlas": "farm",
+   "frame": "crop.wheat.early",
+   "logicalWidth": 76,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.wheat.mid": {
+   "key": "crop.wheat.mid",
+   "atlas": "farm",
+   "frame": "crop.wheat.mid",
+   "logicalWidth": 81,
+   "logicalHeight": 60,
+   "pivot": {
+    "x": 0.4938,
+    "y": 0.5333
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.wheat.late": {
+   "key": "crop.wheat.late",
+   "atlas": "farm",
+   "frame": "crop.wheat.late",
+   "logicalWidth": 85,
+   "logicalHeight": 69,
+   "pivot": {
+    "x": 0.5059,
+    "y": 0.5942
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.wheat.ripe": {
+   "key": "crop.wheat.ripe",
+   "atlas": "farm",
+   "frame": "crop.wheat.ripe",
+   "logicalWidth": 84,
+   "logicalHeight": 73,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6164
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.wheat.withered": {
+   "key": "crop.wheat.withered",
+   "atlas": "farm",
+   "frame": "crop.wheat.withered",
+   "logicalWidth": 79,
+   "logicalHeight": 58,
+   "pivot": {
+    "x": 0.4937,
+    "y": 0.5172
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.pumpkin.seeded": {
+   "key": "crop.pumpkin.seeded",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.seeded",
+   "logicalWidth": 75,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5067,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.pumpkin.early": {
+   "key": "crop.pumpkin.early",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.early",
+   "logicalWidth": 75,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.5067,
+    "y": 0.5088
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.pumpkin.mid": {
+   "key": "crop.pumpkin.mid",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.mid",
+   "logicalWidth": 48,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5088
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.pumpkin.late": {
+   "key": "crop.pumpkin.late",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.late",
+   "logicalWidth": 52,
+   "logicalHeight": 58,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5172
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.pumpkin.ripe": {
+   "key": "crop.pumpkin.ripe",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.ripe",
+   "logicalWidth": 52,
+   "logicalHeight": 58,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5172
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.pumpkin.withered": {
+   "key": "crop.pumpkin.withered",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.withered",
+   "logicalWidth": 48,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.eggplant.seeded": {
+   "key": "crop.eggplant.seeded",
+   "atlas": "farm",
+   "frame": "crop.eggplant.seeded",
+   "logicalWidth": 75,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5067,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.eggplant.early": {
+   "key": "crop.eggplant.early",
+   "atlas": "farm",
+   "frame": "crop.eggplant.early",
+   "logicalWidth": 74,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.eggplant.mid": {
+   "key": "crop.eggplant.mid",
+   "atlas": "farm",
+   "frame": "crop.eggplant.mid",
+   "logicalWidth": 76,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5254
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.eggplant.late": {
+   "key": "crop.eggplant.late",
+   "atlas": "farm",
+   "frame": "crop.eggplant.late",
+   "logicalWidth": 77,
+   "logicalHeight": 61,
+   "pivot": {
+    "x": 0.5065,
+    "y": 0.541
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.eggplant.ripe": {
+   "key": "crop.eggplant.ripe",
+   "atlas": "farm",
+   "frame": "crop.eggplant.ripe",
+   "logicalWidth": 80,
+   "logicalHeight": 62,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5484
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.eggplant.withered": {
+   "key": "crop.eggplant.withered",
+   "atlas": "farm",
+   "frame": "crop.eggplant.withered",
+   "logicalWidth": 82,
+   "logicalHeight": 58,
+   "pivot": {
+    "x": 0.5122,
+    "y": 0.5172
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.soybean.seeded": {
+   "key": "crop.soybean.seeded",
+   "atlas": "farm",
+   "frame": "crop.soybean.seeded",
+   "logicalWidth": 75,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5067,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.soybean.early": {
+   "key": "crop.soybean.early",
+   "atlas": "farm",
+   "frame": "crop.soybean.early",
+   "logicalWidth": 75,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5067,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.soybean.mid": {
+   "key": "crop.soybean.mid",
+   "atlas": "farm",
+   "frame": "crop.soybean.mid",
+   "logicalWidth": 77,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.4935,
+    "y": 0.5254
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.soybean.late": {
+   "key": "crop.soybean.late",
+   "atlas": "farm",
+   "frame": "crop.soybean.late",
+   "logicalWidth": 80,
+   "logicalHeight": 61,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.541
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.soybean.ripe": {
+   "key": "crop.soybean.ripe",
+   "atlas": "farm",
+   "frame": "crop.soybean.ripe",
+   "logicalWidth": 81,
+   "logicalHeight": 60,
+   "pivot": {
+    "x": 0.4938,
+    "y": 0.5333
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "crop.soybean.withered": {
+   "key": "crop.soybean.withered",
+   "atlas": "farm",
+   "frame": "crop.soybean.withered",
+   "logicalWidth": 79,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.5063,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "icon.crop.strawberry": {
+   "key": "icon.crop.strawberry",
+   "atlas": "farm",
+   "frame": "icon.crop.strawberry",
+   "logicalWidth": 54,
+   "logicalHeight": 35,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5714
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "ui",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "icon.crop.wheat": {
+   "key": "icon.crop.wheat",
+   "atlas": "farm",
+   "frame": "icon.crop.wheat",
+   "logicalWidth": 54,
+   "logicalHeight": 75,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "ui",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "icon.crop.pumpkin": {
+   "key": "icon.crop.pumpkin",
+   "atlas": "farm",
+   "frame": "icon.crop.pumpkin",
+   "logicalWidth": 54,
+   "logicalHeight": 35,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5714
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "ui",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "icon.crop.eggplant": {
+   "key": "icon.crop.eggplant",
+   "atlas": "farm",
+   "frame": "icon.crop.eggplant",
+   "logicalWidth": 54,
+   "logicalHeight": 47,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6809
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "ui",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "icon.crop.soybean": {
+   "key": "icon.crop.soybean",
+   "atlas": "farm",
+   "frame": "icon.crop.soybean",
+   "logicalWidth": 54,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6341
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "ui",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "tree.apple.ready": {
+   "key": "tree.apple.ready",
+   "atlas": "farm",
+   "frame": "tree.apple.ready",
+   "logicalWidth": 38,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "tree.apple.growing": {
+   "key": "tree.apple.growing",
+   "atlas": "farm",
+   "frame": "tree.apple.growing",
+   "logicalWidth": 38,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "tree.cherry.ready": {
+   "key": "tree.cherry.ready",
+   "atlas": "farm",
+   "frame": "tree.cherry.ready",
+   "logicalWidth": 39,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.5128,
+    "y": 0.9333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "tree.cherry.growing": {
+   "key": "tree.cherry.growing",
+   "atlas": "farm",
+   "frame": "tree.cherry.growing",
+   "logicalWidth": 39,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.5128,
+    "y": 0.9333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "tree.orange.ready": {
+   "key": "tree.orange.ready",
+   "atlas": "farm",
+   "frame": "tree.orange.ready",
+   "logicalWidth": 35,
+   "logicalHeight": 47,
+   "pivot": {
+    "x": 0.5143,
+    "y": 0.9362
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "tree.orange.growing": {
+   "key": "tree.orange.growing",
+   "atlas": "farm",
+   "frame": "tree.orange.growing",
+   "logicalWidth": 35,
+   "logicalHeight": 47,
+   "pivot": {
+    "x": 0.5143,
+    "y": 0.9362
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "animal.cow": {
+   "key": "animal.cow",
+   "atlas": "farm",
+   "frame": "animal.cow",
+   "logicalWidth": 41,
+   "logicalHeight": 36,
+   "pivot": {
+    "x": 0.5122,
+    "y": 1.0833
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "animal.sheep": {
+   "key": "animal.sheep",
+   "atlas": "farm",
+   "frame": "animal.sheep",
+   "logicalWidth": 36,
+   "logicalHeight": 33,
+   "pivot": {
+    "x": 0.5,
+    "y": 1.0909
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "decor.fence_straight.0": {
+   "key": "decor.fence_straight.0",
+   "atlas": "farm",
+   "frame": "decor.fence_straight.0",
+   "logicalWidth": 23,
+   "logicalHeight": 31,
+   "pivot": {
+    "x": 0.5217,
+    "y": 0.9355
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "decor.fence_straight.1": {
+   "key": "decor.fence_straight.1",
+   "atlas": "farm",
+   "frame": "decor.fence_straight.1",
+   "logicalWidth": 24,
+   "logicalHeight": 31,
+   "pivot": {
+    "x": 0.4583,
+    "y": 0.9355
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "decor.hay_bale": {
+   "key": "decor.hay_bale",
+   "atlas": "farm",
+   "frame": "decor.hay_bale",
+   "logicalWidth": 29,
+   "logicalHeight": 25,
+   "pivot": {
+    "x": 0.5172,
+    "y": 0.92
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "building.barn": {
+   "key": "building.barn",
+   "atlas": "farm",
+   "frame": "building.barn",
+   "logicalWidth": 164,
+   "logicalHeight": 172,
+   "pivot": {
+    "x": 0.5732,
+    "y": 1.0116
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 8,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "building.farmhouse": {
+   "key": "building.farmhouse",
+   "atlas": "farm",
+   "frame": "building.farmhouse",
+   "logicalWidth": 128,
+   "logicalHeight": 133,
+   "pivot": {
+    "x": 0.5,
+    "y": 1.0451
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 6,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "avatar.farmer": {
+   "key": "avatar.farmer",
+   "atlas": "farm",
+   "frame": "avatar.farmer",
+   "logicalWidth": 26,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9778
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.ready": {
+   "key": "fx.ready",
+   "atlas": "farm",
+   "frame": "fx.ready",
+   "logicalWidth": 20,
+   "logicalHeight": 23,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6957
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.coin": {
+   "key": "fx.coin",
+   "atlas": "farm",
+   "frame": "fx.coin",
+   "logicalWidth": 18,
+   "logicalHeight": 18,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.xp": {
+   "key": "fx.xp",
+   "atlas": "farm",
+   "frame": "fx.xp",
+   "logicalWidth": 18,
+   "logicalHeight": 17,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  }
+ },
+ "sourceHash": "064459985c1e4edc"
+}

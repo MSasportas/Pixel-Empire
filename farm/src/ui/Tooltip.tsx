@@ -1,0 +1,66 @@
+import { findEntity } from '../application/world';
+import { cropProgress, plotPhase, witherWarning } from '../domain/crops';
+import { producerReadyAt } from '../domain/producers';
+import { formatDuration, useController, useFarm, useNow, useUi } from './hooks';
+
+/** Hover info: what it is, how long until ready, and what it pays. */
+export function Tooltip() {
+  const c = useController();
+  const ui = useUi();
+  const { state } = useFarm();
+  const now = useNow(c.store.clock.now);
+  const h = ui.hover;
+  if (!h || ui.market || ui.settingsOpen) return null;
+  const e = h.entityId ? findEntity(state, h.entityId) : undefined;
+  const cat = c.store.catalog;
+  let title: string | null = null;
+  let lines: string[] = [];
+  let tone = '';
+  if (!e) {
+    if (ui.tool === 'plow') {
+      title = 'Plow';
+      lines = [`${cat.balance.plowCost} coins, +${cat.balance.plowXp} XP`];
+    }
+  } else if (e.type === 'plot') {
+    const ph = plotPhase(e, now);
+    const def = e.crop ? cat.crops[e.crop.cropId] : undefined;
+    if (!e.crop || !def) {
+      title = ph === 'fallow' ? 'Empty plot' : 'Plowed plot';
+      lines = [ph === 'fallow' ? 'Plow it again to plant' : 'Ready for seeds'];
+    } else if (ph === 'growing') {
+      title = def.name;
+      lines = [`${Math.floor(cropProgress(e.crop, now) * 100)}% grown`, `Ready in ${formatDuration(e.crop.readyAt - now)}`, `Sells for ${e.crop.harvestCoins} coins`];
+    } else if (ph === 'ripe') {
+      title = `${def.name} — ready!`;
+      tone = witherWarning(e.crop, now) ? 'warn' : 'good';
+      lines = [`Harvest for ${e.crop.harvestCoins} coins`, witherWarning(e.crop, now) ? `Withers in ${formatDuration(e.crop.witherAt - now)}!` : `Withers in ${formatDuration(e.crop.witherAt - now)}`];
+    } else {
+      title = `Withered ${def.name.toLowerCase()}`;
+      tone = 'bad';
+      lines = ['Plow to clear the plot'];
+    }
+  } else if (e.type === 'producer') {
+    const def = cat.producers[e.defId];
+    if (def) {
+      const at = producerReadyAt(e, def);
+      title = def.name;
+      if (now >= at) {
+        tone = 'good';
+        lines = [`Collect ${def.product}: ${def.returnCoins} coins`];
+      } else lines = [`${def.product[0]!.toUpperCase()}${def.product.slice(1)} in ${formatDuration(at - now)}`, `Worth ${def.returnCoins} coins`];
+    }
+  } else {
+    const def = cat.objects[e.defId];
+    title = def?.name ?? null;
+  }
+  if (!title) return null;
+  const left = Math.min(h.sx + 18, window.innerWidth - 200);
+  return (
+    <div className={`tooltip ${tone}`} style={{ left, top: h.sy + 14 }} role="tooltip">
+      <b>{title}</b>
+      {lines.map((l) => (
+        <span key={l}>{l}</span>
+      ))}
+    </div>
+  );
+}

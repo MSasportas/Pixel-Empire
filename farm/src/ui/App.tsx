@@ -1,0 +1,71 @@
+import { useEffect, useRef } from 'react';
+import type Phaser from 'phaser';
+import { createGame } from '../render/game';
+import type { SpriteManifest } from '../render/manifest';
+import type { GameController } from './controller';
+import { ControllerContext, useFarm } from './hooks';
+import { Hud } from './Hud';
+import { Market } from './Market';
+import { NeighborStrip } from './NeighborStrip';
+import { Settings } from './Settings';
+import { Toasts } from './Toasts';
+import { Toolbar, ZoomControls } from './Toolbar';
+import { Tooltip } from './Tooltip';
+
+function Banner() {
+  const { saveStatus, saveError, readOnly } = useFarm();
+  if (readOnly) return <div className="banner">This farm is open in another tab. This tab is view only.</div>;
+  if (saveStatus === 'stale') return <div className="banner bad">Your farm changed in another tab. <button onClick={() => location.reload()}>Reload</button></div>;
+  if (saveStatus === 'error') return <div className="banner bad">{saveError}</div>;
+  return null;
+}
+
+export function App({ controller, manifest }: { controller: GameController; manifest: SpriteManifest }) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let game: Phaser.Game | null = null;
+    if (host.current) game = createGame(host.current, { store: controller.store, controller, manifest });
+    return () => game?.destroy(true);
+  }, [controller, manifest]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, textarea')) return;
+      const cam = controller.camera;
+      const k = e.key;
+      if (k === 'Escape') controller.cancel();
+      else if (k === '+' || k === '=') cam?.zoomBy(1.25);
+      else if (k === '-' || k === '_') cam?.zoomBy(0.8);
+      else if (controller.state.market || controller.state.settingsOpen) return;
+      else if (k === '1') controller.setTool('multi');
+      else if (k === '2') controller.setTool('plow');
+      else if (k === '3' && controller.state.seedId) controller.setTool('seed');
+      else if (k === 'm' || k === 'M') controller.openMarket('seeds');
+      else if (k === 'ArrowLeft' || k === 'a') cam?.pan(-60, 0);
+      else if (k === 'ArrowRight' || k === 'd') cam?.pan(60, 0);
+      else if (k === 'ArrowUp' || k === 'w') cam?.pan(0, -60);
+      else if (k === 'ArrowDown' || k === 's') cam?.pan(0, 60);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [controller]);
+
+  return (
+    <ControllerContext.Provider value={controller}>
+      <div className="app">
+        <div className="stage" ref={host} />
+        <Hud />
+        <Banner />
+        <ZoomControls />
+        <Toolbar />
+        <NeighborStrip />
+        <Tooltip />
+        <Toasts />
+        <Market />
+        <Settings />
+      </div>
+    </ControllerContext.Provider>
+  );
+}

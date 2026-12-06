@@ -1,0 +1,42 @@
+{
+  "name": "sunny-acres-farm",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A modern farming game built on a classic isometric farming foundation. Working title: Sunny Acres.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:pages": "tsc -b && vite build --base=/Pixel-Empire/farm/",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "tsc -b && vite build --mode e2e --base=/Pixel-Empire/farm/ && node tests/e2e/run-e2e.mjs",
+    "art": "node scripts/art/build-art.mjs",
+    "shots": "node tests/e2e/screenshots.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "phaser": "3.90.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "fake-indexeddb": "6.2.9",
+    "globals": "17.15.0",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "7.3.8",
+    "vitest": "3.2.7"
+  }
+}

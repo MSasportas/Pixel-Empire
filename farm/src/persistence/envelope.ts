@@ -1,0 +1,80 @@
+import type { FarmState } from '../domain/state';
+
+export const SCHEMA_VERSION = 1;
+
+/** One versioned save per farm. Saved whole and atomically after every successful change. */
+export interface SaveEnvelope {
+  schemaVersion: number;
+  catalogVersion: string;
+  /** Increases by one with every committed change. Used to reject stale writes. */
+  revision: number;
+  savedAt: number;
+  farmId: string;
+  state: FarmState;
+}
+
+export type ValidationResult = { ok: true; envelope: SaveEnvelope } | { ok: false; error: string };
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+function validateState(s: unknown): string | null {
+  if (!isObj(s)) return 'state is missing';
+  if (typeof s.farmId !== 'string' || !s.farmId) return 'state.farmId is missing';
+  for (const k of ['width', 'height', 'coins', 'cash', 'xp', 'level', 'nextEntityNumber', 'createdAt'] as const) {
+    if (!isInt(s[k])) return `state.${k} must be a whole number`;
+  }
+  if ((s.coins as number) < 0 || (s.cash as number) < 0 || (s.xp as number) < 0) return 'balances cannot be negative';
+  if (!Array.isArray(s.entities)) return 'state.entities must be a list';
+  const ids = new Set<string>();
+  for (const e of s.entities as unknown[]) {
+    if (!isObj(e) || typeof e.id !== 'string') return 'an entity has no id';
+    if (ids.has(e.id)) return `duplicate entity id ${e.id}`;
+    ids.add(e.id);
+    if (!isInt(e.x) || !isInt(e.y)) return `entity ${e.id} has a bad position`;
+    if (e.type === 'plot') {
+      if (e.crop !== null) {
+        const c = e.crop;
+        if (!isObj(c) || typeof c.cropId !== 'string' || !isNum(c.plantedAt) || !isNum(c.readyAt) || !isNum(c.witherAt)) {
+          return `plot ${e.id} has a bad crop`;
+        }
+      }
+    } else if (e.type === 'producer') {
+      if (typeof e.defId !== 'string' || !isNum(e.cycleStartedAt)) return `producer ${e.id} is malformed`;
+    } else if (e.type === 'object') {
+      if (typeof e.defId !== 'string') return `object ${e.id} is malformed`;
+    } else return `entity ${e.id} has unknown type`;
+  }
+  if (!isObj(s.avatar) || !isNum(s.avatar.x) || !isNum(s.avatar.y)) return 'state.avatar is malformed';
+  if (!isObj(s.settings)) return 'state.settings is missing';
+  if (!isObj(s.tutorial)) return 'state.tutorial is missing';
+  return null;
+}
+
+/** Older envelopes are upgraded step by step. Each step must keep data it does not understand. */
+const migrations: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {
+  // 1 -> 2 will go here when the format changes.
+};
+
+export function migrateAndValidate(raw: unknown): ValidationResult {
+  if (!isObj(raw)) return { ok: false, error: 'This is not a farm save.' };
+  if (!isInt(raw.schemaVersion)) return { ok: false, error: 'Save has no schema version.' };
+  if (raw.schemaVersion > SCHEMA_VERSION) {
+    return { ok: false, error: `Save is from a newer version of the game (format ${raw.schemaVersion}).` };
+  }
+  let cur: Record<string, unknown> = raw;
+  for (let v = raw.schemaVersion; v < SCHEMA_VERSION; v++) {
+    const step = migrations[v];
+    if (!step) return { ok: false, error: `No upgrade path from save format ${v}.` };
+    cur = { ...step(cur), schemaVersion: v + 1 };
+  }
+  if (typeof cur.catalogVersion !== 'string') return { ok: false, error: 'Save has no catalog version.' };
+  if (!isInt(cur.revision) || cur.revision < 0) return { ok: false, error: 'Save has a bad revision number.' };
+  if (!isNum(cur.savedAt)) return { ok: false, error: 'Save has no timestamp.' };
+  if (typeof cur.farmId !== 'string') return { ok: false, error: 'Save has no farm id.' };
+  const err = validateState(cur.state);
+  if (err) return { ok: false, error: `Save is damaged: ${err}.` };
+  if ((cur.state as FarmState).farmId !== cur.farmId) return { ok: false, error: 'Save farm id does not match.' };
+  return { ok: true, envelope: cur as unknown as SaveEnvelope };
+}
