@@ -10,6 +10,16 @@ _Last updated 2026-12-07._
 
 - **B3 Estate: built** (branch `claude/farm-b3-estate`). Market tabs for Trees, Animals, Buildings and Decorations with prices, returns, level locks and gift-only items; charged only when placed; the item stays in hand for the next one (fences, rows of trees). Placement preview with green/red footprint and a see-through picture; phones tap once to preview and tap the preview to place. Turn (R or the Turn button): fences and corners have drawn turns, other items mirror (footprint swaps). Move tool (keeps identity, timers and crops; plots snap to the field grid). Sell tool asks first and shows the 5% refund; plots are removed for nothing. Storage: a Storage Shed gives 20 slots; stored items keep their timers and earn no XP when placed again; the last shed cannot be sold while it holds things. Paths take up cells so plots cannot go through them. New art: plum, peach, lemon, lime, banana and date trees; chicken, duck, pig, goat, horse; white fence corners, wooden fence, gate, dirt and stone paths, flower bed, round hay bale, barrel, bench, scarecrow, well, tent, pond, silo, windmill, storage shed. Save format 2 (adds storage; format 1 saves upgrade). The farm opens framed on the part in use, so phones start closer.
 - Gift-only animals and the banana tree are shown in the market but cannot be bought: gifts arrive with neighbours/gifts later. Animal housing (coop, dairy barn, stable, orchard) is a later classic system (spec "L") and is left for B5.
+- **B4 Classic progression: built** (branch `claude/farm-b4-progression`). Land: six bigger sizes (14×14 up to 24×24 plots) bought in the new **Farm Aides** tab with coins at a level gate or with 20 farm cash; it asks first, nothing moves, and the new land draws at once. Farm cash: +1 per level. Vehicles: tractor (plow), seeder (plant), harvester (harvest) at level 12 for 5,000 coins, combine (harvest, plow and replant) at level 31; the Vehicle tool works a 2×2 block of plots with one click, row by row, skips plots that do not apply, stops when coins or fuel run out, and plays a short drive animation. Fuel: 150 tank, filled once with the first vehicle, +1 every 5 minutes, 1 per plot; fuel cans bought with cash (25/50/150) wait until used. Crop mastery from level 10: three stars per crop with coin and XP rewards and a mastery sign (gift box, shown in the Storage window) at 3 stars; seed cards show the stars; 10% bonus-XP chance on mastered harvests. Ribbons: 7 ribbons × 4 tiers (yellow, white, red, blue) with one-time rewards, shown in the new Ribbons window (top right). Save format 3 (adds stats, gift box, awards; older saves upgrade). New art: tractor, seeder, harvester, combine, mastery signs. Economy simulation: `npm run sim:economy` → [docs/economy/report.md](economy/report.md).
+
+## Checks run (2026-12-07, B4)
+| Check | Command | Result |
+|---|---|---|
+| Unit tests | `npm test` | 62 passed (B4: expansion order, level gate and cash, nothing moves; cash per level; vehicle 2×2 order, skip, stop on coins/fuel, atomic plots; fuel recharge and cans; mastery tiers, sign and bonus XP; ribbon tiers paid once; format 2 → 3 upgrade) |
+| B4 browser checks, desktop and phone (touch) | `node tests/e2e/run-e2e-b4.mjs` | 26 passed (buy tractor and seeder, tank fills to 150, one tap plows 4 plots for 4 fuel, plant asks for a seed then plants 4, buy land asks first and grows the farm to 14×14, ribbons window, everything saved after reload, no page errors) |
+| Economy simulation | `npm run sim:economy` | 7 robot players × 90 days; nobody goes below zero coins or gets stuck; report in `docs/economy/report.md` |
+
+B4 screenshots: `docs/qa/b4/`.
 
 ## Checks run (2026-12-07, B3)
 
@@ -39,7 +49,7 @@ B2 screenshots: `docs/qa/b2/` (tips, harvest, seed market, wither warning, level
 
 ## Next
 
-B4 Classic progression: land expansion bought with coins, vehicles and fuel, crop mastery and ribbons, economy simulation.
+B5 Local classic depth: animal housing, collections, crafting and the other classic systems that work without other players.
 
 ## Resume commands
 

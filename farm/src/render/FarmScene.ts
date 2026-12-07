@@ -86,7 +86,11 @@ export class FarmScene extends Phaser.Scene {
       },
     };
 
-    this.unsubs.push(store.subscribe((snap) => this.syncEntities(snap.state)));
+    this.unsubs.push(store.subscribe((snap) => {
+      // Buying land makes the farm bigger: redraw the ground and let the camera reach the new edges.
+      if (`${snap.state.width}x${snap.state.height}` !== this.groundSize) { this.drawGround(snap.state); this.clampCamera(); }
+      this.syncEntities(snap.state);
+    }));
     this.unsubs.push(store.onEvents((events) => this.playEvents(events)));
     this.unsubs.push(controller.subscribe(() => this.refreshGhost()));
     this.events.once('shutdown', () => this.unsubs.forEach((u) => u()));
@@ -110,14 +114,18 @@ export class FarmScene extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ ground
+  private groundParts: Phaser.GameObjects.GameObject[] = [];
+  private groundSize = '';
   private drawGround(s: FarmState): void {
+    this.groundSize = `${s.width}x${s.height}`;
+    this.groundParts.forEach((g) => g.destroy());
     const corners = (m: number) => [
       gridToWorld(-m, -m), gridToWorld(s.width + m, -m), gridToWorld(s.width + m, s.height + m), gridToWorld(-m, s.height + m),
     ];
     const outer = corners(40);
     const minX = outer[3]!.x, maxX = outer[1]!.x, minY = outer[0]!.y, maxY = outer[2]!.y;
     // surrounding meadow (darker, same texture)
-    this.add.tileSprite(minX, minY, maxX - minX, maxY - minY, 'grass').setOrigin(0).setTileScale(0.5).setTint(0xb9d6a8).setDepth(DEPTH_GROUND - 3);
+    const meadow = this.add.tileSprite(minX, minY, maxX - minX, maxY - minY, 'grass').setOrigin(0).setTileScale(0.5).setTint(0xb9d6a8).setDepth(DEPTH_GROUND - 3);
     // farm land: masked texture inside the farm diamond, with a 1-cell decorative margin
     const inner = corners(1);
     const shape = this.make.graphics({}, false);
@@ -128,6 +136,7 @@ export class FarmScene extends Phaser.Scene {
     const edge = this.add.graphics().setDepth(DEPTH_GROUND - 1);
     edge.lineStyle(3, 0x3f7f35, 0.55).strokePoints(inner, true);
     edge.lineStyle(1.5, 0x8fd06a, 0.35).strokePoints(corners(0.6), true);
+    this.groundParts = [meadow, shape, land, edge];
   }
 
   // ------------------------------------------------------------------ entities
@@ -322,6 +331,7 @@ export class FarmScene extends Phaser.Scene {
   private playEvents(events: GameEvent[]): void {
     let offset = 0;
     for (const ev of events) {
+      if (ev.type === 'vehicle') { this.driveVehicle(ev); continue; }
       if (ev.type === 'removed' || ev.type === 'placed') {
         const at = ev.type === 'removed' ? ev.at : (() => {
           const e = this.deps.store.state.entities.find((x) => x.id === ev.entityId);
@@ -350,6 +360,25 @@ export class FarmScene extends Phaser.Scene {
       const rm = this.deps.store.state.settings.reducedMotion;
       this.tweens.add({ targets: c, y: c.y - (rm ? 0 : 22), alpha: { from: 1, to: 0 }, duration: 900, delay: 150, ease: 'Cubic.out', onComplete: () => c.destroy() });
     }
+  }
+
+  /** A vehicle drives over the plots it just worked, leaving dust behind. */
+  private driveVehicle(ev: Extract<GameEvent, { type: 'vehicle' }>): void {
+    const s = this.deps.store.state;
+    const cat = this.deps.store.catalog;
+    const def = Object.values(cat.objects).find((o) => o.vehicleAction === ev.action);
+    const stops = ev.done
+      .map((id) => s.entities.find((e) => e.id === id))
+      .filter((e): e is Entity => !!e)
+      .map((e) => { const r = footprintOf(e, cat); return gridToWorld(r.x + r.w / 2, r.y + r.h / 2); });
+    if (!def || !stops.length) return;
+    const rm = s.settings.reducedMotion;
+    const first = stops[0]!;
+    const img = this.add.image(first.x, first.y, ATLAS, `vehicle.${def.id}`).setOrigin(0.5, 0.8).setScale(0.8).setDepth(DEPTH_FX - 1);
+    if (rm) { this.tweens.add({ targets: img, alpha: 0, delay: 500, duration: 300, onComplete: () => img.destroy() }); return; }
+    const chain = stops.slice(1).map((p) => ({ x: p.x, y: p.y, duration: 260, ease: 'Sine.inOut', onStart: () => img.setFlipX(p.x < img.x), onComplete: () => this.puff(p.x, p.y) }));
+    this.puff(first.x, first.y);
+    this.tweens.chain({ targets: img, tweens: [...chain, { alpha: 0, duration: 250, delay: 150 }], onComplete: () => img.destroy() });
   }
 
   private puff(x: number, y: number): void {

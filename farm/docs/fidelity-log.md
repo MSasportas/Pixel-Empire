@@ -20,12 +20,16 @@ Where this build follows the classic reference (master spec), where it differs, 
 | 2026-12-07 | Click queue | Clicks queue for the farmer (cap 30, duplicates ignored); each command commits and saves when the farmer arrives (walk ≤ 0.5 s), so a click is not instant | Spec 4.6 / 5.2 |
 | 2026-12-07 | Tutorial | Six steps from spec 6; step 5 says neighbours come later instead of showing pretend neighbours | Spec 6 + CLAUDE.md |
 | 2026-12-07 | Helping hand | 100 coins once per UTC day, only when the player cannot afford plow + cheapest seed and has nothing growing, ripe or collectable | Spec 10.4 (R) |
+| 2026-12-07 | Expansions | Coins plus a level gate (or 20 cash) replace the classic neighbour counts; sizes 14 → 24 plots, prices from the spec's R table | CLAUDE.md: no mandatory real-neighbour counts |
+| 2026-12-07 | Farm cash | +1 cash per level gained, so cash expansions and fuel cans are reachable without payments | CLAUDE.md (simulated premium currency, no real purchases); R |
+| 2026-12-07 | Fuel | 150 tank, filled once with the first vehicle, +1 per 5 minutes, 1 per processed plot; cans cost cash and are stored until used | Spec 11 (R/V) |
+| 2026-12-07 | Vehicles | One action per click on a 2×2 block, plots processed row by row; ineligible plots skipped; stops at the first plot that cannot be paid for; no driving required, short animation | Spec 11 |
+| 2026-12-07 | Ribbons | 7 solo ribbons kept; neighbour/gift ribbons left out until social features exist | CLAUDE.md (social deferred) |
+| 2026-12-07 | Mastery | From level 10; star thresholds by grow time; tier rewards once; 3 stars gives a sign in the gift box | Spec 12 (R) |
 | 2026-12-07 | Audio | Short original effects synthesised with Web Audio; no music yet | Spec 4.6 |
 
 ## Not done yet (by milestone)
 
-- B3: buying/placing/moving/selling trees, animals, buildings and decorations (market shows them as "Coming soon"), storage.
-- B4: expansions, vehicles and fuel, mastery stars and ribbons, economy simulation.
 - B5: housing, collections, crafting.
-- Art: only 3 of 6 trees and 2 of 7 animals are drawn; the farmer has one pose (walking is a hop, work is a squash).
+- Art: the farmer has one pose (walking is a hop, work is a squash).
 - Recovery item for withered crops (spec 3.1) is not in yet.

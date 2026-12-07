@@ -2,6 +2,7 @@ import { sellValue, turnsOf, type Command, type GameEvent } from '../application
 import type { GameStore } from '../application/store';
 import { findEntity, footprintAt, footprintOf, PLOT_SIZE, buildOccupancy, storageCapacity } from '../application/world';
 import type { Entity, Rotation } from '../domain/state';
+import type { VehicleAction } from '../catalog/types';
 import { plotPhase } from '../domain/crops';
 import type { Rect } from '../domain/footprint';
 import type { Point } from '../domain/iso';
@@ -9,8 +10,8 @@ import { producerIsReady } from '../domain/producers';
 import { formatDuration } from './format';
 import { TUTORIAL_STEPS } from './tutorialSteps';
 
-export type Tool = 'multi' | 'plow' | 'seed' | 'move' | 'sell';
-export type MarketTab = 'seeds' | 'trees' | 'animals' | 'buildings' | 'decorations';
+export type Tool = 'multi' | 'plow' | 'seed' | 'move' | 'sell' | 'vehicle';
+export type MarketTab = 'seeds' | 'trees' | 'animals' | 'buildings' | 'decorations' | 'aides';
 export type Sfx = 'plow' | 'plant' | 'harvest' | 'collect' | 'levelUp' | 'error' | 'click' | 'place' | 'sell' | 'rotate';
 
 /** Something being placed: a new purchase, an item being moved, or an item from storage. */
@@ -62,6 +63,13 @@ export interface UiState {
   /** Level just reached, for the celebration window. */
   levelUp: number | null;
   placing: Placing | null;
+  /** Which vehicle pass the vehicle tool does. */
+  vehicleAction: VehicleAction | null;
+  /** Seed choice for the seeder/combine is open. */
+  pickingVehicleSeed: boolean;
+  /** Expansion waiting for confirmation, and how it is paid. */
+  confirmExpand: 'coins' | 'cash' | null;
+  statsOpen: boolean;
   /** Item waiting for the sell / store / remove confirmation. */
   confirmId: string | null;
   storageOpen: boolean;
@@ -96,6 +104,7 @@ export interface Ghost {
 }
 
 const MAX_QUEUE = 30;
+export const RIBBON_TIERS = ['Yellow', 'White', 'Red', 'Blue'] as const;
 
 /**
  * UI state and input intent. Turns clicks into domain commands; never changes
@@ -116,6 +125,10 @@ export class GameController {
     placing: null,
     confirmId: null,
     storageOpen: false,
+    vehicleAction: null,
+    pickingVehicleSeed: false,
+    confirmExpand: null,
+    statsOpen: false,
   };
   private listeners = new Set<() => void>();
   private nextToast = 1;
@@ -160,7 +173,76 @@ export class GameController {
     this.set({ market: tab, settingsOpen: false, storageOpen: false, placing: null });
   }
   closeModals(): void {
-    this.set({ market: null, settingsOpen: false, pendingPlotId: null, levelUp: null, confirmId: null, storageOpen: false });
+    this.set({ market: null, settingsOpen: false, pendingPlotId: null, levelUp: null, confirmId: null, storageOpen: false, pickingVehicleSeed: false, confirmExpand: null, statsOpen: false });
+  }
+  openStats(): void {
+    this.sfx('click');
+    this.set({ statsOpen: true, market: null, settingsOpen: false, storageOpen: false });
+  }
+
+  // ------------------------------------------------------------------ vehicles and expansion (B4)
+  /** Vehicle passes the farm can do now (one per kind of vehicle placed). */
+  vehicleActions(): VehicleAction[] {
+    const order: VehicleAction[] = ['plow', 'seed', 'harvest', 'combine'];
+    const have = new Set(this.store.state.entities.flatMap((e) => (e.type === 'object' ? [this.store.catalog.objects[e.defId]?.vehicleAction] : [])));
+    return order.filter((a) => have.has(a));
+  }
+  chooseVehicle(action: VehicleAction): void {
+    this.sfx('click');
+    const needsSeed = (action === 'seed' || action === 'combine') && !this.ui.seedId;
+    this.set({ tool: 'vehicle', vehicleAction: action, placing: null, pendingPlotId: null, market: needsSeed ? 'seeds' : null, pickingVehicleSeed: needsSeed });
+  }
+  /** Top-left plot of the 2x2 block a vehicle would work on, centred on the hovered cell. */
+  vehicleAnchor(cell: Point): Point {
+    return { x: Math.floor((cell.x - 2) / PLOT_SIZE) * PLOT_SIZE, y: Math.floor((cell.y - 2) / PLOT_SIZE) * PLOT_SIZE };
+  }
+  private async runVehicle(cell: Point): Promise<void> {
+    const action = this.ui.vehicleAction;
+    if (!action) return;
+    const a = this.vehicleAnchor(cell);
+    const r = await this.store.dispatch({ type: 'VEHICLE', action, x: a.x, y: a.y, cropId: this.ui.seedId ?? undefined });
+    if (!r.ok) {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+      return;
+    }
+    this.sfx(action === 'plow' ? 'plow' : action === 'seed' ? 'plant' : 'harvest');
+    const v = r.events.find((e) => e.type === 'vehicle');
+    if (v && v.type === 'vehicle' && v.stoppedBy) this.toast(`${v.done.length} done. ${v.stoppedBy}`, 'info');
+  }
+  async expand(): Promise<void> {
+    const pay = this.ui.confirmExpand;
+    if (!pay) return;
+    this.set({ confirmExpand: null, market: null });
+    const r = await this.store.dispatch({ type: 'EXPAND', pay });
+    if (r.ok) {
+      this.sfx('levelUp');
+      this.toast(`Your farm is now ${this.store.state.width / 4}x${this.store.state.height / 4} plots!`, 'good');
+    } else {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+    }
+  }
+  askExpand(pay: 'coins' | 'cash'): void {
+    this.sfx('click');
+    this.set({ confirmExpand: pay });
+  }
+  async buyFuel(refillId: string): Promise<void> {
+    const r = await this.store.dispatch({ type: 'BUY_FUEL', refillId });
+    if (!r.ok) {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+    } else this.sfx('collect');
+  }
+  async useFuel(refillId: string): Promise<void> {
+    const r = await this.store.dispatch({ type: 'USE_FUEL', refillId });
+    if (!r.ok) {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+    } else {
+      this.sfx('collect');
+      this.toast('Tank filled up.', 'good');
+    }
   }
   openSettings(): void {
     this.set({ settingsOpen: true, market: null, storageOpen: false });
@@ -198,18 +280,23 @@ export class GameController {
     this.set({ market: null, placing: { kind: 'buy', defId, rot: 0, at: null }, tool: 'multi', pendingPlotId: null });
   }
   startPlaceStored(storedId: string): void {
-    const item = this.store.state.storage.find((x) => x.id === storedId);
+    const item = this.storedItem(storedId);
     if (!item) return;
     this.sfx('click');
     const rot = (item.type === 'object' ? item.rot : item.facing) as Rotation;
     this.set({ storageOpen: false, placing: { kind: 'stored', storedId, rot, at: null } });
+  }
+  /** An item waiting in storage or in the gift box (rewards). */
+  storedItem(id: string) {
+    const st = this.store.state;
+    return st.storage.find((x) => x.id === id) ?? st.giftBox.find((x) => x.id === id) ?? null;
   }
   /** What is being placed, as an item with a type and definition. */
   placingItem(p: Placing | null = this.ui.placing): { type: Entity['type']; defId?: string; id?: string } | null {
     if (!p) return null;
     if (p.kind === 'buy') return { type: this.store.catalog.producers[p.defId] ? 'producer' : 'object', defId: p.defId };
     if (p.kind === 'stored') {
-      const it = this.store.state.storage.find((x) => x.id === p.storedId);
+      const it = this.storedItem(p.storedId);
       return it ? { type: it.type, defId: it.defId, id: it.id } : null;
     }
     const e = findEntity(this.store.state, p.entityId);
@@ -334,6 +421,10 @@ export class GameController {
   chooseSeed(cropId: string): void {
     const pending = this.ui.pendingPlotId;
     this.sfx('click');
+    if (this.ui.pickingVehicleSeed) {
+      this.set({ seedId: cropId, market: null, pickingVehicleSeed: false });
+      return;
+    }
     this.set({ seedId: cropId, tool: 'seed', market: null, pendingPlotId: null });
     if (pending) {
       const e = findEntity(this.store.state, pending);
@@ -390,6 +481,18 @@ export class GameController {
   }
 
   private onGameEvents(events: GameEvent[]): void {
+    for (const ev of events) {
+      if (ev.type !== 'award') continue;
+      const cat = this.store.catalog;
+      if (ev.kind === 'ribbon') {
+        const rb = cat.balance.ribbons.find((r) => r.id === ev.id);
+        this.toast(`${RIBBON_TIERS[ev.tier - 1]} ribbon: ${rb?.name ?? ev.id}! +${ev.coins.toLocaleString('en-US')} coins`, 'good');
+      } else {
+        const crop = cat.crops[ev.id];
+        this.toast(`${crop?.name ?? ev.id} mastery ${'★'.repeat(ev.tier)}! +${ev.coins.toLocaleString('en-US')} coins${ev.tier === 3 ? ' and a sign in your gift box' : ''}`, 'good');
+      }
+      this.sfx('levelUp');
+    }
     const up = events.filter((e) => e.type === 'levelUp').pop();
     if (up && up.type === 'levelUp') {
       this.sfx('levelUp');
@@ -457,6 +560,10 @@ export class GameController {
       const art = this.artFor(it, p.rot);
       return { ...r, valid: this.placeValid(origin), mode: 'place', frame: art?.frame, flip: art?.flip, item: it };
     }
+    if (this.ui.tool === 'vehicle' && this.ui.vehicleAction) {
+      const a = this.vehicleAnchor(cell);
+      return { ...a, w: PLOT_SIZE * 2, h: PLOT_SIZE * 2, valid: true, mode: 'place' };
+    }
     if (this.ui.tool === 'plow' && !entityId) {
       const a = this.plotAnchor(cell);
       const valid = buildOccupancy(s, this.store.catalog).isFree({ ...a, w: PLOT_SIZE, h: PLOT_SIZE }) && s.coins >= this.store.catalog.balance.plowCost;
@@ -516,6 +623,10 @@ export class GameController {
       return;
     }
 
+    if (tool === 'vehicle') {
+      void this.runVehicle(cell);
+      return;
+    }
     if (tool === 'move') {
       if (!e) return;
       const rot = (e.type === 'object' ? e.rot : e.type === 'producer' ? e.facing : 0) as Rotation;

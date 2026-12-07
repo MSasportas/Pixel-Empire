@@ -93,7 +93,7 @@ function obj(
 ): ObjectDef {
   return {
     id, name, kind, level, coins, purchaseXp: Math.floor(coins / 100), footprint: { w, h },
-    art: `${kind === 'building' ? 'building' : 'decor'}.${id}`, status: 'R', sellCoins: resale(coins),
+    art: `${kind === 'decoration' ? 'decor' : kind}.${id}`, status: 'R', sellCoins: resale(coins),
     layer: 'upright', rotation: 'mirror', turns: 2, ...extra,
   };
 }

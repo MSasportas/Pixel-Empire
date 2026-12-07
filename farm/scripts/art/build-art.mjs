@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { P } from './lib.mjs';
 import { ESTATE_ASSETS } from './estate.mjs';
+import { VEHICLE_ASSETS } from './vehicles.mjs';
 import { grassTexture, plot } from './terrain.mjs';
 import { crop, cropIcon, CROP_IDS } from './crops.mjs';
 import { tree, TREE_IDS, cow, sheep, fence, hayBale, barn, farmhouse, farmer, readyBadge, coinFx, xpFx, arrowFx, warnFx, dustFx } from './objects.mjs';
@@ -29,6 +30,7 @@ const assets = [
   cow(), sheep(), fence(0), fence(1), hayBale(), barn(), farmhouse(), farmer(),
   readyBadge(), coinFx(), xpFx(), arrowFx(), warnFx(), dustFx(),
   ...ESTATE_ASSETS(),
+  ...VEHICLE_ASSETS(),
 ];
 
 const pivotPoint = (a) => {
@@ -145,7 +147,7 @@ writeFileSync(join(ROOT, 'docs', 'qa', 'contact-sheet.png'), b64(sheetPng));
 const phaserAtlas = { frames: {}, meta: { app: 'scripts/art/build-art.mjs', image: 'farm.png', size: { w: atlasW, h: atlasH }, scale: '1' } };
 const manifest = { version: 1, scale: SCALE, sprites: {} };
 const sourceHash = createHash('sha256');
-for (const file of ['lib.mjs', 'terrain.mjs', 'crops.mjs', 'objects.mjs', 'estate.mjs', 'build-art.mjs']) sourceHash.update(readFileSync(join(ROOT, 'scripts', 'art', file)));
+for (const file of ['lib.mjs', 'terrain.mjs', 'crops.mjs', 'objects.mjs', 'estate.mjs', 'vehicles.mjs', 'build-art.mjs']) sourceHash.update(readFileSync(join(ROOT, 'scripts', 'art', file)));
 for (const fr of frames) {
   const p = place[fr.key];
   phaserAtlas.frames[fr.key] = { frame: p, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, ...{ w: p.w, h: p.h } }, sourceSize: { w: p.w, h: p.h } };

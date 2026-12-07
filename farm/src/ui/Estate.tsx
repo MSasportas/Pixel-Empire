@@ -83,6 +83,24 @@ export function StoragePanel() {
           <span className="hint">{state.storage.length} / {cap}</span>
           <button className="close" onClick={() => c.closeModals()} aria-label="Close storage"><CloseIcon /></button>
         </div>
+        {state.giftBox.length > 0 && (
+          <div className="gift-box">
+            <h3>Gift box</h3>
+            <ul className="cards">
+              {state.giftBox.map((it) => {
+                const art = c.artFor(it, 0);
+                const name = (it.type === 'producer' ? cat.producers[it.defId]?.name : cat.objects[it.defId]?.name) ?? 'Gift';
+                return (
+                  <li key={it.id} className="card">
+                    <div className="card-title">{name}</div>
+                    <div className="card-art">{art && <AtlasThumb frame={art.frame} size={70} alt={name} />}</div>
+                    <button className="card-buy" onClick={() => c.startPlaceStored(it.id)}>Place</button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
         {cap === 0 && state.storage.length === 0 ? (
           <div className="confirm"><p>Build a <b>Storage Shed</b> (level 10) to keep things here. Use the Sell tool on an item to store it.</p></div>
         ) : state.storage.length === 0 ? (

@@ -120,7 +120,7 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
 .modal-head .hint { font-weight: 800; background: rgba(255,255,255,.2); border-radius: 8px; padding: 2px 10px; }
 .close { margin-left: auto; width: 40px; height: 40px; border-radius: 12px; background: #d9473b; border: 2px solid #7a2019; display: grid; place-items: center; box-shadow: 0 3px 0 #7a2019; }
 .tabs { display: flex; gap: 4px; padding: 8px 12px 0; background: #e8d6ad; border-bottom: 3px solid var(--wood); overflow-x: auto; }
-.tabs button { border: 2.5px solid var(--wood); border-bottom: none; border-radius: 12px 12px 0 0; padding: 8px 16px; font-weight: 900; font-size: 15px; background: #d8c296; min-height: 44px; }
+.tabs button { white-space: nowrap; flex: 0 0 auto; border: 2.5px solid var(--wood); border-bottom: none; border-radius: 12px 12px 0 0; padding: 8px 16px; font-weight: 900; font-size: 15px; background: #d8c296; min-height: 44px; }
 .tabs button.on { background: var(--cream-2); transform: translateY(3px); }
 .cards { list-style: none; margin: 0; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; overflow-y: auto; background: var(--cream-2); }
 .card { background: #fff; border: 2.5px solid #d4bb8b; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 3px 0 #e2cfa6; }
@@ -230,4 +230,43 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
   .tool svg { width: 26px; height: 26px; }
   .tool span { font-size: 9.5px; }
   .placing-bar { top: 64px; }
+}
+
+/* ---------- B4: fuel, vehicles, aides, ribbons ---------- */
+.pill.fuel { gap: 6px; }
+.fuel-bar { width: 54px; height: 9px; border-radius: 5px; background: #d9c8a2; border: 1.5px solid var(--wood); overflow: hidden; }
+.fuel-bar span { display: block; height: 100%; background: linear-gradient(#ffb35c, #e0702a); transition: width .4s ease; }
+.vehicle-tool { position: relative; display: flex; }
+.vehicle-menu {
+  position: absolute; bottom: calc(100% + 10px); right: 0; display: flex; gap: 6px; padding: 6px;
+  background: linear-gradient(#a37a50, var(--wood)); border: 2.5px solid var(--wood-dark); border-radius: 14px; box-shadow: 0 4px 10px rgba(0,0,0,.25);
+}
+.vehicle-menu .btn { white-space: nowrap; }
+.btn.go { background: linear-gradient(#e4f6c8, #b9e08e); border-color: var(--green-dark); }
+.card.wide { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; text-align: left; }
+.card.wide .wide-text { flex: 1 1 220px; }
+.card.wide .wide-text .card-title { text-align: left; font-size: 18px; }
+.card.wide .wide-text p { margin: 2px 0 0; }
+.row.expand-buy { flex: 0 1 300px; flex-wrap: nowrap; margin-left: auto; }
+.row.expand-buy .card-buy { margin-top: 0; flex: 1; }
+.card-buy.cash { border-color: #2a6e3f; background: linear-gradient(#5fcf86, #2f9a55); }
+.row.tight { gap: 6px; flex-wrap: nowrap; width: 100%; }
+.row.tight > * { flex: 1; }
+.card-art.fuel { background: radial-gradient(#fff1d8, #f3d3a2); min-height: 72px; }
+.mastery { display: flex; gap: 1px; justify-content: center; }
+.market-note { margin: 0; padding: 8px 14px; background: #fff3c4; border-bottom: 2px solid var(--gold); font-weight: 800; }
+.modal.stats { width: min(560px, 100%); }
+.stats-body { padding: 12px 16px 16px; overflow-y: auto; background: var(--cream-2); max-height: 70vh; }
+.stats-body h3 { margin: 14px 0 6px; font-size: 18px; font-weight: 900; }
+.ribbons, .mastery-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ribbons li { display: flex; gap: 10px; align-items: center; background: #fffaf0; border: 2px solid #e0cfa8; border-radius: 12px; padding: 6px 10px; }
+.ribbons li > div { flex: 1; display: grid; gap: 3px; }
+.mastery-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.mastery-list li { display: grid; gap: 2px; background: #fffaf0; border: 2px solid #e0cfa8; border-radius: 10px; padding: 6px 8px; }
+.gift-box { border-top: 3px solid var(--wood); }
+.gift-box h3 { margin: 10px 14px 0; font-size: 17px; font-weight: 900; }
+@media (max-width: 620px) {
+  .vehicle-menu { position: fixed; left: 10px; right: 10px; bottom: calc(var(--nb-h) + 110px); justify-content: center; flex-wrap: wrap; }
+  .vehicle-tool { flex: 1 1 0; min-width: 0; max-width: 62px; }
+  .vehicle-tool > .tool { width: 100%; max-width: none; }
 }

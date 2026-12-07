@@ -401,3 +401,9 @@ export function cropIcon(cropId) {
   const body = `<ellipse cx="0" cy="1.2" rx="9" ry="3.2" fill="${darken(C.tilledMid, 0.1)}"/>` + sp.draw(0, 0, 4, r);
   return { key: `icon.crop.${cropId}`, footprint: { w: 1, h: 1 }, pivot: 'raw', layer: 'ui', svg: `<g transform="scale(2.6)">${body}</g>` };
 }
+
+/** Just the plant drawing of a crop (centred on 0,0), for signs and badges. */
+export function cropPlantSvg(cropId) {
+  const sp = SPECIES[cropId];
+  return sp.draw(0, 0, 4, rng(cropId.length * 17 + 5));
+}

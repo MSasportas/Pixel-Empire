@@ -110,3 +110,28 @@ export const TurnIcon = ({ size = 22 }: P) =>
   svg(size, <g fill="none" stroke="#4a3320" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M25 16a9 9 0 11-3-6.7" /><path d="M23 4v6h-6" />
   </g>);
+export const FuelIcon = ({ size = 26 }: P) =>
+  svg(size, <g strokeLinejoin="round">
+    <path d="M8 7h11l4 4v16a2 2 0 01-2 2H8a2 2 0 01-2-2V9a2 2 0 012-2z" fill="#D9473B" stroke="#7a2019" strokeWidth="1.5" />
+    <path d="M10 4h6v3h-6z" fill="#4a4440" stroke="#222" strokeWidth="1.2" />
+    <path d="M10.5 14h8M10.5 18h8M10.5 22h8" stroke="#F7E9D2" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M23 11l3-3v8" fill="none" stroke="#4a4440" strokeWidth="2" strokeLinecap="round" />
+  </g>);
+export const RIBBON_COLORS = ['#F2C94C', '#F4F2EC', '#D9473B', '#3E7BC8'] as const;
+export const RibbonIcon = ({ size = 28, tier = 4 }: P & { tier?: number }) => {
+  const c = tier > 0 ? RIBBON_COLORS[tier - 1]! : '#cfc6b3';
+  return svg(size, <g strokeLinejoin="round" opacity={tier > 0 ? 1 : 0.55}>
+    <path d="M11 17l-4 12 4.5-2.5L14 30l3-11zM21 17l4 12-4.5-2.5L18 30l-3-11z" fill={c} stroke="#5a4630" strokeWidth="1.2" />
+    <circle cx="16" cy="12" r="9" fill={c} stroke="#5a4630" strokeWidth="1.5" />
+    <circle cx="16" cy="12" r="5.6" fill="none" stroke="#5a4630" strokeWidth="1" strokeDasharray="2 1.4" />
+  </g>);
+};
+export const MiniStar = ({ size = 14, on = true }: P & { on?: boolean }) =>
+  svg(size, <path d="M16 3l3.9 8.3 9.1 1.1-6.7 6.2 1.8 9-8.1-4.6-8.1 4.6 1.8-9L3 12.4l9.1-1.1z" fill={on ? '#FFC93C' : '#e2d6bf'} stroke={on ? '#9a6b10' : '#b9a682'} strokeWidth="2" strokeLinejoin="round" />);
+export const TractorIcon = ({ size = 34 }: P) =>
+  svg(size, <g strokeLinejoin="round">
+    <path d="M6 20V12h7l2-5h7v13z" fill="#C8362C" stroke="#5a1d17" strokeWidth="1.4" />
+    <path d="M15 8h6v5h-6z" fill="#9EC8DC" stroke="#2a3c48" strokeWidth="1.1" />
+    <circle cx="10" cy="23" r="5.5" fill="#2b2724" /><circle cx="10" cy="23" r="2.6" fill="#E8C23A" />
+    <circle cx="24" cy="24.5" r="4" fill="#2b2724" /><circle cx="24" cy="24.5" r="1.8" fill="#E8C23A" />
+  </g>);

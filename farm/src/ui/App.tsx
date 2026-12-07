@@ -15,6 +15,7 @@ import { Tutorial } from './Tutorial';
 import { LevelUp } from './LevelUp';
 import { HelpOffer } from './HelpOffer';
 import { PlacingBar, SellDialog, StoragePanel } from './Estate';
+import { ExpandDialog, StatsWindow } from './Progress';
 
 function Banner() {
   const { saveStatus, saveError, readOnly } = useFarm();
@@ -40,11 +41,12 @@ export function App({ controller, manifest }: { controller: GameController; mani
       if (k === 'Escape') controller.cancel();
       else if (k === '+' || k === '=') cam?.zoomBy(1.25);
       else if (k === '-' || k === '_') cam?.zoomBy(0.8);
-      else if (controller.state.market || controller.state.settingsOpen || controller.state.storageOpen || controller.state.confirmId) return;
+      else if (controller.state.market || controller.state.settingsOpen || controller.state.storageOpen || controller.state.confirmId || controller.state.statsOpen || controller.state.confirmExpand) return;
       else if (k === 'r' || k === 'R') controller.rotatePlacing();
       else if (k === '1') controller.setTool('multi');
       else if (k === '2') controller.setTool('plow');
       else if (k === '3' && controller.state.seedId) controller.setTool('seed');
+      else if (k === 'v' || k === 'V') { const a = controller.vehicleActions(); if (a.length) controller.chooseVehicle(controller.state.vehicleAction && a.includes(controller.state.vehicleAction) ? controller.state.vehicleAction : a[0]!); }
       else if (k === '4') controller.setTool('move');
       else if (k === '5') controller.setTool('sell');
       else if (k === 'b' || k === 'B') controller.openStorage();
@@ -52,7 +54,7 @@ export function App({ controller, manifest }: { controller: GameController; mani
       else if (k === 'ArrowLeft' || k === 'a') cam?.pan(-60, 0);
       else if (k === 'ArrowRight' || k === 'd') cam?.pan(60, 0);
       else if (k === 'ArrowUp' || k === 'w') cam?.pan(0, -60);
-      else if (k === 'ArrowDown' || k === 's') cam?.pan(0, 60);
+      else if (k === 'ArrowDown') cam?.pan(0, 60);
       else return;
       e.preventDefault();
     };
@@ -77,6 +79,8 @@ export function App({ controller, manifest }: { controller: GameController; mani
         <Market />
         <SellDialog />
         <StoragePanel />
+        <ExpandDialog />
+        <StatsWindow />
         <Settings />
         <LevelUp />
       </div>
