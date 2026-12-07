@@ -3,7 +3,7 @@ import type Phaser from 'phaser';
 import { createGame } from '../render/game';
 import type { SpriteManifest } from '../render/manifest';
 import type { GameController } from './controller';
-import { ControllerContext, useFarm } from './hooks';
+import { ControllerContext, useFarm, useUi } from './hooks';
 import { Hud } from './Hud';
 import { Market } from './Market';
 import { NeighborStrip } from './NeighborStrip';
@@ -26,6 +26,23 @@ function Banner() {
   return null;
 }
 
+/** Keyboard users: when a window closes, focus goes back to what opened it (or the toolbar). */
+function FocusReturn({ controller }: { controller: GameController }) {
+  useUi();
+  const open = controller.modalOpen();
+  const opener = useRef<Element | null>(null);
+  const was = useRef(false);
+  useEffect(() => {
+    if (open && !was.current) opener.current = document.activeElement;
+    if (!open && was.current) {
+      const back = opener.current instanceof HTMLElement && opener.current.isConnected && opener.current !== document.body ? opener.current : document.querySelector<HTMLElement>('.toolbar button');
+      back?.focus({ preventScroll: true });
+    }
+    was.current = open;
+  }, [open]);
+  return null;
+}
+
 export function App({ controller, manifest }: { controller: GameController; manifest: SpriteManifest }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -42,7 +59,7 @@ export function App({ controller, manifest }: { controller: GameController; mani
       if (k === 'Escape') controller.cancel();
       else if (k === '+' || k === '=') cam?.zoomBy(1.25);
       else if (k === '-' || k === '_') cam?.zoomBy(0.8);
-      else if (controller.state.market || controller.state.settingsOpen || controller.state.storageOpen || controller.state.confirmId || controller.state.statsOpen || controller.state.confirmExpand) return;
+      else if (controller.modalOpen()) return;
       else if (k === 'r' || k === 'R') controller.rotatePlacing();
       else if (k === '1') controller.setTool('multi');
       else if (k === '2') controller.setTool('plow');
@@ -87,6 +104,7 @@ export function App({ controller, manifest }: { controller: GameController; mani
         <ItemsWindow />
         <Settings />
         <LevelUp />
+        <FocusReturn controller={controller} />
       </div>
     </ControllerContext.Provider>
   );

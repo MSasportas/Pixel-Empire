@@ -274,8 +274,13 @@ export class GameController {
   }
 
   /** Escape: close any window, then drop pending clicks and go back to the multi-tool. */
+  /** Any window over the farm (market, settings, dialogs). */
+  modalOpen(): boolean {
+    const u = this.ui;
+    return !!(u.market || u.settingsOpen || u.levelUp || u.confirmId || u.storageOpen || u.statsOpen || u.confirmExpand || u.buildingId || u.itemsOpen);
+  }
   cancel(): void {
-    if (this.ui.market || this.ui.settingsOpen || this.ui.levelUp || this.ui.confirmId || this.ui.storageOpen) return this.closeModals();
+    if (this.modalOpen()) return this.closeModals();
     if (this.ui.placing) return this.set({ placing: null });
     this.jobs = [];
     this.set({ tool: 'multi', seedId: null, pendingPlotId: null, queued: [] });

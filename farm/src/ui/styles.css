@@ -160,7 +160,7 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
   .toolbar { right: 6px; left: 6px; justify-content: center; bottom: calc(var(--nb-h) + 8px); }
   .nb-card { flex-basis: 56px; height: 56px; }
   .nb-face { width: 40px; height: 32px; }
-  .zoom { left: auto; right: 8px; top: 110px; transform: none; gap: 6px; }
+  .zoom { left: 8px; right: auto; top: 112px; transform: none; gap: 6px; }
   .zoom .round-btn.small { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

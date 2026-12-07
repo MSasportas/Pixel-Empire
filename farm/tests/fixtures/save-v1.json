@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "classic-1.0.0",
+  "revision": 12,
+  "savedAt": 1767182400000,
+  "farmId": "home",
+  "state": {
+    "farmId": "home",
+    "name": "My Farm",
+    "createdAt": 1767182400000,
+    "width": 48,
+    "height": 48,
+    "coins": 200,
+    "cash": 5,
+    "xp": 0,
+    "level": 1,
+    "entities": [
+      {
+        "id": "e1",
+        "type": "plot",
+        "x": 8,
+        "y": 8,
+        "crop": {
+          "cropId": "strawberry",
+          "catalogVersion": "classic-1.3.0",
+          "plantedAt": 1767168000000,
+          "readyAt": 1767182400000,
+          "witherAt": 1767201643385,
+          "harvestCoins": 35
+        },
+        "fallow": false
+      },
+      {
+        "id": "e2",
+        "type": "plot",
+        "x": 12,
+        "y": 8,
+        "crop": {
+          "cropId": "strawberry",
+          "catalogVersion": "classic-1.3.0",
+          "plantedAt": 1767168000000,
+          "readyAt": 1767182400000,
+          "witherAt": 1767198412382,
+          "harvestCoins": 35
+        },
+        "fallow": false
+      },
+      {
+        "id": "e3",
+        "type": "plot",
+        "x": 16,
+        "y": 8,
+        "crop": {
+          "cropId": "strawberry",
+          "catalogVersion": "classic-1.3.0",
+          "plantedAt": 1767175200000,
+          "readyAt": 1767189600000,
+          "witherAt": 1767206700529,
+          "harvestCoins": 35
+        },
+        "fallow": false
+      },
+      {
+        "id": "e4",
+        "type": "plot",
+        "x": 8,
+        "y": 12,
+        "crop": {
+          "cropId": "strawberry",
+          "catalogVersion": "classic-1.3.0",
+          "plantedAt": 1767175200000,
+          "readyAt": 1767189600000,
+          "witherAt": 1767208380026,
+          "harvestCoins": 35
+        },
+        "fallow": false
+      },
+      {
+        "id": "e5",
+        "type": "plot",
+        "x": 12,
+        "y": 12,
+        "crop": null,
+        "fallow": false
+      },
+      {
+        "id": "e6",
+        "type": "plot",
+        "x": 16,
+        "y": 12,
+        "crop": null,
+        "fallow": false
+      }
+    ],
+    "nextEntityNumber": 7,
+    "avatar": {
+      "x": 7,
+      "y": 7,
+      "name": "Farmer"
+    },
+    "inventory": {},
+    "unlocks": [],
+    "achievements": {},
+    "mastery": {},
+    "vehicle": null,
+    "tutorial": {
+      "step": 0,
+      "done": false
+    },
+    "settings": {
+      "musicVolume": 0.6,
+      "sfxVolume": 0.8,
+      "reducedMotion": false
+    }
+  }
+}
