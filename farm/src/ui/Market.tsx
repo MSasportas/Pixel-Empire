@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { CropDef } from '../catalog/types';
 import { AtlasThumb } from './AtlasThumb';
 import type { MarketTab } from './controller';
@@ -40,17 +40,44 @@ function SeedCard({ def, level, coins }: { def: CropDef; level: number; coins: n
   );
 }
 
-function ItemCard({ name, frame, price, level, playerLevel }: { name: string; frame: string; price: number | null; level: number | null; playerLevel: number }) {
-  const locked = level !== null && level > playerLevel;
+interface ItemInfo {
+  id: string;
+  name: string;
+  frame: string;
+  coins: number | null;
+  level: number | null;
+  giftLevel?: number;
+  stats: [string, ReactNode][];
+}
+
+function ItemCard({ item, playerLevel, coins }: { item: ItemInfo; playerLevel: number; coins: number }) {
+  const c = useController();
+  const gift = item.coins === null || item.level === null;
+  const locked = !gift && item.level! > playerLevel;
+  const poor = !gift && coins < item.coins!;
   return (
-    <li className={`card${locked ? ' locked' : ''}`}>
-      <div className="card-title">{name}</div>
-      <div className="card-art"><AtlasThumb frame={frame} size={78} alt={name} /></div>
-      <dl className="card-stats"><div><dt>Price</dt><dd>{price === null ? 'Gift only' : <><CoinIcon size={14} /> {fmt(price)}</>}</dd></div></dl>
-      <div className="card-buy soon" title="Buying and placing things arrives with milestone B3">{locked ? <><LockIcon /> Level {level}</> : 'Coming soon'}</div>
+    <li className={`card${locked || gift ? ' locked' : ''}`}>
+      <div className="card-title">{item.name}</div>
+      <div className="card-art"><AtlasThumb frame={item.frame} size={78} alt={item.name} /></div>
+      <dl className="card-stats">
+        {item.stats.map(([k, v]) => (
+          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+      {gift ? (
+        <div className="card-buy soon" title="Gifts arrive in a later milestone">Gift only</div>
+      ) : locked ? (
+        <div className="card-buy locked"><LockIcon /> Level {item.level}</div>
+      ) : (
+        <button className="card-buy" disabled={poor} title={poor ? 'Not enough coins' : `Buy ${item.name}`} onClick={() => c.startBuy(item.id)}>
+          <CoinIcon size={18} /> {fmt(item.coins!)}
+        </button>
+      )}
     </li>
   );
 }
+
+const hours = (s: number) => (s % 86400 === 0 ? `${s / 86400} day${s === 86400 ? '' : 's'}` : `${s / 3600} hours`);
 
 export function Market() {
   const c = useController();
@@ -80,13 +107,45 @@ export function Market() {
   } else if (tab === 'trees' || tab === 'animals') {
     const kind = tab === 'trees' ? 'tree' : 'animal';
     body = Object.values(cat.producers)
-      .filter((p) => p.kind === kind)
-      .map((p) => <ItemCard key={p.id} name={p.name} frame={kind === 'tree' ? `${p.art}.ready` : p.art} price={p.coins} level={p.level} playerLevel={state.level} />);
+      .filter((p) => p.kind === kind && c.hasArt(kind === 'tree' ? `${p.art}.ready` : p.art))
+      .sort((a, b) => (a.level ?? a.giftLevel ?? 99) - (b.level ?? b.giftLevel ?? 99) || (a.coins ?? 0) - (b.coins ?? 0))
+      .map((p) => (
+        <ItemCard
+          key={p.id}
+          playerLevel={state.level}
+          coins={state.coins}
+          item={{
+            id: p.id, name: p.name, frame: kind === 'tree' ? `${p.art}.ready` : p.art, coins: p.coins, level: p.level, giftLevel: p.giftLevel,
+            stats: [
+              ['Gives', <><CoinIcon size={14} /> {p.returnCoins}</>],
+              ['Every', hours(p.intervalSeconds)],
+              ...(p.purchaseXp ? [['XP', `+${p.purchaseXp}`] as [string, ReactNode]] : []),
+            ],
+          }}
+        />
+      ));
   } else {
     const kind = tab === 'buildings' ? 'building' : 'decoration';
     body = Object.values(cat.objects)
       .filter((o) => o.kind === kind)
-      .map((o) => <ItemCard key={o.id} name={o.name} frame={o.id === 'fence_straight' ? `${o.art}.0` : o.art} price={o.coins} level={o.level} playerLevel={state.level} />);
+      .map((o) => ({ o, frame: o.rotation === 'variants' ? `${o.art}.0` : o.art }))
+      .filter(({ frame }) => c.hasArt(frame))
+      .sort((a, b) => a.o.level - b.o.level || a.o.coins - b.o.coins)
+      .map(({ o, frame }) => (
+        <ItemCard
+          key={o.id}
+          playerLevel={state.level}
+          coins={state.coins}
+          item={{
+            id: o.id, name: o.name, frame, coins: o.coins, level: o.level,
+            stats: [
+              ['Size', `${o.footprint.w}×${o.footprint.h}`],
+              ...(o.purchaseXp ? [['XP', `+${o.purchaseXp}`] as [string, ReactNode]] : []),
+              ...(o.blurb ? [['', o.blurb] as [string, ReactNode]] : []),
+            ],
+          }}
+        />
+      ));
   }
   return (
     <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && c.closeModals()}>

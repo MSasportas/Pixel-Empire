@@ -99,3 +99,14 @@ export const HomeIcon = ({ size = 28 }: P) =>
 export const CloseIcon = ({ size = 20 }: P) => svg(size, <path d="M8 8l16 16M24 8L8 24" stroke="#fff" strokeWidth="4" strokeLinecap="round" />);
 export const LockIcon = ({ size = 16 }: P) =>
   svg(size, <g><rect x="7" y="14" width="18" height="14" rx="2.5" fill="#8a7a66" stroke="#3e3328" strokeWidth="1.6" /><path d="M11 14v-3.5a5 5 0 0110 0V14" fill="none" stroke="#3e3328" strokeWidth="2.4" /></g>);
+export const BoxIcon = ({ size = 34 }: P) =>
+  svg(size, <g strokeLinejoin="round">
+    <path d="M4 10l12-5 12 5-12 5z" fill="#E2B36E" stroke="#6b4628" strokeWidth="1.4" />
+    <path d="M4 10v13l12 5V15z" fill="#C9955A" stroke="#6b4628" strokeWidth="1.4" />
+    <path d="M28 10v13l-12 5V15z" fill="#A87842" stroke="#6b4628" strokeWidth="1.4" />
+    <path d="M10 7.5l12 5v4" fill="none" stroke="#F4E5C4" strokeWidth="2" />
+  </g>);
+export const TurnIcon = ({ size = 22 }: P) =>
+  svg(size, <g fill="none" stroke="#4a3320" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M25 16a9 9 0 11-3-6.7" /><path d="M23 4v6h-6" />
+  </g>);

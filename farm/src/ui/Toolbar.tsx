@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { HandIcon, MarketIcon, MoveIcon, PlowIcon, SellIcon, PlusIcon, MinusIcon, FitIcon } from './icons';
+import { BoxIcon, HandIcon, MarketIcon, MoveIcon, PlowIcon, SellIcon, PlusIcon, MinusIcon, FitIcon } from './icons';
 import type { Tool } from './controller';
 import { useController, useUi } from './hooks';
 import { AtlasThumb } from './AtlasThumb';
@@ -34,8 +34,9 @@ export function Toolbar() {
           <AtlasThumb frame={`icon.${seed.art}`} size={36} alt="" />
         </ToolButton>
       )}
-      <ToolButton label="Move" disabled note="Moving things arrives with the next milestone (B3)"><MoveIcon /></ToolButton>
-      <ToolButton label="Sell" disabled note="Selling arrives with the next milestone (B3)"><SellIcon /></ToolButton>
+      <ToolButton label="Move" keyHint="4" active={ui.tool === 'move'} onClick={pick('move')}><MoveIcon /></ToolButton>
+      <ToolButton label="Sell" keyHint="5" active={ui.tool === 'sell'} onClick={pick('sell')}><SellIcon /></ToolButton>
+      <ToolButton label="Storage" keyHint="B" active={ui.storageOpen} onClick={() => c.openStorage()}><BoxIcon /></ToolButton>
       <ToolButton label="Market" keyHint="M" active={!!ui.market} onClick={() => c.openMarket('seeds')}><MarketIcon /></ToolButton>
     </nav>
   );

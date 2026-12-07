@@ -1,4 +1,4 @@
-import { findEntity } from '../application/world';
+import { findEntity, storageCapacity } from '../application/world';
 import { cropProgress, plotPhase, witherWarning } from '../domain/crops';
 import { producerReadyAt } from '../domain/producers';
 import { formatDuration, useController, useFarm, useNow, useUi } from './hooks';
@@ -10,7 +10,7 @@ export function Tooltip() {
   const { state } = useFarm();
   const now = useNow(c.store.clock.now);
   const h = ui.hover;
-  if (!h || ui.market || ui.settingsOpen) return null;
+  if (!h || ui.market || ui.settingsOpen || ui.placing || ui.storageOpen || ui.confirmId) return null;
   const e = h.entityId ? findEntity(state, h.entityId) : undefined;
   const cat = c.store.catalog;
   let title: string | null = null;
@@ -52,6 +52,7 @@ export function Tooltip() {
   } else {
     const def = cat.objects[e.defId];
     title = def?.name ?? null;
+    if (def?.storageSlots) lines = [`Storage: ${state.storage.length} / ${storageCapacity(state, cat)}`, 'Click to open'];
   }
   if (!title) return null;
   const left = Math.min(h.sx + 18, window.innerWidth - 200);

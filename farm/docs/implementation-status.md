@@ -6,7 +6,20 @@ _Last updated 2026-12-07._
 
 - **B0 Repository: done.** Vite + TypeScript + Phaser 3 + React, injected clock, IndexedDB saves behind a `SaveRepository` interface, export/import, version-checked save envelope, one-writer-per-farm across tabs.
 - **B1 Visual proof: done. Art style approved by the owner on 2026-12-07.**
-- **B2 Farming: built** (branch `claude/farm-b2-farming`). All 16 seeds drawn in the approved style; starter farm from spec 6; plow, plant, grow, harvest, wither; 6-step tutorial that is skippable and resumes after reload; farmer walks to each job with a short work animation; click queue (max 30, repeat clicks on one target ignored, Esc clears); synthesised sound effects with a volume setting; level-up window with unlocks; wither warning badge and tooltip; tap-for-timer on touch; once-a-day 100-coin helping hand when a player is broke with nothing growing (spec 10.4).
+- **B2 Farming: done** (branch `claude/farm-b2-farming`). All 16 seeds drawn in the approved style; starter farm from spec 6; plow, plant, grow, harvest, wither; 6-step tutorial that is skippable and resumes after reload; farmer walks to each job with a short work animation; click queue (max 30, repeat clicks on one target ignored, Esc clears); synthesised sound effects with a volume setting; level-up window with unlocks; wither warning badge and tooltip; tap-for-timer on touch; once-a-day 100-coin helping hand when a player is broke with nothing growing (spec 10.4).
+
+- **B3 Estate: built** (branch `claude/farm-b3-estate`). Market tabs for Trees, Animals, Buildings and Decorations with prices, returns, level locks and gift-only items; charged only when placed; the item stays in hand for the next one (fences, rows of trees). Placement preview with green/red footprint and a see-through picture; phones tap once to preview and tap the preview to place. Turn (R or the Turn button): fences and corners have drawn turns, other items mirror (footprint swaps). Move tool (keeps identity, timers and crops; plots snap to the field grid). Sell tool asks first and shows the 5% refund; plots are removed for nothing. Storage: a Storage Shed gives 20 slots; stored items keep their timers and earn no XP when placed again; the last shed cannot be sold while it holds things. Paths take up cells so plots cannot go through them. New art: plum, peach, lemon, lime, banana and date trees; chicken, duck, pig, goat, horse; white fence corners, wooden fence, gate, dirt and stone paths, flower bed, round hay bale, barrel, bench, scarecrow, well, tent, pond, silo, windmill, storage shed. Save format 2 (adds storage; format 1 saves upgrade). The farm opens framed on the part in use, so phones start closer.
+- Gift-only animals and the banana tree are shown in the market but cannot be bought: gifts arrive with neighbours/gifts later. Animal housing (coop, dairy barn, stable, orchard) is a later classic system (spec "L") and is left for B5.
+
+## Checks run (2026-12-07, B3)
+
+| Check | Command | Result |
+|---|---|---|
+| Unit tests | `npm test` | 49 passed (B3: buy/levels/gift-only, turning footprints, paths block plots, move keeps timer and crop, plot snapping, sell 5% / plot removal, storage capacity and last-shed rule, 10-day ready tree pays once, format 1 → 2 upgrade) |
+| Browser checks | `npm run e2e` | 16 passed |
+| B3 browser checks, desktop and phone (touch) | `node tests/e2e/run-e2e-b3.mjs` | 27 passed (buy and place, two-tap placing on phones, repeat placing, 10 fences, turned gate, shed, move with same timer, sell for 5%, store and place back, reload, no page errors) |
+
+B3 screenshots: `docs/qa/b3/`.
 
 ## Checks run (2026-12-06)
 
@@ -26,7 +39,7 @@ B2 screenshots: `docs/qa/b2/` (tips, harvest, seed market, wither warning, level
 
 ## Next
 
-B3 Estate: buying and placing trees, animals, buildings and decorations; move, rotate, sell; storage; drawing the remaining trees (peach, plum, banana...) and animals (chicken, pig, horse, goat, duck).
+B4 Classic progression: land expansion bought with coins, vehicles and fuel, crop mastery and ribbons, economy simulation.
 
 ## Resume commands
 

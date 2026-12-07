@@ -1,6 +1,7 @@
-import type { Command, GameEvent } from '../application/commands';
+import { sellValue, turnsOf, type Command, type GameEvent } from '../application/commands';
 import type { GameStore } from '../application/store';
-import { findEntity, footprintOf, PLOT_SIZE, buildOccupancy } from '../application/world';
+import { findEntity, footprintAt, footprintOf, PLOT_SIZE, buildOccupancy, storageCapacity } from '../application/world';
+import type { Entity, Rotation } from '../domain/state';
 import { plotPhase } from '../domain/crops';
 import type { Rect } from '../domain/footprint';
 import type { Point } from '../domain/iso';
@@ -8,9 +9,20 @@ import { producerIsReady } from '../domain/producers';
 import { formatDuration } from './format';
 import { TUTORIAL_STEPS } from './tutorialSteps';
 
-export type Tool = 'multi' | 'plow' | 'seed';
+export type Tool = 'multi' | 'plow' | 'seed' | 'move' | 'sell';
 export type MarketTab = 'seeds' | 'trees' | 'animals' | 'buildings' | 'decorations';
-export type Sfx = 'plow' | 'plant' | 'harvest' | 'collect' | 'levelUp' | 'error' | 'click';
+export type Sfx = 'plow' | 'plant' | 'harvest' | 'collect' | 'levelUp' | 'error' | 'click' | 'place' | 'sell' | 'rotate';
+
+/** Something being placed: a new purchase, an item being moved, or an item from storage. */
+export type Placing = (
+  | { kind: 'buy'; defId: string }
+  | { kind: 'move'; entityId: string }
+  | { kind: 'stored'; storedId: string }
+) & {
+  rot: Rotation;
+  /** Where the preview sits after a tap (touch screens have no hover). */
+  at: Point | null;
+};
 export type WorkKind = 'plow' | 'plant' | 'harvest' | 'collect';
 
 export interface Toast {
@@ -49,6 +61,10 @@ export interface UiState {
   queued: Rect[];
   /** Level just reached, for the celebration window. */
   levelUp: number | null;
+  placing: Placing | null;
+  /** Item waiting for the sell / store / remove confirmation. */
+  confirmId: string | null;
+  storageOpen: boolean;
 }
 
 export interface CameraControls {
@@ -72,6 +88,11 @@ export interface Ghost {
   valid: boolean;
   /** 'place' = plow/placement preview (green/red); 'target' = what a click would act on. */
   mode: 'place' | 'target';
+  /** Picture of the item being placed, drawn see-through over the footprint. */
+  frame?: string;
+  flip?: boolean;
+  /** For the picture: the item it shows. */
+  item?: { type: Entity['type']; defId?: string };
 }
 
 const MAX_QUEUE = 30;
@@ -92,6 +113,9 @@ export class GameController {
     pendingPlotId: null,
     queued: [],
     levelUp: null,
+    placing: null,
+    confirmId: null,
+    storageOpen: false,
   };
   private listeners = new Set<() => void>();
   private nextToast = 1;
@@ -129,17 +153,21 @@ export class GameController {
 
   setTool(tool: Tool): void {
     this.sfx('click');
-    this.set({ tool, pendingPlotId: tool === 'multi' ? this.ui.pendingPlotId : null });
+    this.set({ tool, pendingPlotId: tool === 'multi' ? this.ui.pendingPlotId : null, placing: null });
   }
   openMarket(tab: MarketTab = 'seeds'): void {
     this.sfx('click');
-    this.set({ market: tab, settingsOpen: false });
+    this.set({ market: tab, settingsOpen: false, storageOpen: false, placing: null });
   }
   closeModals(): void {
-    this.set({ market: null, settingsOpen: false, pendingPlotId: null, levelUp: null });
+    this.set({ market: null, settingsOpen: false, pendingPlotId: null, levelUp: null, confirmId: null, storageOpen: false });
   }
   openSettings(): void {
-    this.set({ settingsOpen: true, market: null });
+    this.set({ settingsOpen: true, market: null, storageOpen: false });
+  }
+  openStorage(): void {
+    this.sfx('click');
+    this.set({ storageOpen: true, market: null, settingsOpen: false, placing: null });
   }
   closeLevelUp(): void {
     this.set({ levelUp: null });
@@ -157,9 +185,149 @@ export class GameController {
 
   /** Escape: close any window, then drop pending clicks and go back to the multi-tool. */
   cancel(): void {
-    if (this.ui.market || this.ui.settingsOpen || this.ui.levelUp) return this.closeModals();
+    if (this.ui.market || this.ui.settingsOpen || this.ui.levelUp || this.ui.confirmId || this.ui.storageOpen) return this.closeModals();
+    if (this.ui.placing) return this.set({ placing: null });
     this.jobs = [];
     this.set({ tool: 'multi', seedId: null, pendingPlotId: null, queued: [] });
+  }
+
+  // ------------------------------------------------------------------ placing (B3)
+  /** Pick something in the market. Nothing is charged until it is placed. */
+  startBuy(defId: string): void {
+    this.sfx('click');
+    this.set({ market: null, placing: { kind: 'buy', defId, rot: 0, at: null }, tool: 'multi', pendingPlotId: null });
+  }
+  startPlaceStored(storedId: string): void {
+    const item = this.store.state.storage.find((x) => x.id === storedId);
+    if (!item) return;
+    this.sfx('click');
+    const rot = (item.type === 'object' ? item.rot : item.facing) as Rotation;
+    this.set({ storageOpen: false, placing: { kind: 'stored', storedId, rot, at: null } });
+  }
+  /** What is being placed, as an item with a type and definition. */
+  placingItem(p: Placing | null = this.ui.placing): { type: Entity['type']; defId?: string; id?: string } | null {
+    if (!p) return null;
+    if (p.kind === 'buy') return { type: this.store.catalog.producers[p.defId] ? 'producer' : 'object', defId: p.defId };
+    if (p.kind === 'stored') {
+      const it = this.store.state.storage.find((x) => x.id === p.storedId);
+      return it ? { type: it.type, defId: it.defId, id: it.id } : null;
+    }
+    const e = findEntity(this.store.state, p.entityId);
+    return e ? { type: e.type, defId: e.type === 'plot' ? undefined : e.defId, id: e.id } : null;
+  }
+  placingName(): string {
+    const it = this.placingItem();
+    if (!it) return '';
+    if (it.type === 'plot') return 'Plot';
+    return (it.type === 'producer' ? this.store.catalog.producers[it.defId!]?.name : this.store.catalog.objects[it.defId!]?.name) ?? 'Item';
+  }
+  canTurn(): boolean {
+    const it = this.placingItem();
+    return !!it && turnsOf(it, this.store.catalog) > 1;
+  }
+  rotatePlacing(): void {
+    const p = this.ui.placing;
+    const it = this.placingItem();
+    if (!p || !it) return;
+    const n = turnsOf(it, this.store.catalog);
+    if (n < 2) return;
+    this.sfx('rotate');
+    this.set({ placing: { ...p, rot: ((p.rot + 1) % n) as Rotation } });
+  }
+  /** Top-left cell of the footprint when the pointer is over `cell` (the item is centred on it). */
+  private placeOrigin(cell: Point): Point {
+    const p = this.ui.placing!;
+    const it = this.placingItem()!;
+    const r = footprintAt(it, 0, 0, p.rot, this.store.catalog);
+    if (it.type === 'plot') return this.plotAnchor(cell);
+    return { x: cell.x - Math.floor((r.w - 1) / 2), y: cell.y - Math.floor((r.h - 1) / 2) };
+  }
+  private placeValid(origin: Point): boolean {
+    const p = this.ui.placing!;
+    const it = this.placingItem();
+    if (!it) return false;
+    const r = footprintAt(it, origin.x, origin.y, p.rot, this.store.catalog);
+    if (!buildOccupancy(this.store.state, this.store.catalog).isFree(r, it.id)) return false;
+    if (p.kind === 'buy') {
+      const def = this.store.catalog.producers[p.defId] ?? this.store.catalog.objects[p.defId];
+      return !!def && def.coins !== null && this.store.state.coins >= def.coins;
+    }
+    return true;
+  }
+  /** Picture key and mirror flag for an item at a turn (the scene draws the same thing). */
+  artFor(item: { type: Entity['type']; defId?: string }, rot: number): { frame: string; flip: boolean } | null {
+    const cat = this.store.catalog;
+    if (item.type === 'plot') return { frame: 'plot.plowed', flip: false };
+    if (item.type === 'producer') {
+      const d = cat.producers[item.defId!];
+      if (!d) return null;
+      return d.kind === 'tree' ? { frame: `${d.art}.ready`, flip: false } : { frame: d.art, flip: rot % 2 === 1 };
+    }
+    const d = cat.objects[item.defId!];
+    if (!d) return null;
+    if (d.rotation === 'variants') return { frame: `${d.art}.${rot}`, flip: false };
+    return { frame: d.art, flip: d.rotation === 'mirror' && rot % 2 === 1 };
+  }
+
+  private async commitPlacing(origin: Point): Promise<void> {
+    const p = this.ui.placing;
+    if (!p) return;
+    const cmd: Command =
+      p.kind === 'buy' ? { type: 'BUY', defId: p.defId, x: origin.x, y: origin.y, rot: p.rot }
+      : p.kind === 'move' ? { type: 'MOVE', entityId: p.entityId, x: origin.x, y: origin.y, rot: p.rot }
+      : { type: 'PLACE_STORED', storedId: p.storedId, x: origin.x, y: origin.y, rot: p.rot };
+    const r = await this.store.dispatch(cmd);
+    if (!r.ok) {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+      return;
+    }
+    this.sfx('place');
+    if (p.kind === 'buy') {
+      // Keep the same item in hand for the next one (fences, hay, rows of trees), if affordable.
+      const def = this.store.catalog.producers[p.defId] ?? this.store.catalog.objects[p.defId];
+      const again = def && def.coins !== null && this.store.state.coins >= def.coins;
+      this.set({ placing: again ? { ...p, at: null } : null });
+      if (!again) this.toast('Placed! Open the market to buy more.', 'good');
+    } else this.set({ placing: null });
+  }
+
+  /** Sell / store / remove confirmation. */
+  confirmTarget(): { entity: Entity; name: string; coins: number; canStore: boolean; storeNote: string | null } | null {
+    const id = this.ui.confirmId;
+    const e = id ? findEntity(this.store.state, id) : undefined;
+    if (!e) return null;
+    const cat = this.store.catalog;
+    const name = e.type === 'plot' ? 'plot' : ((e.type === 'producer' ? cat.producers[e.defId]?.name : cat.objects[e.defId]?.name) ?? 'item');
+    const cap = storageCapacity(this.store.state, cat, e.id);
+    const used = this.store.state.storage.length;
+    const canStore = e.type !== 'plot' && used + 1 <= cap;
+    const storeNote = e.type === 'plot' ? null : cap === 0 ? 'Build a storage shed (level 10) to store things.' : used + 1 > cap ? 'Your storage is full.' : null;
+    return { entity: e, name, coins: sellValue(e, cat), canStore, storeNote };
+  }
+  async confirmSell(): Promise<void> {
+    const id = this.ui.confirmId;
+    if (!id) return;
+    this.set({ confirmId: null });
+    const r = await this.store.dispatch({ type: 'SELL', entityId: id });
+    if (r.ok) this.sfx('sell');
+    else {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+    }
+  }
+  async confirmStore(): Promise<void> {
+    const id = this.ui.confirmId;
+    if (!id) return;
+    this.set({ confirmId: null });
+    const r = await this.store.dispatch({ type: 'STORE', entityId: id });
+    if (r.ok) {
+      this.sfx('place');
+      this.toast('Put in storage.', 'good');
+    } else {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+    }
   }
 
   /** Choose a seed in the market. Charges nothing until a plot is planted. */
@@ -280,6 +448,15 @@ export class GameController {
   /** Ghost footprint for the current tool at a hovered cell. */
   ghostFor(cell: Point, entityId: string | null): Ghost | null {
     const s = this.store.state;
+    const p = this.ui.placing;
+    if (p) {
+      const it = this.placingItem();
+      if (!it) return null;
+      const origin = p.at ?? this.placeOrigin(cell);
+      const r = footprintAt(it, origin.x, origin.y, p.rot, this.store.catalog);
+      const art = this.artFor(it, p.rot);
+      return { ...r, valid: this.placeValid(origin), mode: 'place', frame: art?.frame, flip: art?.flip, item: it };
+    }
     if (this.ui.tool === 'plow' && !entityId) {
       const a = this.plotAnchor(cell);
       const valid = buildOccupancy(s, this.store.catalog).isFree({ ...a, w: PLOT_SIZE, h: PLOT_SIZE }) && s.coins >= this.store.catalog.balance.plowCost;
@@ -299,6 +476,7 @@ export class GameController {
     const e = findEntity(s, entityId);
     const now = this.store.clock.now();
     if (!e) return false;
+    if (this.ui.tool === 'move' || this.ui.tool === 'sell') return true;
     if (e.type === 'plot') {
       const ph = plotPhase(e, now);
       if (this.ui.tool === 'plow') return ph === 'fallow' || ph === 'withered';
@@ -313,13 +491,44 @@ export class GameController {
   }
 
   /** A deliberate click or tap (not a drag) on the farm. */
-  click(cell: Point, entityId: string | null): void {
+  click(cell: Point, entityId: string | null, touch = false): void {
     const s = this.store.state;
     const cat = this.store.catalog;
     const now = this.store.clock.now();
     const e = entityId ? findEntity(s, entityId) : undefined;
     const tool = this.ui.tool;
     const rectOf = () => footprintOf(e!, cat);
+
+    const placing = this.ui.placing;
+    if (placing) {
+      const origin = this.placeOrigin(cell);
+      if (touch) {
+        // First tap shows where it would go; a tap on the preview places it.
+        const at = placing.at;
+        const it = this.placingItem();
+        const r = at && it ? footprintAt(it, at.x, at.y, placing.rot, cat) : null;
+        const inside = r && cell.x >= r.x && cell.y >= r.y && cell.x < r.x + r.w && cell.y < r.y + r.h;
+        if (at && inside) void this.commitPlacing(at);
+        else this.set({ placing: { ...placing, at: origin } });
+        return;
+      }
+      void this.commitPlacing(origin);
+      return;
+    }
+
+    if (tool === 'move') {
+      if (!e) return;
+      const rot = (e.type === 'object' ? e.rot : e.type === 'producer' ? e.facing : 0) as Rotation;
+      this.sfx('click');
+      this.set({ placing: { kind: 'move', entityId: e.id, rot, at: touch ? { x: e.x, y: e.y } : null } });
+      return;
+    }
+    if (tool === 'sell') {
+      if (!e) return;
+      this.sfx('click');
+      this.set({ confirmId: e.id });
+      return;
+    }
 
     if (tool === 'plow') {
       if (!e) {
@@ -362,6 +571,8 @@ export class GameController {
       const def = cat.producers[e.defId];
       if (def && producerIsReady(e, def, now)) this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'COLLECT', entityId: e.id }, kind: 'collect' });
       else if (def) this.toast(`${def.name}: more ${def.product} in ${formatDuration(e.cycleStartedAt + def.intervalSeconds * 1000 - now)}.`, 'info');
+    } else if (e.type === 'object' && cat.objects[e.defId]?.storageSlots) {
+      this.openStorage();
     }
   }
 

@@ -9,7 +9,11 @@ export function LevelUp() {
   if (!ui.levelUp) return null;
   const level = ui.levelUp;
   const crops = Object.values(c.store.catalog.crops).filter((d) => d.level === level);
-  const items = [...Object.values(c.store.catalog.producers), ...Object.values(c.store.catalog.objects)].filter((d) => d.level === level);
+  const cat = c.store.catalog;
+  const items = [
+    ...Object.values(cat.producers).filter((d) => d.level === level).map((d) => ({ id: d.id, name: d.name, art: c.artFor({ type: 'producer', defId: d.id }, 0) })),
+    ...Object.values(cat.objects).filter((d) => d.level === level).map((d) => ({ id: d.id, name: d.name, art: c.artFor({ type: 'object', defId: d.id }, 0) })),
+  ];
   return (
     <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && c.closeLevelUp()}>
       <div className="modal levelup" role="dialog" aria-modal="true" aria-label={`Level ${level}`}>
@@ -23,12 +27,12 @@ export function LevelUp() {
                 <li key={d.id}><AtlasThumb frame={`icon.${d.art}`} size={56} alt="" />{d.name}</li>
               ))}
               {items.map((d) => (
-                <li key={d.id}><span className="unlock-dot" />{d.name}</li>
+                <li key={d.id}>{d.art ? <AtlasThumb frame={d.art.frame} size={56} alt="" /> : <span className="unlock-dot" />}{d.name}</li>
               ))}
             </ul>
           </>
         ) : (
-          <p>Keep farming to unlock new seeds.</p>
+          <p>Keep farming to unlock more.</p>
         )}
         <button className="btn go" autoFocus onClick={() => c.closeLevelUp()}>Hooray!</button>
       </div>

@@ -88,6 +88,17 @@ export class SoundBoard {
       case 'levelUp':
         [523, 659, 784, 1047].forEach((f, i) => this.tone(f, t + i * 0.1, 0.3, 'triangle', 0.25));
         break;
+      case 'place':
+        this.noise(t, 0.09, 260, 0.45);
+        this.tone(240, t, 0.1, 'sine', 0.25, 160);
+        break;
+      case 'sell':
+        this.tone(1047, t, 0.07, 'triangle', 0.18);
+        this.tone(784, t + 0.07, 0.14, 'triangle', 0.16);
+        break;
+      case 'rotate':
+        this.tone(520, t, 0.05, 'triangle', 0.12, 700);
+        break;
       case 'error':
         this.tone(180, t, 0.18, 'sawtooth', 0.12, 120);
         break;

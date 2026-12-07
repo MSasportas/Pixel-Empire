@@ -4,7 +4,7 @@ import type { GameStore } from '../application/store';
 import { footprintOf } from '../application/world';
 import { cropStage, plotPhase, witherWarning } from '../domain/crops';
 import type { Rect } from '../domain/footprint';
-import { CELL_H, CELL_W, depthOf, gridToWorld, worldToCell } from '../domain/iso';
+import { depthOf, gridToWorld, worldToCell } from '../domain/iso';
 import { producerIsReady } from '../domain/producers';
 import type { Entity, FarmState } from '../domain/state';
 import type { GameController, WorkKind } from '../ui/controller';
@@ -43,6 +43,8 @@ export class FarmScene extends Phaser.Scene {
   private arrow?: Phaser.GameObjects.Image;
   private queuedGfx!: Phaser.GameObjects.Graphics;
   private ghost!: Phaser.GameObjects.Graphics;
+  private ghostImg?: Phaser.GameObjects.Image;
+  private fadedId: string | null = null;
   private userZoom = 1;
   private dragStart: { x: number; y: number; scrollX: number; scrollY: number } | null = null;
   private dragged = false;
@@ -95,6 +97,9 @@ export class FarmScene extends Phaser.Scene {
     if (import.meta.env.MODE === 'e2e') {
       // Test-only hook: where a grid point is on screen, in CSS pixels.
       (window as unknown as Record<string, unknown>).__farmTest = {
+        // Test-only: change the farm directly (e.g. give coins) through the normal save path.
+        patch: (p: Partial<FarmState>) => store.replaceFarm({ ...store.state, ...p }),
+        state: () => store.state,
         toScreen: (gx: number, gy: number) => {
           const w = gridToWorld(gx, gy);
           const cam = this.cameras.main;
@@ -144,16 +149,20 @@ export class FarmScene extends Phaser.Scene {
       return { upright: def?.art ?? 'animal.cow', ready, flip: e.facing === 1 };
     }
     const def = catalog.objects[e.defId];
-    const art = def?.art ?? 'decor.hay_bale';
-    return { upright: e.defId === 'fence_straight' ? `${art}.${e.rot}` : art };
+    const art = this.deps.controller.artFor(e, e.rot) ?? { frame: 'decor.hay_bale', flip: false };
+    return def?.layer === 'ground' ? { ground: art.frame, flip: art.flip } : { upright: art.frame, flip: art.flip };
   }
 
-  private place(img: Phaser.GameObjects.Image, frame: string, e: Entity): void {
+  /** Put a picture on its footprint. Mirrored pictures keep the same front corner. */
+  private placeAt(img: Phaser.GameObjects.Image, frame: string, fp: Rect, flip = false): void {
     const info = this.deps.manifest.sprites[frame];
     if (!info) return;
-    const fp = footprintOf(e, this.deps.store.catalog);
     const at = info.pivotMode === 'center' ? gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2) : gridToWorld(fp.x + fp.w, fp.y + fp.h);
-    img.setFrame(frame).setOrigin(info.pivot.x, info.pivot.y).setScale(1 / info.scale).setPosition(at.x, at.y);
+    img.setFrame(frame).setFlipX(flip).setOrigin(flip ? 1 - info.pivot.x : info.pivot.x, info.pivot.y).setScale(1 / info.scale).setPosition(at.x, at.y);
+  }
+
+  private place(img: Phaser.GameObjects.Image, frame: string, e: Entity, flip = false): void {
+    this.placeAt(img, frame, footprintOf(e, this.deps.store.catalog), flip);
   }
 
   private syncEntities(s: FarmState): void {
@@ -173,8 +182,11 @@ export class FarmScene extends Phaser.Scene {
       const fp = footprintOf(e, this.deps.store.catalog);
       const depth = DEPTH_UPRIGHT + depthOf(fp.x, fp.y, fp.w, fp.h) + Number(e.id.slice(1)) * 1e-7;
       if (f.ground) {
-        v.ground ??= this.add.image(0, 0, ATLAS, f.ground);
-        this.place(v.ground, f.ground, e);
+        if (!v.ground) {
+          v.ground = this.add.image(0, 0, ATLAS, f.ground);
+          if (e.type === 'object') v.ground.setData('entityId', e.id);
+        }
+        this.place(v.ground, f.ground, e, !!f.flip && !f.upright);
         v.ground.setDepth(DEPTH_GROUND + depthOf(fp.x, fp.y, fp.w, fp.h) * 1e-4);
       } else if (v.ground) {
         v.ground.destroy();
@@ -186,8 +198,8 @@ export class FarmScene extends Phaser.Scene {
           if (e.type !== 'plot') v.upright.setInteractive({ pixelPerfect: true, alphaTolerance: 40, useHandCursor: false });
           v.upright.setData('entityId', e.id);
         }
-        this.place(v.upright, f.upright, e);
-        v.upright.setFlipX(!!f.flip).setDepth(depth);
+        this.place(v.upright, f.upright, e, !!f.flip);
+        v.upright.setDepth(depth);
       } else if (v.upright) {
         v.upright.destroy();
         v.upright = undefined;
@@ -310,6 +322,19 @@ export class FarmScene extends Phaser.Scene {
   private playEvents(events: GameEvent[]): void {
     let offset = 0;
     for (const ev of events) {
+      if (ev.type === 'removed' || ev.type === 'placed') {
+        const at = ev.type === 'removed' ? ev.at : (() => {
+          const e = this.deps.store.state.entities.find((x) => x.id === ev.entityId);
+          if (!e) return null;
+          const fp = footprintOf(e, this.deps.store.catalog);
+          return { x: fp.x + fp.w / 2, y: fp.y + fp.h / 2 };
+        })();
+        if (!at) continue;
+        const p = gridToWorld(at.x, at.y);
+        this.puff(p.x, p.y);
+        if (ev.type === 'removed' && ev.coins > 0) this.floatLabel(p.x, p.y - 18, 'fx.coin', `+${ev.coins}`, '#ffe27a');
+        continue;
+      }
       if (ev.type !== 'coins' && ev.type !== 'xp') continue;
       const e = this.deps.store.state.entities.find((x) => x.id === ev.at.entityId);
       if (!e) continue;
@@ -325,6 +350,23 @@ export class FarmScene extends Phaser.Scene {
       const rm = this.deps.store.state.settings.reducedMotion;
       this.tweens.add({ targets: c, y: c.y - (rm ? 0 : 22), alpha: { from: 1, to: 0 }, duration: 900, delay: 150, ease: 'Cubic.out', onComplete: () => c.destroy() });
     }
+  }
+
+  private puff(x: number, y: number): void {
+    if (this.deps.store.state.settings.reducedMotion) return;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const d = this.add.image(x + Math.cos(a) * 8, y + Math.sin(a) * 4, ATLAS, 'fx.dust').setScale(0.4).setDepth(DEPTH_FX - 2);
+      this.tweens.add({ targets: d, x: d.x + Math.cos(a) * 8, y: d.y + Math.sin(a) * 4 - 4, alpha: 0, scale: 0.75, duration: 450, onComplete: () => d.destroy() });
+    }
+  }
+
+  private floatLabel(x: number, y: number, icon: string, text: string, color: string): void {
+    const c = this.add.container(x, y).setDepth(DEPTH_FX);
+    c.add(this.add.image(-8, 0, ATLAS, icon).setScale(0.5));
+    c.add(this.add.text(0, 0, text, { fontFamily: 'Fredoka, Nunito, system-ui, sans-serif', fontSize: '22px', fontStyle: 'bold', color, stroke: '#3a2a14', strokeThickness: 5 }).setOrigin(0, 0.5).setScale(0.5));
+    const rm = this.deps.store.state.settings.reducedMotion;
+    this.tweens.add({ targets: c, y: c.y - (rm ? 0 : 22), alpha: { from: 1, to: 0 }, duration: 900, delay: 150, ease: 'Cubic.out', onComplete: () => c.destroy() });
   }
 
   // ------------------------------------------------------------------ camera
@@ -345,16 +387,24 @@ export class FarmScene extends Phaser.Scene {
     this.clampCamera();
   }
 
+  /** Frame the part of the farm that is in use (plus a margin), so phones open close enough to tap. */
   fit(): void {
     const s = this.deps.store.state;
-    const w = (s.width + s.height) * (CELL_W / 2);
-    const h = (s.width + s.height) * (CELL_H / 2) + 120;
+    const cat = this.deps.store.catalog;
+    let x0 = s.avatar.x, y0 = s.avatar.y, x1 = s.avatar.x + 1, y1 = s.avatar.y + 1;
+    for (const e of s.entities) {
+      const r = footprintOf(e, cat);
+      x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h);
+    }
+    const m = 6;
+    x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(s.width, x1 + m); y1 = Math.min(s.height, y1 + m);
+    const left = gridToWorld(x0, y1).x, right = gridToWorld(x1, y0).x, top = gridToWorld(x0, y0).y, bottom = gridToWorld(x1, y1).y;
+    const w = right - left, h = bottom - top + 120;
     const vw = this.scale.width / this.deps.dpr, vh = this.scale.height / this.deps.dpr;
     // leave room for the HUD (top) and the toolbar/neighbour strip (bottom)
     this.userZoom = Phaser.Math.Clamp(Math.min(vw / w, (vh - 150) / h) * 0.98, MIN_ZOOM, MAX_ZOOM);
     this.applyZoom();
-    const c = gridToWorld(s.width / 2, s.height / 2);
-    this.cameras.main.centerOn(c.x, c.y - 20 / this.userZoom);
+    this.cameras.main.centerOn((left + right) / 2, (top + bottom) / 2 - 20 / this.userZoom);
   }
 
   private clampCamera(): void {
@@ -433,7 +483,8 @@ export class FarmScene extends Phaser.Scene {
       }
       if (wasDrag || p.button !== 0) return;
       const { cell, entityId } = this.pickAt(p);
-      this.deps.controller.click(cell, entityId);
+      this.deps.controller.click(cell, entityId, p.wasTouch);
+      this.refreshGhost();
     });
     this.input.on('gameout', () => this.deps.controller.setHover(null));
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
@@ -457,9 +508,23 @@ export class FarmScene extends Phaser.Scene {
     this.syncTutorialArrow();
     const g = this.ghost;
     g.clear();
-    const h = this.deps.controller.state.hover;
-    if (!h || this.deps.controller.state.market) return;
-    const ghost = this.deps.controller.ghostFor(h.cell, h.entityId);
+    const ui = this.deps.controller.state;
+    // the item being moved fades while its new spot is chosen
+    const movingId = ui.placing?.kind === 'move' ? ui.placing.entityId : null;
+    if (movingId !== this.fadedId) {
+      for (const id of [this.fadedId, movingId]) {
+        const v = id ? this.views.get(id) : undefined;
+        const a = id === movingId ? 0.4 : 1;
+        v?.upright?.setAlpha(a);
+        v?.ground?.setAlpha(a);
+      }
+      this.fadedId = movingId;
+    }
+    this.ghostImg?.setVisible(false);
+    const h = ui.hover;
+    const cell = ui.placing?.at ?? h?.cell;
+    if (!cell || ui.market || ui.storageOpen || ui.confirmId) return;
+    const ghost = this.deps.controller.ghostFor(cell, ui.placing ? null : (h?.entityId ?? null));
     if (!ghost) return;
     const pts = [gridToWorld(ghost.x, ghost.y), gridToWorld(ghost.x + ghost.w, ghost.y), gridToWorld(ghost.x + ghost.w, ghost.y + ghost.h), gridToWorld(ghost.x, ghost.y + ghost.h)];
     if (ghost.mode === 'target') {
@@ -471,5 +536,10 @@ export class FarmScene extends Phaser.Scene {
     const col = ghost.valid ? 0x9dff7a : 0xff5a4a;
     g.fillStyle(col, 0.25).fillPoints(pts, true);
     g.lineStyle(2, col, 0.95).strokePoints(pts, true);
+    if (ghost.frame && this.deps.manifest.sprites[ghost.frame]) {
+      this.ghostImg ??= this.add.image(0, 0, ATLAS, ghost.frame);
+      this.placeAt(this.ghostImg, ghost.frame, ghost, !!ghost.flip);
+      this.ghostImg.setVisible(true).setAlpha(ghost.valid ? 0.8 : 0.5).setTint(ghost.valid ? 0xffffff : 0xff9a8a).setDepth(DEPTH_UPRIGHT + depthOf(ghost.x, ghost.y, ghost.w, ghost.h) + 0.5);
+    }
   }
 }
