@@ -17,6 +17,7 @@ function baseFarm(farmId: string, now: number, catalog: Catalog, size: number): 
     nextEntityNumber: 1,
     avatar: { x: 7, y: 7, name: 'Farmer' },
     inventory: {},
+    storage: [],
     unlocks: [],
     achievements: {},
     mastery: {},

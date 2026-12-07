@@ -38,11 +38,15 @@ export interface ObjectEntity {
   defId: string;
   x: number;
   y: number;
-  /** 0 = along +x, 1 = along +y (fences and other rotatable pieces). */
-  rot: 0 | 1;
+  /** Turn: 0..3. Mirrored items use 0/1 (1 = flipped, footprint width and depth swapped). */
+  rot: Rotation;
 }
 
+export type Rotation = 0 | 1 | 2 | 3;
+
 export type Entity = PlotEntity | ProducerEntity | ObjectEntity;
+/** Trees, animals and objects can go into storage. They keep their id and timers there. */
+export type StorableEntity = ProducerEntity | ObjectEntity;
 
 export interface Avatar {
   x: number;
@@ -71,6 +75,8 @@ export interface FarmState {
   nextEntityNumber: number;
   avatar: Avatar;
   inventory: Record<string, number>;
+  /** Items in storage (spec 9.3). Their x/y are ignored until placed again. */
+  storage: StorableEntity[];
   unlocks: string[];
   achievements: Record<string, number>;
   mastery: Record<string, number>;

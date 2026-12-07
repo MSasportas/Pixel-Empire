@@ -1,6 +1,6 @@
 import type { FarmState } from '../domain/state';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** One versioned save per farm. Saved whole and atomically after every successful change. */
 export interface SaveEnvelope {
@@ -46,6 +46,12 @@ function validateState(s: unknown): string | null {
       if (typeof e.defId !== 'string') return `object ${e.id} is malformed`;
     } else return `entity ${e.id} has unknown type`;
   }
+  if (!Array.isArray(s.storage)) return 'state.storage must be a list';
+  for (const e of s.storage as unknown[]) {
+    if (!isObj(e) || typeof e.id !== 'string' || typeof e.defId !== 'string' || (e.type !== 'producer' && e.type !== 'object')) return 'a stored item is malformed';
+    if (ids.has(e.id)) return `duplicate entity id ${e.id}`;
+    ids.add(e.id);
+  }
   if (!isObj(s.avatar) || !isNum(s.avatar.x) || !isNum(s.avatar.y)) return 'state.avatar is malformed';
   if (!isObj(s.settings)) return 'state.settings is missing';
   if (!isObj(s.tutorial)) return 'state.tutorial is missing';
@@ -54,7 +60,11 @@ function validateState(s: unknown): string | null {
 
 /** Older envelopes are upgraded step by step. Each step must keep data it does not understand. */
 const migrations: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {
-  // 1 -> 2 will go here when the format changes.
+  // 2: storage (B3). Older farms start with nothing stored.
+  1: (raw) => {
+    const state = isObj(raw.state) ? raw.state : {};
+    return { ...raw, state: { ...state, storage: Array.isArray(state.storage) ? state.storage : [] } };
+  },
 };
 
 export function migrateAndValidate(raw: unknown): ValidationResult {

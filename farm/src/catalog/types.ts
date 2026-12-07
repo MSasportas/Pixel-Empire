@@ -31,7 +31,17 @@ export interface ProducerDef {
   footprint: { w: number; h: number };
   art: string;
   status: Provenance;
+  /** Coins paid back when sold. Explicit for gift-only items (spec 9.2). */
+  sellCoins: number;
+  /** Gift-only items: the level the classic game started offering them as gifts (shown in the market). */
+  giftLevel?: number;
 }
+
+/**
+ * How an object turns. 'mirror' flips the picture left-right, which in this view
+ * swaps the footprint's width and depth. 'variants' uses a drawing per turn: art.0, art.1, ...
+ */
+export type RotationArt = 'none' | 'mirror' | 'variants';
 
 export interface ObjectDef {
   id: string;
@@ -43,6 +53,16 @@ export interface ObjectDef {
   footprint: { w: number; h: number };
   art: string;
   status: Provenance;
+  sellCoins: number;
+  /** 'ground' items (paths, ponds) draw flat under everything else; people can walk over paths. */
+  layer: 'ground' | 'upright';
+  rotation: RotationArt;
+  /** Number of turns (1, 2 or 4). */
+  turns: 1 | 2 | 4;
+  /** Storage slots this building adds (spec 9.3). */
+  storageSlots?: number;
+  /** One line for the market card. */
+  blurb?: string;
 }
 
 export interface BalanceConfig {
