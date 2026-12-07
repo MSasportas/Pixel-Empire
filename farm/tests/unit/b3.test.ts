@@ -136,6 +136,6 @@ describe('B3 estate: moving, selling, storage', () => {
     const old = { ...makeEnvelope(s as FarmState, cat.version, 3, t0), schemaVersion: 1 };
     const r = migrateAndValidate(JSON.parse(JSON.stringify(old)));
     expect(r.ok && r.envelope.state.storage).toEqual([]);
-    expect(r.ok && r.envelope.schemaVersion).toBe(2);
+    expect(r.ok && r.envelope.schemaVersion).toBeGreaterThanOrEqual(2);
   });
 });

@@ -5,7 +5,7 @@ import type { Catalog, CropDef, ObjectDef, ProducerDef, Provenance } from './typ
  * (docs/reference/classic_farming_game_master_spec_free_claude.md, sections 2, 7, 8, 9, 10).
  * They are data, not rules: change them here and bump CATALOG_VERSION.
  */
-export const CATALOG_VERSION = 'classic-1.1.0';
+export const CATALOG_VERSION = 'classic-1.2.0';
 
 const H = 3600;
 const DAY23 = 23 * H;
@@ -120,6 +120,13 @@ const objects: ObjectDef[] = [
   obj('barn', 'Red Barn', 'building', 1, 40000, 8, 6),
   obj('farmhouse', 'Farmhouse', 'building', 8, 15000, 6, 6),
   obj('storage_shed', 'Storage Shed', 'building', 10, 5000, 4, 4, { storageSlots: 20, blurb: 'Stores 20 items' }),
+  // Vehicles (spec 11, R/V): place one on the farm to use its tool on 2x2 plots at a time.
+  obj('tractor', 'Tractor', 'vehicle', 12, 5000, 3, 2, { vehicleAction: 'plow', blurb: 'Plows 4 plots at once', status: 'R/V' }),
+  obj('seeder', 'Seeder', 'vehicle', 12, 5000, 3, 2, { vehicleAction: 'seed', blurb: 'Plants 4 plots at once', status: 'R/V' }),
+  obj('harvester', 'Harvester', 'vehicle', 12, 5000, 3, 2, { vehicleAction: 'harvest', blurb: 'Harvests 4 plots at once', status: 'R/V' }),
+  obj('combine', 'Combine', 'vehicle', 31, 500000, 4, 3, { vehicleAction: 'combine', blurb: 'Harvests, plows and replants', status: 'R/V' }),
+  // Mastery signs: given for the third mastery star of a crop, never sold in the market.
+  ...crops.map((c) => obj(`mastery_sign_${c.id}`, `${c.name} Mastery Sign`, 'decoration', 1, 0, 1, 1, { rewardOnly: true, cropId: c.id, art: `decor.mastery_sign.${c.id}`, purchaseXp: 0 })),
 ];
 
 /** Levels 1-20 from the dated guide (H); 21-70 from the spec's fallback formula (R). */
@@ -143,6 +150,45 @@ export const classicCatalog: Catalog = {
     stageThresholds: [0.15, 0.4, 0.75],
     dailyHelpCoins: 100,
     levelThresholds: levelThresholds(),
+    cashPerLevel: 1,
+    // Spec 10.3. Coin prices from the spec; level gates (R) replace the neighbour counts (CLAUDE.md).
+    expansions: [
+      { plots: 14, coins: 10000, level: 7, cash: 20 },
+      { plots: 16, coins: 25000, level: 14, cash: 20 },
+      { plots: 18, coins: 50000, level: 20, cash: 20 },
+      { plots: 20, coins: 75000, level: 26, cash: 20 },
+      { plots: 22, coins: 250000, level: 32, cash: 20 },
+      { plots: 24, coins: 500000, level: 38, cash: 20 },
+    ],
+    fuel: { capacity: 150, rechargeSeconds: 300, firstFill: 150 },
+    fuelRefills: [
+      { id: 'fuel_25', name: 'Small Fuel Can', fuel: 25, cash: 1 },
+      { id: 'fuel_50', name: 'Fuel Can', fuel: 50, cash: 2 },
+      { id: 'fuel_150', name: 'Fuel Barrel', fuel: 150, cash: 5 },
+    ],
+    mastery: {
+      unlockLevel: 10,
+      thresholds: [
+        [4, [500, 1500, 3000]],
+        [12, [300, 900, 1800]],
+        [24, [200, 600, 1200]],
+        [Infinity, [100, 300, 600]],
+      ],
+      rewardCoins: [500, 1000, 2000],
+      rewardXp: [25, 50, 100],
+      bonusXpChance: 0.1,
+    },
+    ribbons: [
+      { id: 'crops_harvested', name: 'Green Thumb', describe: 'Crops harvested', thresholds: [100, 500, 2500, 10000], source: 'counter' },
+      { id: 'coins_earned', name: 'Money Maker', describe: 'Coins earned from harvests and collecting', thresholds: [1000, 10000, 100000, 1000000], source: 'counter' },
+      { id: 'coins_spent', name: 'Big Spender', describe: 'Coins spent on plowing, seeds and the market', thresholds: [1000, 10000, 100000, 1000000], source: 'counter' },
+      { id: 'trees_harvested', name: 'Orchard Keeper', describe: 'Fruit trees harvested', thresholds: [25, 100, 500, 2000], source: 'counter' },
+      { id: 'animal_collections', name: 'Animal Friend', describe: 'Animal products collected', thresholds: [25, 100, 500, 2000], source: 'counter' },
+      { id: 'buildings_owned', name: 'Builder', describe: 'Buildings on your farm', thresholds: [2, 5, 10, 25], source: 'owned' },
+      { id: 'decorations_owned', name: 'Decorator', describe: 'Decorations on your farm', thresholds: [10, 30, 100, 250], source: 'owned' },
+    ],
+    ribbonRewardCoins: [1000, 2500, 5000, 10000],
+    ribbonRewardXp: [50, 100, 500, 1000],
   },
   crops: byId(crops),
   producers: byId(producers),

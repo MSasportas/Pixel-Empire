@@ -46,7 +46,7 @@ export type RotationArt = 'none' | 'mirror' | 'variants';
 export interface ObjectDef {
   id: string;
   name: string;
-  kind: 'building' | 'decoration';
+  kind: 'building' | 'decoration' | 'vehicle';
   level: number;
   coins: number;
   purchaseXp: number;
@@ -63,6 +63,41 @@ export interface ObjectDef {
   storageSlots?: number;
   /** One line for the market card. */
   blurb?: string;
+  /** Vehicles: what one pass over a 2x2 block of plots does (spec 11). */
+  vehicleAction?: VehicleAction;
+  /** Not sold in the market (rewards such as mastery signs). */
+  rewardOnly?: boolean;
+  /** Mastery signs: the crop they celebrate. */
+  cropId?: string;
+}
+
+export type VehicleAction = 'plow' | 'seed' | 'harvest' | 'combine';
+
+export interface ExpansionDef {
+  /** Side length in crop plots; the fine grid side is 4x this. */
+  plots: number;
+  coins: number;
+  /** Level needed to pay with coins (CLAUDE.md: level gates replace the classic neighbour counts). */
+  level: number;
+  /** Alternative price in cash, any level (spec 10.3). */
+  cash: number;
+}
+
+export interface FuelRefillDef {
+  id: string;
+  name: string;
+  fuel: number;
+  cash: number;
+}
+
+export interface RibbonDef {
+  id: string;
+  name: string;
+  /** What the counter means, for the stats window. */
+  describe: string;
+  thresholds: [number, number, number, number];
+  /** 'counter' = lifetime count in state.stats; 'owned' = items on the farm now. */
+  source: 'counter' | 'owned';
 }
 
 export interface BalanceConfig {
@@ -79,6 +114,23 @@ export interface BalanceConfig {
   dailyHelpCoins: number;
   /** Cumulative XP for levels 1..N (index 0 = level 1). */
   levelThresholds: number[];
+  /** Cash given for each new level (spec 10.1, R/V). */
+  cashPerLevel: number;
+  expansions: ExpansionDef[];
+  fuel: { capacity: number; rechargeSeconds: number; firstFill: number };
+  fuelRefills: FuelRefillDef[];
+  mastery: {
+    unlockLevel: number;
+    /** Harvest counts for tiers 1..3 by grow time: [maxGrowHours, [t1, t2, t3]]. */
+    thresholds: [number, [number, number, number]][];
+    rewardCoins: [number, number, number];
+    rewardXp: [number, number, number];
+    /** After tier 3: chance of +1 XP on each harvest of that crop. */
+    bonusXpChance: number;
+  };
+  ribbons: RibbonDef[];
+  ribbonRewardCoins: [number, number, number, number];
+  ribbonRewardXp: [number, number, number, number];
 }
 
 export interface Catalog {

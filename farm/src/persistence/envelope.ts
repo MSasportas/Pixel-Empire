@@ -1,6 +1,6 @@
 import type { FarmState } from '../domain/state';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** One versioned save per farm. Saved whole and atomically after every successful change. */
 export interface SaveEnvelope {
@@ -47,7 +47,9 @@ function validateState(s: unknown): string | null {
     } else return `entity ${e.id} has unknown type`;
   }
   if (!Array.isArray(s.storage)) return 'state.storage must be a list';
-  for (const e of s.storage as unknown[]) {
+  if (!Array.isArray(s.giftBox)) return 'state.giftBox must be a list';
+  if (!isObj(s.stats) || !Array.isArray(s.awards)) return 'state progress is malformed';
+  for (const e of [...(s.storage as unknown[]), ...(s.giftBox as unknown[])]) {
     if (!isObj(e) || typeof e.id !== 'string' || typeof e.defId !== 'string' || (e.type !== 'producer' && e.type !== 'object')) return 'a stored item is malformed';
     if (ids.has(e.id)) return `duplicate entity id ${e.id}`;
     ids.add(e.id);
@@ -64,6 +66,19 @@ const migrations: Record<number, (raw: Record<string, unknown>) => Record<string
   1: (raw) => {
     const state = isObj(raw.state) ? raw.state : {};
     return { ...raw, state: { ...state, storage: Array.isArray(state.storage) ? state.storage : [] } };
+  },
+  // 3: progression (B4): ribbon counters, gift box, award log.
+  2: (raw) => {
+    const state = isObj(raw.state) ? raw.state : {};
+    return {
+      ...raw,
+      state: {
+        ...state,
+        stats: isObj(state.stats) ? state.stats : {},
+        giftBox: Array.isArray(state.giftBox) ? state.giftBox : [],
+        awards: Array.isArray(state.awards) ? state.awards : [],
+      },
+    };
   },
 };
 

@@ -61,7 +61,9 @@ describe('farming commands', () => {
   });
 
   it('spec 7.4 economy example: 100 strawberries', () => {
-    let s: FarmState = { ...createStarterFarm('f', t0, cat), entities: [], coins: 2500, width: 48, height: 48 };
+    // ribbons already earned, so their rewards do not mix into the crop sums
+    const achievements = Object.fromEntries(cat.balance.ribbons.map((r) => [r.id, 4]));
+    let s: FarmState = { ...createStarterFarm('f', t0, cat), entities: [], coins: 2500, width: 48, height: 48, achievements };
     s = { ...s, width: 40, height: 40 };
     for (let i = 0; i < 100; i++) s = ok(s, { type: 'PLOW', x: (i % 10) * 4, y: Math.floor(i / 10) * 4 }, t0);
     for (const e of s.entities) s = ok(s, { type: 'PLANT', plotId: e.id, cropId: 'strawberry' }, t0);

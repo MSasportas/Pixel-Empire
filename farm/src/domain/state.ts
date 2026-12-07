@@ -78,13 +78,29 @@ export interface FarmState {
   /** Items in storage (spec 9.3). Their x/y are ignored until placed again. */
   storage: StorableEntity[];
   unlocks: string[];
+  /** Highest tier earned per ribbon id, and per `mastery:<cropId>` for mastery stars. Never goes down. */
   achievements: Record<string, number>;
+  /** Harvests counted toward each crop's mastery (from level 10). */
   mastery: Record<string, number>;
+  /** Lifetime counters for ribbons (spec 12.2). Rewards themselves are never counted. */
+  stats: Record<string, number>;
+  /** Rewards waiting to be placed (mastery signs). Separate from storage (spec 9.3). */
+  giftBox: StorableEntity[];
+  /** Ribbons and mastery stars earned, with the time, for the stats window. */
+  awards: Award[];
   vehicle: { fuel: number; fuelUpdatedAt: number } | null;
   tutorial: { step: number; done: boolean };
   /** UTC day (YYYY-MM-DD) the out-of-coins helper grant was last claimed. Optional: older saves lack it. */
   helpClaimedDay?: string | null;
   settings: Settings;
+}
+
+export interface Award {
+  kind: 'ribbon' | 'mastery';
+  /** Ribbon id or crop id. */
+  id: string;
+  tier: number;
+  at: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = { musicVolume: 0.6, sfxVolume: 0.8, reducedMotion: false };
