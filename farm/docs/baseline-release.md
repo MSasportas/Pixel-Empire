@@ -1,6 +1,8 @@
 # Baseline release (B6): `baseline-v1`
 
-_2026-12-07._ This is the finished classic foundation for Sunny Acres. Modern changes start from here, each on its own branch.
+_2026-12-07._ Tag `baseline-v1` marks commit `dc1a750` on `claude/farm-b6-release`. This build environment is not allowed to push tags, so the tag still has to be added on GitHub: `git tag baseline-v1 dc1a750 && git push origin baseline-v1` (or create a release on that commit).
+
+This is the finished classic foundation for Sunny Acres. Modern changes start from here, each on its own branch.
 
 ## What the baseline includes
 
