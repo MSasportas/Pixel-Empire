@@ -4,6 +4,7 @@ import { createReferenceFarm, createStarterFarm } from './application/farms';
 import { GameStore } from './application/store';
 import { systemClock, type Clock } from './domain/clock';
 import { IndexedDbSaveRepository, requestPersistentStorage } from './persistence/indexeddb';
+import { MemorySaveRepository, type SaveRepository } from './persistence/repository';
 import type { SpriteManifest } from './render/manifest';
 import { App } from './ui/App';
 import { GameController } from './ui/controller';
@@ -14,22 +15,48 @@ import './ui/styles.css';
 function acquireWriterLock(name: string): Promise<boolean> {
   if (!navigator.locks) return Promise.resolve(true);
   return new Promise((resolve) => {
-    void navigator.locks.request(name, { ifAvailable: true }, (lock) => {
+    navigator.locks.request(name, { ifAvailable: true }, (lock) => {
       if (!lock) {
         resolve(false);
         return undefined;
       }
       resolve(true);
       return new Promise<void>(() => {}); // hold until the tab closes
-    });
+    }).catch(() => resolve(true)); // locks blocked (e.g. sandboxed frame): act as the only tab
   });
+}
+
+/**
+ * Some embedded pages (like a Claude artifact frame) block IndexedDB. Then the farm still
+ * plays, kept in memory only, and a small banner says progress will not be saved.
+ */
+async function openRepository(): Promise<{ repo: SaveRepository; persistent: boolean }> {
+  try {
+    const repo = new IndexedDbSaveRepository();
+    await Promise.race([
+      repo.load('__probe__'),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('IndexedDB timed out')), 3000)),
+    ]);
+    return { repo, persistent: true };
+  } catch {
+    return { repo: new MemorySaveRepository(), persistent: false };
+  }
+}
+
+function showMemoryOnlyBanner(): void {
+  const el = document.createElement('div');
+  el.className = 'memory-banner';
+  el.textContent = 'Saving is blocked here, so this farm resets when you close the page.';
+  el.onclick = () => el.remove();
+  document.body.appendChild(el);
 }
 
 async function boot(): Promise<void> {
   const root = createRoot(document.getElementById('root')!);
   try {
     // ?farm=reference opens the fixed art-review farm in its own save slot.
-    const reference = new URLSearchParams(location.search).get('farm') === 'reference';
+    // (#reference works too, for hosts that drop query strings.)
+    const reference = new URLSearchParams(location.search).get('farm') === 'reference' || location.hash === '#reference';
     const farmId = reference ? 'reference' : 'home';
     const create = reference
       ? (id: string, now: number) => createReferenceFarm(id, now, classicCatalog)
@@ -39,15 +66,21 @@ async function boot(): Promise<void> {
       acquireWriterLock(`sunny-acres:${farmId}`),
       fetch('assets/asset-manifest.json').then((r) => r.json() as Promise<SpriteManifest>),
     ]);
-    void requestPersistentStorage();
-    const repo = new IndexedDbSaveRepository();
+    const { repo, persistent } = await openRepository();
+    if (persistent) void requestPersistentStorage().catch(() => false);
+    else showMemoryOnlyBanner();
     // End-to-end test builds (`--mode e2e`) let the test move time forward. Never in a normal build.
     const clock: Clock = import.meta.env.MODE === 'e2e'
       ? { now: () => Date.now() + ((window as unknown as { __clockOffset?: number }).__clockOffset ?? 0) }
       : systemClock;
     const store = await GameStore.open(repo, classicCatalog, clock, farmId, create, !writer);
 
-    const channel = 'BroadcastChannel' in window ? new BroadcastChannel(`sunny-acres:${farmId}`) : null;
+    let channel: BroadcastChannel | null = null;
+    try {
+      if (persistent && 'BroadcastChannel' in window) channel = new BroadcastChannel(`sunny-acres:${farmId}`);
+    } catch {
+      channel = null;
+    }
     if (writer) store.subscribe(() => channel?.postMessage('saved'));
     else if (channel) channel.onmessage = () => void store.refresh();
 
