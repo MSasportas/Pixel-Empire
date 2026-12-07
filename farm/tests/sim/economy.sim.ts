@@ -40,6 +40,8 @@ afterAll(() => {
   if (miss) lines.push(`- Missing visits is the real danger. The robot that skips 20% of visits lost ${fmt(miss.d90.witherLosses)} crops to withering, ran its coins down after spreading over ${miss.d90.plots} plots, and leaned on the helper coins ${miss.d90.helpClaims} times. It never got fully stuck, but it barely moved after day 60 (a person would plant fewer plots); the helper coins always let it plant again.`);
   lines.push('- The helper coins (100 a day, only when a farm has no way to earn) are a safety net. Busy players never needed them.');
   lines.push('- Nothing produces coins or items in a loop: every coin comes from a timed crop, tree or animal, a level-up, a ribbon or a mastery star (each paid once), or the once-a-day helper.');
+  const rest = summary.find((r) => r.id === 'restaurant'), twin = summary.find((r) => r.id === 'no-neighbours');
+  if (rest && twin) lines.push(`- Farm-to-table (from level 10): the restaurant player ended with ${fmt(rest.d90.coins)} coins against ${fmt(twin.d90.coins)} for the same twice-a-day player without it, at about the same level. It is a steady bonus, not a shortcut: XP still only comes from farming.`);
   lines.push('- Land is the long-term goal: 14×14 needs level 7 and 10,000 coins, and each bigger size needs a much higher level. Farm cash (1 per level) is the other way in.');
   writeFileSync(`${OUT}/report.md`, lines.join('\n') + '\n');
   console.log(lines.join('\n'));

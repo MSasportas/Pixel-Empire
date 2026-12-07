@@ -6,7 +6,6 @@ import type { GameController } from './controller';
 import { ControllerContext, useFarm, useUi } from './hooks';
 import { Hud } from './Hud';
 import { Market } from './Market';
-import { NeighborStrip } from './NeighborStrip';
 import { Settings } from './Settings';
 import { Toasts } from './Toasts';
 import { Toolbar, ZoomControls } from './Toolbar';
@@ -89,7 +88,6 @@ export function App({ controller, manifest }: { controller: GameController; mani
         <Banner />
         <ZoomControls />
         <Toolbar />
-        <NeighborStrip />
         <Tutorial />
         <HelpOffer />
         <Tooltip />

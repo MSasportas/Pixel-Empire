@@ -4618,7 +4618,83 @@
    "layer": "ui",
    "scale": 2,
    "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "building.farm_stand": {
+   "key": "building.farm_stand",
+   "atlas": "farm",
+   "frame": "building.farm_stand",
+   "logicalWidth": 93,
+   "logicalHeight": 80,
+   "pivot": {
+    "x": 0.5699,
+    "y": 1.0125
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "building.cafe": {
+   "key": "building.cafe",
+   "atlas": "farm",
+   "frame": "building.cafe",
+   "logicalWidth": 101,
+   "logicalHeight": 89,
+   "pivot": {
+    "x": 0.5644,
+    "y": 0.9775
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "building.restaurant": {
+   "key": "building.restaurant",
+   "atlas": "farm",
+   "frame": "building.restaurant",
+   "logicalWidth": 107,
+   "logicalHeight": 115,
+   "pivot": {
+    "x": 0.5607,
+    "y": 0.9739
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.coinbubble": {
+   "key": "fx.coinbubble",
+   "atlas": "farm",
+   "frame": "fx.coinbubble",
+   "logicalWidth": 26,
+   "logicalHeight": 29,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8621
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
   }
  },
- "sourceHash": "8437a3ca84a7bd33"
+ "sourceHash": "01a341f0453bca26"
 }

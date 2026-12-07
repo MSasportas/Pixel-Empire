@@ -36,9 +36,12 @@ describe('B3 estate: buying and placing', () => {
     expect(fail(s, { type: 'BUY', defId: 'hay_bale', x: 47, y: 48, rot: 0 })).toBe('OUT_OF_BOUNDS');
   });
 
-  it('respects levels, prices and gift-only items', () => {
+  it('respects levels, prices and reward-only items', () => {
     expect(fail(rich(start, 1000, 1), { type: 'BUY', defId: 'chicken', x: 30, y: 30, rot: 0 })).toBe('LOCKED');
-    expect(fail(rich(start, 1000, 30), { type: 'BUY', defId: 'pig', x: 30, y: 30, rot: 0 })).toBe('LOCKED');
+    // Pigs were gift-only; with gifts removed they are sold for coins from level 10.
+    expect(fail(rich(start, 1000, 9), { type: 'BUY', defId: 'pig', x: 30, y: 30, rot: 0 })).toBe('LOCKED');
+    expect(fail(rich(start, 1000, 10), { type: 'BUY', defId: 'pig', x: 30, y: 30, rot: 0 })).toBeNull();
+    expect(fail(rich(start, 1000, 30), { type: 'BUY', defId: 'mastery_sign_wheat', x: 30, y: 30, rot: 0 })).toBe('LOCKED');
     expect(fail(rich(start, 50, 30), { type: 'BUY', defId: 'cow', x: 30, y: 30, rot: 0 })).toBe('NOT_ENOUGH_COINS');
     expect(fail(rich(start), { type: 'BUY', defId: 'nope', x: 30, y: 30, rot: 0 })).toBe('UNKNOWN_ITEM');
   });

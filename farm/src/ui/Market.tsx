@@ -66,17 +66,16 @@ interface ItemInfo {
   frame: string;
   coins: number | null;
   level: number | null;
-  giftLevel?: number;
   stats: [string, ReactNode][];
 }
 
 function ItemCard({ item, playerLevel, coins }: { item: ItemInfo; playerLevel: number; coins: number }) {
   const c = useController();
-  const gift = item.coins === null || item.level === null;
-  const locked = !gift && item.level! > playerLevel;
-  const poor = !gift && coins < item.coins!;
+  const unsold = item.coins === null || item.level === null;
+  const locked = !unsold && item.level! > playerLevel;
+  const poor = !unsold && coins < item.coins!;
   return (
-    <li className={`card${locked || gift ? ' locked' : ''}`}>
+    <li className={`card${locked || unsold ? ' locked' : ''}`}>
       <div className="card-title">{item.name}</div>
       <div className="card-art"><AtlasThumb frame={item.frame} size={78} alt={item.name} /></div>
       <dl className="card-stats">
@@ -84,8 +83,8 @@ function ItemCard({ item, playerLevel, coins }: { item: ItemInfo; playerLevel: n
           <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
         ))}
       </dl>
-      {gift ? (
-        <div className="card-buy soon" title="Gifts arrive in a later milestone">Gift only</div>
+      {unsold ? (
+        <div className="card-buy soon">Not for sale</div>
       ) : locked ? (
         <div className="card-buy locked"><LockIcon /> Level {item.level}</div>
       ) : (
@@ -184,14 +183,14 @@ export function Market() {
     const kind = tab === 'trees' ? 'tree' : 'animal';
     body = Object.values(cat.producers)
       .filter((p) => p.kind === kind && c.hasArt(kind === 'tree' ? `${p.art}.ready` : p.art))
-      .sort((a, b) => (a.level ?? a.giftLevel ?? 99) - (b.level ?? b.giftLevel ?? 99) || (a.coins ?? 0) - (b.coins ?? 0))
+      .sort((a, b) => (a.level ?? 99) - (b.level ?? 99) || (a.coins ?? 0) - (b.coins ?? 0))
       .map((p) => (
         <ItemCard
           key={p.id}
           playerLevel={state.level}
           coins={state.coins}
           item={{
-            id: p.id, name: p.name, frame: kind === 'tree' ? `${p.art}.ready` : p.art, coins: p.coins, level: p.level, giftLevel: p.giftLevel,
+            id: p.id, name: p.name, frame: kind === 'tree' ? `${p.art}.ready` : p.art, coins: p.coins, level: p.level,
             stats: [
               ['Gives', <><CoinIcon size={14} /> {p.returnCoins}</>],
               ['Every', hours(p.intervalSeconds)],

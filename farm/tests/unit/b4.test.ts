@@ -154,15 +154,16 @@ describe('B4: mastery and ribbons', () => {
     expect(r.s.achievements['mastery:strawberry']).toBe(1);
   });
 
-  it('the third star gives a mastery sign in the gift box, placeable for free', () => {
+  it('the third star gives a mastery sign to place, for free', () => {
     let s = run(at(empty(), 1_000_000, 10), { type: 'PLOW', x: 0, y: 0 });
     s = { ...s, mastery: { strawberry: 2999 }, achievements: { 'mastery:strawberry': 2 } };
     s = harvest(s, 1).s;
     expect(s.achievements['mastery:strawberry']).toBe(3);
-    expect(s.giftBox.map((g) => g.defId)).toEqual(['mastery_sign_strawberry']);
+    expect(s.giftBox.map((g) => g.defId).filter((d) => d.startsWith('mastery'))).toEqual(['mastery_sign_strawberry']);
     const xp = s.xp;
-    s = run(s, { type: 'PLACE_STORED', storedId: s.giftBox[0]!.id, x: 20, y: 20, rot: 0 });
-    expect(s.giftBox).toHaveLength(0);
+    const sign = s.giftBox.find((g) => g.defId === 'mastery_sign_strawberry')!;
+    s = run(s, { type: 'PLACE_STORED', storedId: sign.id, x: 20, y: 20, rot: 0 });
+    expect(s.giftBox.some((g) => g.id === sign.id)).toBe(false);
     expect(s.xp).toBe(xp);
     expect(fail(s, { type: 'BUY', defId: 'mastery_sign_strawberry', x: 30, y: 30, rot: 0 })).toBe('LOCKED');
   });

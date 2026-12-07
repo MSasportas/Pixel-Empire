@@ -29,13 +29,22 @@ Where this build follows the classic reference (master spec), where it differs, 
 | 2026-12-07 | Audio | Short original effects synthesised with Web Audio; no music yet | Spec 4.6 |
 | 2026-12-07 | Housing | Chicken coop (chickens), dairy barn (cows) and orchard (any fruit tree), 20 each; animals keep their ids and timers inside; one click collects every ready occupant and restarts only those; a building with things inside cannot be sold or stored | Spec 8.2 (R/V) |
 | 2026-12-07 | Construction | Housing is bought as a building site and finished with boards, nails and bricks (coop 5 each, barn/orchard 8 each). Materials drop on 5% of harvests and collections or cost 250 coins each, replacing neighbour material requests | Spec 9.4 + CLAUDE.md (local rewards instead of neighbour requests) |
-| 2026-12-07 | Stable | In the catalog but not sold: horses only come as gifts, which need neighbours | CLAUDE.md (social deferred) |
+| 2026-12-07 | Stable | In the catalog but not sold: horses only come as gifts, which need neighbours (changed later the same day: see modern twist 1) | CLAUDE.md (social deferred) |
 | 2026-12-07 | Bushels and crafting | 10% bushel chance per harvest (cap 50 per crop, no expiry); bakery (bread, pumpkin pie) and winery (berry juice, fruit drink), one job at a time; goods sell for coins. No market stall (needs visitors) and no wellness workshop (no aloe/lavender crops yet) | Spec 14.1 (R) |
 | 2026-12-07 | Collections | Garden Tools (crops), Barnyard (animals), Orchard (trees): 6 items each, 1% chance per action, weighted common to rare; a full set trades for coins/XP (Barnyard also gives a 50-fuel can); repeatable; no gifting of duplicates yet | Spec 12.3 (R) |
 | 2026-12-07 | Random finds | Every drop is a hash of farm, item and time, so retrying an action can never reroll it | Spec 12.3 |
 
-## Not done yet (by milestone)
+## Modern twist 1: farm-to-table (owner-directed, 2026-12-07)
 
-- Deferred (needs neighbours or more content): stable and horse/pig/duck/goat gifts, co-op farming, bushel market stall, rare-animal adoption and breeding, gifting collectibles, building upgrades that add housing room, the wellness workshop, seasonal/limited events, the mansion.
+| Date | Topic | Decision | Source |
+|---|---|---|---|
+| 2026-12-07 | Neighbours and gifts | Removed for good: no neighbour strip, no "gift only" items. The gift box is now "Rewards to place" (mastery signs, the farm stand) | Owner, project chat |
+| 2026-12-07 | Former gift-only animals and trees | Pig (L10), banana tree (L14), duck (L15), goat (L18), horse (L21) are sold for coins at 20× their classic sell price, from their classic gift level. The stable is sold from level 21 | Owner removed gifts; prices R |
+| 2026-12-07 | Restaurant | Unlocks at level 10 as a free Farm Stand to place. Every harvest goes into it until it is full; after that crops sell at harvest as before, so harvesting feels the same. No barn, no setting, no dishes | Owner, project chat |
+| 2026-12-07 | Restaurant pay | Uses one crop every 20 minutes and pays the crop's market price × 1.5 (stand), 1.6 (café, 20,000 coins), 1.75 (restaurant, 75,000 coins); holds 10 / 25 / 50 crops. Coins build up continuously in a coin bubble (shown from 20 coins) and wait to be tapped; it stops earning when its crops run out | Owner set 1.5×; tier numbers R, tune in catalog |
+| 2026-12-07 | Restaurant rules | Upgrades with coins only, never real money. It cannot be sold or stored, only moved. No visitors yet | Owner |
+
+
+- Deferred (needs more content): co-op farming, bushel market stall, rare-animal adoption and breeding, gifting collectibles, building upgrades that add housing room, the wellness workshop, seasonal/limited events, the mansion.
 - Art: the farmer has one pose (walking is a hop, work is a squash).
 - Recovery item for withered crops (spec 3.1) is not in yet.

@@ -22,7 +22,7 @@ export interface ProducerDef {
   name: string;
   kind: 'animal' | 'tree';
   level: number | null;
-  /** Coin price; null means gift-only in this profile. */
+  /** Coin price; null means not sold in the market. */
   coins: number | null;
   product: string;
   returnCoins: number;
@@ -31,10 +31,8 @@ export interface ProducerDef {
   footprint: { w: number; h: number };
   art: string;
   status: Provenance;
-  /** Coins paid back when sold. Explicit for gift-only items (spec 9.2). */
+  /** Coins paid back when sold (spec 9.2). */
   sellCoins: number;
-  /** Gift-only items: the level the classic game started offering them as gifts (shown in the market). */
-  giftLevel?: number;
 }
 
 /**
@@ -75,6 +73,32 @@ export interface ObjectDef {
   construction?: { materials: Record<string, number>; xp: number };
   /** Crafting building (spec 14.1): the recipes it makes, one at a time. */
   recipes?: string[];
+  /** Farm-to-table: this is the restaurant at this tier (0 = farm stand, 1 = café, 2 = restaurant). */
+  restaurantTier?: number;
+  /** Stays on the farm for good: can be moved but not sold or stored. */
+  fixed?: boolean;
+}
+
+/** One restaurant size. Data, so pacing can be tuned without code changes. */
+export interface RestaurantTierDef {
+  defId: string;
+  name: string;
+  /** Crates of crops it holds. */
+  capacity: number;
+  /** Coins per crate = the crop's market price times this. */
+  payRate: number;
+  /** Coins to upgrade to this tier (0 for the first one, which is a reward). */
+  upgradeCoins: number;
+}
+
+/** Farm-to-table restaurant and crop barn (modern twist 1, owner-directed 2026-12-07). */
+export interface FarmBizConfig {
+  unlockLevel: number;
+  /** Seconds the restaurant takes to use up one crate. */
+  serveSeconds: number;
+  /** The coin bubble shows (and a tap collects) from this many coins; fewer can be collected in its window. */
+  bubbleCoins: number;
+  tiers: RestaurantTierDef[];
 }
 
 export interface HousingDef {
@@ -183,6 +207,7 @@ export interface BalanceConfig {
   ribbonRewardXp: [number, number, number, number];
   /** Chances per eligible action (spec 12.3, 14.1, R). */
   drops: { bushel: number; collectible: number; material: number; bushelCap: number };
+  farmBiz: FarmBizConfig;
 }
 
 export interface Catalog {

@@ -2,6 +2,7 @@ import { findEntity, storageCapacity } from '../application/world';
 import { cropProgress, plotPhase, witherWarning } from '../domain/crops';
 import { producerReadyAt } from '../domain/producers';
 import { formatDuration, useController, useFarm, useNow, useUi } from './hooks';
+import { emptyAt, pendingCoins, settleKitchen, tierOf } from '../domain/kitchen';
 
 /** Hover info: what it is, how long until ready, and what it pays. */
 export function Tooltip() {
@@ -61,6 +62,17 @@ export function Tooltip() {
       const ready = occ.filter((o) => { const d = cat.producers[o.defId]; return d && now >= producerReadyAt(o, d); });
       tone = ready.length ? 'good' : '';
       lines = [`${occ.length} / ${def.housing.capacity} inside`, ready.length ? `${ready.length} ready: click to collect` : 'Click to open'];
+    } else if (def?.restaurantTier !== undefined && state.farmBiz) {
+      const biz = state.farmBiz, cfg = cat.balance.farmBiz;
+      const coins = pendingCoins(biz, cfg, now);
+      const until = emptyAt(biz, cfg, now);
+      const ready = coins >= cfg.bubbleCoins;
+      tone = ready ? 'good' : '';
+      lines = [
+        ready ? `${coins} coins: click to collect` : 'Click to open',
+        until ? `Crops last ${formatDuration(until - now)}` : 'No crops: harvest to stock it',
+        `${settleKitchen(biz, cfg, now).stock.length} / ${tierOf(biz, cfg).capacity} crops`,
+      ];
     } else if (def?.recipes) {
       const r = e.craft ? cat.recipes[e.craft.recipeId] : undefined;
       if (e.craft && r) {

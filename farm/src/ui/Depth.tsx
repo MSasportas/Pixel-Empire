@@ -7,6 +7,7 @@ import { findEntity } from '../application/world';
 import { materialsNeeded } from '../application/commands';
 import { producerIsReady } from '../domain/producers';
 import type { ObjectEntity } from '../domain/state';
+import { RestaurantWindow } from './FarmBiz';
 
 function Modal({ label, title, hint, children, wide }: { label: string; title: string; hint?: string; children: React.ReactNode; wide?: boolean }) {
   const c = useController();
@@ -53,6 +54,8 @@ export function BuildingWindow() {
     setBusy(true);
     try { await f(); } finally { setBusy(false); }
   };
+
+  if (def.restaurantTier !== undefined) return <RestaurantWindow e={e} Modal={Modal} />;
 
   if (e.build && def.construction) {
     const need = materialsNeeded(e as ObjectEntity, cat);

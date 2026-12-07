@@ -97,9 +97,34 @@ export interface FarmState {
   awards: Award[];
   vehicle: { fuel: number; fuelUpdatedAt: number } | null;
   tutorial: { step: number; done: boolean };
+  /** Farm-to-table restaurant. Null until unlocked (level 10). */
+  farmBiz: FarmBiz | null;
   /** UTC day (YYYY-MM-DD) the out-of-coins helper grant was last claimed. Optional: older saves lack it. */
   helpClaimedDay?: string | null;
   settings: Settings;
+}
+
+/** One harvest's worth of a crop, with the market price it was planted for. */
+export interface Crate {
+  cropId: string;
+  coins: number;
+}
+
+/**
+ * Farm-to-table (modern twist 1). Each harvest goes into the restaurant until it is full; the rest sells at
+ * harvest as before. The restaurant uses up its crates one at a time and pays more than the market.
+ */
+export interface FarmBiz {
+  /** Index into the catalog's restaurant tiers. */
+  tier: number;
+  /** Crates in the restaurant. The first one is being used up. */
+  stock: Crate[];
+  /** When the first crate started being used up (or when the restaurant last had nothing to use). */
+  headStartedAt: number;
+  /** Coins already collected from the first crate. */
+  headPaid: number;
+  /** Coins earned from finished crates, waiting in the coin bubble. */
+  banked: number;
 }
 
 export interface Award {

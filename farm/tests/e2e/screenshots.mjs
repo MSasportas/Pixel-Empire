@@ -56,7 +56,6 @@ const zoomTo = async (page, pct) => {
   await shot(page, '04-market');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
-  await page.locator('.neighbors').screenshot({ path: `${out}/05-neighbour-strip.png` });
   await ctx.close();
 }
 {

@@ -1,6 +1,6 @@
 import type { FarmState } from '../domain/state';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** One versioned save per farm. Saved whole and atomically after every successful change. */
 export interface SaveEnvelope {
@@ -69,6 +69,11 @@ function validateState(s: unknown): string | null {
   if (!isObj(s.avatar) || !isNum(s.avatar.x) || !isNum(s.avatar.y)) return 'state.avatar is malformed';
   if (!isObj(s.settings)) return 'state.settings is missing';
   if (!isObj(s.tutorial)) return 'state.tutorial is missing';
+  if (s.farmBiz !== null) {
+    const b = s.farmBiz;
+    if (!isObj(b) || !isInt(b.tier) || b.tier < 0 || !isNum(b.headStartedAt) || !isNum(b.headPaid) || !isNum(b.banked)) return 'state.farmBiz is malformed';
+    if (!Array.isArray(b.stock) || !b.stock.every((c) => isObj(c) && typeof c.cropId === 'string' && isInt(c.coins) && c.coins >= 0)) return 'state.farmBiz crates are malformed';
+  }
   return null;
 }
 
@@ -97,6 +102,11 @@ const migrations: Record<number, (raw: Record<string, unknown>) => Record<string
   3: (raw) => {
     const state = isObj(raw.state) ? raw.state : {};
     return { ...raw, state: { ...state, inventory: isObj(state.inventory) ? state.inventory : {} } };
+  },
+  // 5: farm-to-table (modern twist 1). Farms at level 10+ get their restaurant on their next action.
+  4: (raw) => {
+    const state = isObj(raw.state) ? raw.state : {};
+    return { ...raw, state: { ...state, farmBiz: isObj(state.farmBiz) ? state.farmBiz : null } };
   },
 };
 

@@ -29,6 +29,8 @@ export interface Scenario {
   livestock?: number;
   /** Share of spare coins put into decorations. */
   decorate?: number;
+  /** Uses the farm-to-table restaurant (modern twist 1): places it, collects its coins, upgrades. */
+  restaurant?: boolean;
   /** Clicks a visit is worth (a real player has only so much time). A vehicle pass is one click for up to 4 plots. */
   clicks: number;
 }
@@ -40,6 +42,7 @@ export const SCENARIOS: Scenario[] = [
   { id: 'livestock', name: 'Livestock collector (2 a day, buys animals and trees)', visits: [7, 19], miss: 0, livestock: 0.5, clicks: 150 },
   { id: 'missed-20', name: '2 a day, misses 20% of visits', visits: [7, 19], miss: 0.2, clicks: 150 },
   { id: 'no-neighbours', name: 'No neighbours (2 a day; the baseline has no neighbour income at all)', visits: [8, 20], miss: 0, clicks: 150 },
+  { id: 'restaurant', name: 'Restaurant (2 a day, collects the restaurant, upgrades)', visits: [7, 19], miss: 0, restaurant: true, clicks: 150 },
   { id: 'decorator', name: 'Decorate-heavy (2 a day, spends on decorations)', visits: [7, 19], miss: 0, decorate: 0.5, clicks: 150 },
 ];
 
@@ -114,6 +117,7 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
       const def = cat.producers[e.defId];
       if (def && producerIsReady(e, def, now)) act({ type: 'COLLECT', entityId: e.id }, now);
     }
+    if (sc.restaurant) tendRestaurant(now);
     witherLosses += s.entities.filter((e) => e.type === 'plot' && plotPhase(e, now) === 'withered' && !cleared.has(`${e.id}:${e.crop?.plantedAt}`) && cleared.add(`${e.id}:${e.crop?.plantedAt}`)).length;
     work(now, 'plow', 'tractor', (p) => { const ph = plotPhase(p, now); return ph === 'withered' || ph === 'fallow'; }, (p) => ({ type: 'REPLOW', plotId: p.id }));
     // land first: expansions are the main long-term goal
@@ -168,6 +172,25 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
     });
   }
   return rows;
+
+  function placeFree(now: number, storedId: string, w: number, h: number): boolean {
+    for (let y = s.height - h; y >= 0; y -= h) for (let x = s.width - w; x >= 0; x -= w) if (run({ type: 'PLACE_STORED', storedId, x, y, rot: 0 }, now)) return true;
+    return false;
+  }
+
+  function tendRestaurant(now: number) {
+    if (!sc.restaurant || !s.farmBiz) return;
+    for (const g of [...s.giftBox]) {
+      const d = cat.objects[g.defId];
+      if (d && d.restaurantTier !== undefined) placeFree(now, g.id, d.footprint.w, d.footprint.h);
+    }
+    const r = s.entities.find((e) => e.type === 'object' && cat.objects[e.defId]?.restaurantTier !== undefined);
+    if (r) act({ type: 'BIZ_COLLECT', entityId: r.id }, now);
+    const biz = s.farmBiz!;
+    const cfg = cat.balance.farmBiz;
+    const next = cfg.tiers[biz.tier + 1];
+    if (next && s.coins >= next.upgradeCoins + 10000) act({ type: 'BIZ_UPGRADE' }, now);
+  }
 
   function buyItems(now: number, budget: number, ids: string[]) {
     let left = budget;

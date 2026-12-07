@@ -1,5 +1,10 @@
 # Pixel Empire
 
+> **Now playing: Sunny Acres**, a calm farming game with a farm-to-table restaurant.
+> Play it at https://msasportas.github.io/Pixel-Empire/sunny-acres/
+> Source code is in `farm/`; the playable build in `sunny-acres/` is made with `npm run build:site` (run inside `farm/`).
+> Older experiments below and in other folders.
+
 An idle tycoon game where you run a video game studio. You start as a solo
 developer with one desk, make games, grow your skills, win fans, and fill a
 neon office with staff until you become a AAA studio.

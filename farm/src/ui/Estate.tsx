@@ -85,11 +85,11 @@ export function StoragePanel() {
         </div>
         {state.giftBox.length > 0 && (
           <div className="gift-box">
-            <h3>Gift box</h3>
+            <h3>Rewards to place</h3>
             <ul className="cards">
               {state.giftBox.map((it) => {
                 const art = c.artFor(it, 0);
-                const name = (it.type === 'producer' ? cat.producers[it.defId]?.name : cat.objects[it.defId]?.name) ?? 'Gift';
+                const name = (it.type === 'producer' ? cat.producers[it.defId]?.name : cat.objects[it.defId]?.name) ?? 'Reward';
                 return (
                   <li key={it.id} className="card">
                     <div className="card-title">{name}</div>

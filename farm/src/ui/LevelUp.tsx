@@ -12,13 +12,19 @@ export function LevelUp() {
   const cat = c.store.catalog;
   const items = [
     ...Object.values(cat.producers).filter((d) => d.level === level).map((d) => ({ id: d.id, name: d.name, art: c.artFor({ type: 'producer', defId: d.id }, 0) })),
-    ...Object.values(cat.objects).filter((d) => d.level === level).map((d) => ({ id: d.id, name: d.name, art: c.artFor({ type: 'object', defId: d.id }, 0) })),
+    ...Object.values(cat.objects).filter((d) => d.level === level && !d.rewardOnly).map((d) => ({ id: d.id, name: d.name, art: c.artFor({ type: 'object', defId: d.id }, 0) })),
   ];
   return (
     <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && c.closeLevelUp()}>
       <div className="modal levelup" role="dialog" aria-modal="true" aria-label={`Level ${level}`}>
         <div className="lv-star"><StarIcon size={110} /><b>{level}</b></div>
         <h2>Level {level}!</h2>
+        {level === cat.balance.farmBiz.unlockLevel && (
+          <div className="biz-unlock">
+            <AtlasThumb frame="building.farm_stand" size={84} alt="" />
+            <p><b>Farm-to-table is open!</b> Your Farm Stand is waiting in <b>Storage</b>. Place it, and your harvests fill it up and earn more.</p>
+          </div>
+        )}
         {crops.length + items.length > 0 ? (
           <>
             <p>New in the market:</p>

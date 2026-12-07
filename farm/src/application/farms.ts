@@ -25,6 +25,7 @@ function baseFarm(farmId: string, now: number, catalog: Catalog, size: number): 
     giftBox: [],
     awards: [],
     vehicle: null,
+    farmBiz: null,
     tutorial: { step: 0, done: false },
     settings: { ...DEFAULT_SETTINGS },
   };

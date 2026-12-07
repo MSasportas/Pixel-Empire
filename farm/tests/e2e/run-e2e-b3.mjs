@@ -116,7 +116,7 @@ async function run(viewport, isMobile) {
     await page.screenshot({ path: `${shots}/${tag}-estate.png` });
   }
   await page.click('button:has-text("Storage")');
-  await page.click('.storage .card-buy');
+  await page.click('.storage > ul.cards .card-buy');
   await tap(29.5, 19.5);
   if (isMobile) await tap(29.5, 19.5);
   check(`${tag}: placed back from storage`, (await state()).storage.length === 0);

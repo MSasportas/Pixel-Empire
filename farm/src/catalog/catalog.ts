@@ -5,7 +5,7 @@ import type { Catalog, CollectionDef, CropDef, MaterialDef, ObjectDef, ProducerD
  * (docs/reference/classic_farming_game_master_spec_free_claude.md, sections 2, 7, 8, 9, 10).
  * They are data, not rules: change them here and bump CATALOG_VERSION.
  */
-export const CATALOG_VERSION = 'classic-1.3.0';
+export const CATALOG_VERSION = 'sunny-1.0.0';
 
 const H = 3600;
 const DAY23 = 23 * H;
@@ -65,17 +65,20 @@ function tree(id: string, name: string, level: number | null, coins: number | nu
   };
 }
 
-/** Gift-only in this profile: no coin price, and nothing gives them yet (gifts come in a later milestone). */
-const gift = (giftLevel: number, sellCoins: number): Partial<ProducerDef> => ({ giftLevel, sellCoins });
+/**
+ * Classic gift-only animals and trees. Gifts between players were removed (owner, 2026-12-07), so they are sold
+ * for coins from their classic gift level, at 20x their classic sell price (R). See docs/fidelity-log.md.
+ */
+const bought = (level: number, sellCoins: number): Partial<ProducerDef> => ({ level, coins: sellCoins * 20, purchaseXp: Math.floor(sellCoins / 5), sellCoins, status: 'R' });
 
 const producers: ProducerDef[] = [
   animal('cow', 'Cow', 1, 300, 'milk', 6, 24, 3, 2, 2),
   animal('chicken', 'Chicken', 4, 400, 'eggs', 8, 24, 5, 1, 1),
   animal('sheep', 'Sheep', 7, 700, 'wool', 28, 72, 7, 2, 2),
-  animal('pig', 'Pig', null, null, 'truffles', 30, 48, 0, 2, 2, gift(10, 15)),
-  animal('duck', 'Duck', null, null, 'feathers', 45, 48, 0, 1, 1, gift(15, 22)),
-  animal('goat', 'Goat', null, null, 'goat milk', 54, 48, 0, 2, 2, gift(18, 27)),
-  animal('horse', 'Horse', null, null, 'horsehair', 84, 72, 0, 2, 2, gift(21, 42)),
+  animal('pig', 'Pig', null, null, 'truffles', 30, 48, 0, 2, 2, bought(10, 15)),
+  animal('duck', 'Duck', null, null, 'feathers', 45, 48, 0, 1, 1, bought(15, 22)),
+  animal('goat', 'Goat', null, null, 'goat milk', 54, 48, 0, 2, 2, bought(18, 27)),
+  animal('horse', 'Horse', null, null, 'horsehair', 84, 72, 0, 2, 2, bought(21, 42)),
   tree('cherry', 'Cherry Tree', 1, 225, 18, 48, 5),
   tree('apple', 'Apple Tree', 1, 325, 28, 72, 5),
   tree('orange', 'Orange Tree', 1, 425, 40, 96, 5),
@@ -83,7 +86,7 @@ const producers: ProducerDef[] = [
   tree('peach', 'Peach Tree', 4, 500, 47, 96, 5),
   tree('lemon', 'Lemon Tree', 7, 475, 41, 72, 5),
   tree('lime', 'Lime Tree', 10, 750, 75, 120, 7),
-  tree('banana', 'Banana Tree', null, null, 56, 72, 0, { ...gift(14, 28), product: 'bananas' }),
+  tree('banana', 'Banana Tree', null, null, 56, 72, 0, { ...bought(14, 28), product: 'bananas' }),
   tree('date', 'Date Palm', 20, 800, 69, 72, 8, { product: 'dates', status: 'R/V' }),
 ];
 
@@ -138,14 +141,16 @@ const objects: ObjectDef[] = [
     housing: { accepts: ['tree'], capacity: 20 }, construction: { materials: { board: 8, nail: 8, brick: 8 }, xp: 100 },
     blurb: 'Holds 20 fruit trees; harvest them all at once', status: 'R/V',
   }),
-  // Horses only come as gifts, so the stable waits for gifts before it is sold (listed as deferred).
-  obj('stable', 'Stable', 'building', 12, 20000, 6, 5, {
+  obj('stable', 'Stable', 'building', 21, 20000, 6, 5, {
     housing: { accepts: ['horse'], capacity: 20 }, construction: { materials: { board: 10, nail: 10, brick: 10 }, xp: 150 },
-    rewardOnly: true, status: 'R/V',
+    blurb: 'Holds 20 horses; collect them all at once', status: 'R/V',
   }),
   // Crafting buildings (spec 14.1, L): turn bushels into goods over real time.
   obj('bakery', 'Bakery', 'building', 15, 15000, 5, 4, { recipes: ['bread', 'pumpkin_pie'], blurb: 'Bakes bushels into bread and pies', status: 'R/V' }),
   obj('winery', 'Winery', 'building', 17, 20000, 5, 4, { recipes: ['berry_juice', 'fruit_drink'], blurb: 'Presses bushels into juice and drinks', status: 'R/V' }),
+  // Farm-to-table (modern twist 1): given at level 10, upgraded in place with coins, never sold.
+  ...([['farm_stand', 'Farm Stand', 0], ['cafe', 'Farm Café', 1], ['restaurant', 'Farm-to-Table Restaurant', 2]] as const).map(([id, name, tier]) =>
+    obj(id, name, 'building', 10, 0, 5, 4, { rewardOnly: true, fixed: true, restaurantTier: tier, purchaseXp: 0, status: 'R' })),
   // Mastery signs: given for the third mastery star of a crop, never sold in the market.
   ...crops.map((c) => obj(`mastery_sign_${c.id}`, `${c.name} Mastery Sign`, 'decoration', 1, 0, 1, 1, { rewardOnly: true, cropId: c.id, art: `decor.mastery_sign.${c.id}`, purchaseXp: 0 })),
 ];
@@ -245,6 +250,18 @@ export const classicCatalog: Catalog = {
     ribbonRewardCoins: [1000, 2500, 5000, 10000],
     ribbonRewardXp: [50, 100, 500, 1000],
     drops: { bushel: 0.1, collectible: 0.01, material: 0.05, bushelCap: 50 },
+    // Owner design 2026-12-07: every harvest fills the restaurant until it is full, the rest sells at harvest.
+    // It pays 1.5x market to start, a bit more per upgrade; slow and calm.
+    farmBiz: {
+      unlockLevel: 10,
+      serveSeconds: 20 * 60,
+      bubbleCoins: 20,
+      tiers: [
+        { defId: 'farm_stand', name: 'Farm Stand', capacity: 10, payRate: 1.5, upgradeCoins: 0 },
+        { defId: 'cafe', name: 'Farm Café', capacity: 25, payRate: 1.6, upgradeCoins: 20000 },
+        { defId: 'restaurant', name: 'Farm-to-Table Restaurant', capacity: 50, payRate: 1.75, upgradeCoins: 75000 },
+      ],
+    },
   },
   crops: byId(crops),
   producers: byId(producers),

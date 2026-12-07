@@ -4,7 +4,8 @@ import { levelForXp } from '../domain/levels';
 import { producerIsReady } from '../domain/producers';
 import { fuelNow, masteryThresholds, nextExpansion, ribbonValue, spendFuel } from '../domain/progress';
 import { hash01 } from '../domain/random';
-import type { Entity, FarmState, ObjectEntity, PlotEntity, ProducerEntity, Rotation, Settings, StorableEntity } from '../domain/state';
+import type { Crate, Entity, FarmState, ObjectEntity, PlotEntity, ProducerEntity, Rotation, Settings, StorableEntity } from '../domain/state';
+import { addStock, collectKitchen, newFarmBiz, settleKitchen, stockRoom } from '../domain/kitchen';
 import { buildOccupancy, findEntity, footprintAt, PLOT_SIZE, storageCapacity } from './world';
 
 /** Every change to a farm is one of these. Validation and the state change live here, never in sprite handlers. */
@@ -40,6 +41,9 @@ export type Command =
   | { type: 'SELL_GOOD'; recipeId: string; count: number }
   /** Trade one of each item of a collection for its reward (spec 12.3). */
   | { type: 'REDEEM'; collectionId: string }
+  /** Farm-to-table: take the restaurant's coin bubble. */
+  | { type: 'BIZ_COLLECT'; entityId: string }
+  | { type: 'BIZ_UPGRADE' }
   | { type: 'SETTINGS'; patch: Partial<Settings> }
   | { type: 'TUTORIAL'; step: number; done: boolean }
   | { type: 'DAILY_HELP' };
@@ -60,7 +64,10 @@ export type GameEvent =
   | { type: 'built'; entityId: string }
   | { type: 'crafted'; recipeId: string; entityId: string }
   | { type: 'redeemed'; collectionId: string }
-  | { type: 'removed'; entityId: string; at: { x: number; y: number }; coins: number };
+  | { type: 'removed'; entityId: string; at: { x: number; y: number }; coins: number }
+  /** A harvest went to the restaurant instead of the market. */
+  | { type: 'stocked'; cropId: string; entityId: string }
+  | { type: 'bizUnlocked' };
 
 export type Rejection =
   | 'NOT_ENOUGH_COINS'
@@ -187,7 +194,37 @@ function settle(state: FarmState, events: GameEvent[], catalog: Catalog, now: nu
       s = reward(s, catalog, coins, xp, 'farm', events, true);
     }
   }
+  // Farm-to-table unlocks once: the farm stand arrives in the rewards box, ready to place.
+  const biz = catalog.balance.farmBiz;
+  if (s.level >= biz.unlockLevel && !s.farmBiz) {
+    const n = s.nextEntityNumber;
+    const stand: StorableEntity = { id: `e${n}`, type: 'object', defId: biz.tiers[0]!.defId, x: 0, y: 0, rot: 0 };
+    s = { ...s, farmBiz: newFarmBiz(now), nextEntityNumber: n + 1, giftBox: [...s.giftBox, stand] };
+    events.push({ type: 'bizUnlocked' });
+  }
   return s;
+}
+
+/** The restaurant on the farm, if placed. */
+export function bizPlaces(state: FarmState, catalog: Catalog): { restaurant?: ObjectEntity } {
+  for (const e of state.entities) {
+    if (e.type === 'object' && catalog.objects[e.defId]?.restaurantTier !== undefined) return { restaurant: e };
+  }
+  return {};
+}
+
+/** Where a harvest goes: into the restaurant while it has room, otherwise sold now as in the classic game. */
+function routeHarvest(state: FarmState, catalog: Catalog, crate: Crate, plotId: string, now: number, events: GameEvent[]): FarmState {
+  const biz = state.farmBiz;
+  const cfg = catalog.balance.farmBiz;
+  if (biz && bizPlaces(state, catalog).restaurant) {
+    const settled = settleKitchen(biz, cfg, now);
+    if (stockRoom(settled, cfg) > 0) {
+      events.push({ type: 'stocked', cropId: crate.cropId, entityId: plotId });
+      return { ...state, farmBiz: addStock(settled, [crate], now) };
+    }
+  }
+  return reward(state, catalog, crate.coins, 0, plotId, events);
 }
 
 function addInv(inv: Record<string, number>, key: string, n: number): Record<string, number> {
@@ -315,7 +352,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const coins = plot.crop.harvestCoins;
       const cropId = plot.crop.cropId;
       let s: FarmState = { ...state, entities: withEntity(state, { ...plot, crop: null, fallow: true }) };
-      s = reward(s, catalog, coins, 0, plot.id, events);
+      s = routeHarvest(s, catalog, { cropId, coins }, plot.id, now, events);
       events.push({ type: 'harvested', cropId, entityId: plot.id });
       return { ok: true, state: s, events };
     }
@@ -354,7 +391,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const odef = catalog.objects[cmd.defId];
       const def = pdef ?? odef;
       if (!def) return reject('UNKNOWN_ITEM', 'Unknown item.');
-      if (def.coins === null || def.level === null || (odef && odef.rewardOnly)) return reject('LOCKED', `${def.name}s only come as gifts.`);
+      if (def.coins === null || def.level === null || (odef && odef.rewardOnly)) return reject('LOCKED', `The ${def.name} is not sold in the market.`);
       if (def.level > state.level) return reject('LOCKED', `${def.name} unlocks at level ${def.level}.`);
       if (state.coins < def.coins) return reject('NOT_ENOUGH_COINS', `${def.name} costs ${def.coins} coins.`);
       const type = pdef ? 'producer' : 'object';
@@ -497,6 +534,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const at = { x: fp.x + fp.w / 2, y: fp.y + fp.h / 2 };
       if (e.type === 'object' && e.occupants?.length) return reject('WRONG_STATE', 'Take everything out of it first.');
       if (e.type === 'object' && e.craft) return reject('WRONG_STATE', 'Collect what it is making first.');
+      if (e.type === 'object' && catalog.objects[e.defId]?.fixed) return reject('WRONG_STATE', `The ${catalog.objects[e.defId]!.name} stays on your farm. You can move it.`);
       if (e.type === 'plot') {
         events.push({ type: 'removed', entityId: e.id, at, coins: 0 });
         return { ok: true, state: { ...state, entities: rest }, events };
@@ -513,6 +551,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const e = findEntity(state, cmd.entityId);
       if (!e) return reject('NOT_FOUND', 'That is gone.');
       if (e.type === 'plot') return reject('WRONG_STATE', 'Plots cannot be stored.');
+      if (e.type === 'object' && catalog.objects[e.defId]?.fixed) return reject('WRONG_STATE', `The ${catalog.objects[e.defId]!.name} stays on your farm. You can move it.`);
       if (e.type === 'object' && e.occupants?.length) return reject('WRONG_STATE', 'Take everything out of it first.');
 
       const cap = storageCapacity(state, catalog, e.id);
@@ -535,6 +574,33 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       events.push({ type: 'placed', entityId: e.id });
       const rest = { [inGifts ? 'giftBox' : 'storage']: (inGifts ? state.giftBox : state.storage).filter((x) => x.id !== item.id) };
       return { ok: true, state: { ...state, entities: [...state.entities, e], ...rest }, events };
+    }
+
+    case 'BIZ_COLLECT': {
+      const biz = state.farmBiz;
+      const cfg = bal.farmBiz;
+      const { restaurant } = bizPlaces(state, catalog);
+      if (!biz || !restaurant || restaurant.id !== cmd.entityId) return reject('NOT_FOUND', 'Place your restaurant on the farm first.');
+      const got = collectKitchen(biz, cfg, now);
+      if (got.coins < 1) return reject('NOT_READY', got.biz.stock.length ? 'No coins yet. Check back soon.' : 'It has no crops to cook. Harvest some!');
+      const s = reward({ ...state, farmBiz: got.biz }, catalog, got.coins, 0, restaurant.id, events);
+      return { ok: true, state: s, events };
+    }
+
+    case 'BIZ_UPGRADE': {
+      const biz = state.farmBiz;
+      const cfg = bal.farmBiz;
+      const { restaurant } = bizPlaces(state, catalog);
+      if (!biz || !restaurant) return reject('NOT_FOUND', 'Place your restaurant on the farm first.');
+      const next = cfg.tiers[biz.tier + 1];
+      if (!next) return reject('WRONG_STATE', 'It is as big as it gets.');
+      if (state.coins < next.upgradeCoins) return reject('NOT_ENOUGH_COINS', `The ${next.name} costs ${next.upgradeCoins.toLocaleString('en-US')} coins.`);
+      // Crates finished before the upgrade are paid at the old rate.
+      const settled = settleKitchen(biz, cfg, now);
+      const entities = withEntity(state, { ...restaurant, defId: next.defId });
+      events.push({ type: 'placed', entityId: restaurant.id });
+      const s = reward({ ...state, entities, farmBiz: { ...settled, tier: biz.tier + 1 } }, catalog, -next.upgradeCoins, 0, restaurant.id, events);
+      return { ok: true, state: s, events };
     }
 
     case 'SETTINGS':
@@ -702,6 +768,7 @@ export function sellValue(e: Entity, catalog: Catalog): number {
 export function needsHelp(state: FarmState, catalog: Catalog, now: number): boolean {
   const cheapest = Math.min(...Object.values(catalog.crops).filter((c) => c.level <= state.level).map((c) => c.seedCost));
   if (state.coins >= catalog.balance.plowCost + cheapest) return false;
+  if (state.farmBiz && (state.farmBiz.stock.length || state.farmBiz.banked)) return false;
   for (const e of state.entities) {
     if (e.type === 'plot') {
       const ph = plotPhase(e, now);

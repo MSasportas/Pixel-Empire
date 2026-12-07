@@ -1,4 +1,5 @@
-import { housingAccepts, materialsNeeded, sellValue, turnsOf, type Command, type GameEvent } from '../application/commands';
+import { bizPlaces, housingAccepts, materialsNeeded, sellValue, turnsOf, type Command, type GameEvent } from '../application/commands';
+import { pendingCoins } from '../domain/kitchen';
 import type { GameStore } from '../application/store';
 import { findEntity, footprintAt, footprintOf, PLOT_SIZE, buildOccupancy, storageCapacity } from '../application/world';
 import type { Entity, Rotation } from '../domain/state';
@@ -407,8 +408,9 @@ export class GameController {
     const name = e.type === 'plot' ? 'plot' : ((e.type === 'producer' ? cat.producers[e.defId]?.name : cat.objects[e.defId]?.name) ?? 'item');
     const cap = storageCapacity(this.store.state, cat, e.id);
     const used = this.store.state.storage.length;
-    const canStore = e.type !== 'plot' && used + 1 <= cap;
-    const storeNote = e.type === 'plot' ? null : cap === 0 ? 'Build a storage shed (level 10) to store things.' : used + 1 > cap ? 'Your storage is full.' : null;
+    const fixed = e.type === 'object' && !!cat.objects[e.defId]?.fixed;
+    const canStore = e.type !== 'plot' && !fixed && used + 1 <= cap;
+    const storeNote = e.type === 'plot' ? null : fixed ? 'This stays on your farm. Use the Move tool to put it somewhere else.' : cap === 0 ? 'Build a storage shed (level 10) to store things.' : used + 1 > cap ? 'Your storage is full.' : null;
     return { entity: e, name, coins: sellValue(e, cat), canStore, storeNote };
   }
   async confirmSell(): Promise<void> {
@@ -509,6 +511,7 @@ export class GameController {
         this.sfx('levelUp');
       } else if (ev.type === 'crafted') this.toast(`${cat0.recipes[ev.recipeId]?.name ?? 'Goods'} ready! It is in your items.`, 'good');
       else if (ev.type === 'redeemed') this.toast(`${cat0.collections[ev.collectionId]?.name ?? 'Collection'} traded in!`, 'good');
+      else if (ev.type === 'bizUnlocked') this.toast('Farm-to-table! Your Farm Stand is in Storage, ready to place.', 'good');
     }
     for (const ev of events) {
       if (ev.type !== 'award') continue;
@@ -518,7 +521,7 @@ export class GameController {
         this.toast(`${RIBBON_TIERS[ev.tier - 1]} ribbon: ${rb?.name ?? ev.id}! +${ev.coins.toLocaleString('en-US')} coins`, 'good');
       } else {
         const crop = cat.crops[ev.id];
-        this.toast(`${crop?.name ?? ev.id} mastery ${'★'.repeat(ev.tier)}! +${ev.coins.toLocaleString('en-US')} coins${ev.tier === 3 ? ' and a sign in your gift box' : ''}`, 'good');
+        this.toast(`${crop?.name ?? ev.id} mastery ${'★'.repeat(ev.tier)}! +${ev.coins.toLocaleString('en-US')} coins${ev.tier === 3 ? ' and a sign to place (in Storage)' : ''}`, 'good');
       }
       this.sfx('levelUp');
     }
@@ -724,6 +727,13 @@ export class GameController {
         if (e.craft && now >= e.craft.readyAt) return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'CRAFT_COLLECT', buildingId: e.id }, kind: 'collect' });
         return this.openBuilding(e.id);
       }
+      if (def.restaurantTier !== undefined) {
+        const biz = s.farmBiz;
+        if (biz && bizPlaces(s, cat).restaurant?.id === e.id && pendingCoins(biz, cat.balance.farmBiz, now) >= cat.balance.farmBiz.bubbleCoins) {
+          return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'BIZ_COLLECT', entityId: e.id }, kind: 'collect' });
+        }
+        return this.openBuilding(e.id);
+      }
       if (def.storageSlots) this.openStorage();
     }
   }
@@ -745,7 +755,7 @@ export class GameController {
       this.toast(r.message, 'error');
       return false;
     }
-    this.sfx(cmd.type === 'SELL_GOOD' ? 'sell' : 'place');
+    this.sfx(cmd.type === 'SELL_GOOD' ? 'sell' : cmd.type === 'BIZ_COLLECT' ? 'collect' : 'place');
     if (ok) this.toast(ok, 'good');
     return true;
   }

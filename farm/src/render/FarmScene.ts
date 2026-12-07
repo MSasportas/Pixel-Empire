@@ -6,6 +6,7 @@ import { cropStage, plotPhase, witherWarning } from '../domain/crops';
 import type { Rect } from '../domain/footprint';
 import { depthOf, gridToWorld, worldToCell } from '../domain/iso';
 import { producerIsReady } from '../domain/producers';
+import { pendingCoins } from '../domain/kitchen';
 import type { Entity, FarmState } from '../domain/state';
 import type { GameController, WorkKind } from '../ui/controller';
 import type { SpriteManifest } from './manifest';
@@ -140,7 +141,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ entities
-  private frameFor(e: Entity, now: number): { ground?: string; upright?: string; ready?: boolean; flip?: boolean; warn?: boolean } {
+  private frameFor(e: Entity, now: number): { ground?: string; upright?: string; ready?: boolean; flip?: boolean; warn?: boolean; badge?: string } {
     const { catalog } = this.deps.store;
     if (e.type === 'plot') {
       const ph = plotPhase(e, now);
@@ -162,6 +163,12 @@ export class FarmScene extends Phaser.Scene {
     if (def?.layer === 'ground') return { ground: art.frame, flip: art.flip };
     // Unfinished buildings show their building site (spec 9.4).
     if (e.build && def && this.deps.manifest.sprites[`${def.art}.foundation`]) return { upright: `${def.art}.foundation`, flip: art.flip };
+    // Restaurant: a gold coin bubble once it has coins to collect.
+    if (def?.restaurantTier !== undefined) {
+      const biz = this.deps.store.state.farmBiz;
+      const coins = biz ? pendingCoins(biz, catalog.balance.farmBiz, now) : 0;
+      return { upright: art.frame, flip: art.flip, ready: coins >= catalog.balance.farmBiz.bubbleCoins, badge: 'fx.coinbubble' };
+    }
     // Housing with something ready, or a finished crafting job, gets the ready badge.
     const ready = !e.build && (
       (!!def?.housing && (e.occupants ?? []).some((o) => { const d = catalog.producers[o.defId]; return !!d && producerIsReady(o, d, now); }))
@@ -222,12 +229,13 @@ export class FarmScene extends Phaser.Scene {
       }
       if ((f.ready || f.warn) && v.upright) {
         const top = f.warn ? { x: gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2).x, y: gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2).y - 16 } : v.upright.getTopCenter();
-        if (v.badge && v.badge.frame.name !== (f.warn ? 'fx.warn' : 'fx.ready')) {
+        const badgeFrame = f.warn ? 'fx.warn' : (f.badge ?? 'fx.ready');
+        if (v.badge && v.badge.frame.name !== badgeFrame) {
           (v.badge.getData('tween') as Phaser.Tweens.Tween | undefined)?.remove();
           v.badge.destroy();
           v.badge = undefined;
         }
-        v.badge ??= this.add.image(0, 0, ATLAS, f.warn ? 'fx.warn' : 'fx.ready').setScale(f.warn ? 0.45 : 0.36).setAlpha(0.95).setDepth(DEPTH_FX - 1);
+        v.badge ??= this.add.image(0, 0, ATLAS, badgeFrame).setScale(f.warn ? 0.45 : f.badge ? 0.5 : 0.36).setAlpha(0.95).setDepth(DEPTH_FX - 1);
         v.badge.setPosition(top.x ?? 0, (top.y ?? 0) + 2);
         if (!this.deps.store.state.settings.reducedMotion && !v.badge.getData('tween')) {
           v.badge.setData('tween', this.tweens.add({ targets: v.badge, y: (top.y ?? 0) - 2, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' }));
@@ -352,6 +360,16 @@ export class FarmScene extends Phaser.Scene {
         if (ev.type === 'removed' && ev.coins > 0) this.floatLabel(p.x, p.y - 18, 'fx.coin', `+${ev.coins}`, '#ffe27a');
         continue;
       }
+      if (ev.type === 'stocked') {
+        // A crate of the crop floats up with where it went.
+        const plot = this.deps.store.state.entities.find((x) => x.id === ev.entityId);
+        if (!plot) continue;
+        const fp = footprintOf(plot, this.deps.store.catalog);
+        const p = gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2);
+        this.floatLabel(p.x, p.y - 18 - offset, `icon.bushel.${ev.cropId}`, 'Restaurant', '#ffe27a', 0.22);
+        offset += 12;
+        continue;
+      }
       if (ev.type !== 'coins' && ev.type !== 'xp') continue;
       const e = this.deps.store.state.entities.find((x) => x.id === ev.at.entityId);
       if (!e) continue;
@@ -397,9 +415,9 @@ export class FarmScene extends Phaser.Scene {
     }
   }
 
-  private floatLabel(x: number, y: number, icon: string, text: string, color: string): void {
+  private floatLabel(x: number, y: number, icon: string, text: string, color: string, iconScale = 0.5): void {
     const c = this.add.container(x, y).setDepth(DEPTH_FX);
-    c.add(this.add.image(-8, 0, ATLAS, icon).setScale(0.5));
+    c.add(this.add.image(-8, 0, ATLAS, icon).setScale(iconScale));
     c.add(this.add.text(0, 0, text, { fontFamily: 'Fredoka, Nunito, system-ui, sans-serif', fontSize: '22px', fontStyle: 'bold', color, stroke: '#3a2a14', strokeThickness: 5 }).setOrigin(0, 0.5).setScale(0.5));
     const rm = this.deps.store.state.settings.reducedMotion;
     this.tweens.add({ targets: c, y: c.y - (rm ? 0 : 22), alpha: { from: 1, to: 0 }, duration: 900, delay: 150, ease: 'Cubic.out', onComplete: () => c.destroy() });
@@ -437,7 +455,7 @@ export class FarmScene extends Phaser.Scene {
     const left = gridToWorld(x0, y1).x, right = gridToWorld(x1, y0).x, top = gridToWorld(x0, y0).y, bottom = gridToWorld(x1, y1).y;
     const w = right - left, h = bottom - top + 120;
     const vw = this.scale.width / this.deps.dpr, vh = this.scale.height / this.deps.dpr;
-    // leave room for the HUD (top) and the toolbar/neighbour strip (bottom)
+    // leave room for the HUD (top) and the toolbar (bottom)
     this.userZoom = Phaser.Math.Clamp(Math.min(vw / w, (vh - 150) / h) * 0.98, MIN_ZOOM, MAX_ZOOM);
     this.applyZoom();
     this.cameras.main.centerOn((left + right) / 2, (top + bottom) / 2 - 20 / this.userZoom);

@@ -11,6 +11,7 @@ Each robot harvests and collects everything ready, clears withered plots, buys t
 | Livestock collector (2 a day, buys animals and trees) | 20 | 34 | 609,311 | 443 | 22×22 | 6 | 9 | 14 | 2 | 0 | 4748 |
 | 2 a day, misses 20% of visits | 16 | 22 | 78 | 321 | 18×18 | 10 | 14 | 21 | 773 | 19 | 1464 |
 | No neighbours (2 a day; the baseline has no neighbour income at all) | 20 | 37 | 1,156,354 | 481 | 22×22 | 6 | 9 | 14 | 4 | 0 | 5280 |
+| Restaurant (2 a day, collects the restaurant, upgrades) | 20 | 37 | 1,397,657 | 479 | 22×22 | 6 | 9 | 14 | 2 | 0 | 5360 |
 | Decorate-heavy (2 a day, spends on decorations) | 21 | 38 | 367,670 | 517 | 24×24 | 6 | 9 | 14 | 2 | 0 | 5467 |
 
 ## What it shows
@@ -21,4 +22,5 @@ Each robot harvests and collects everything ready, clears withered plots, buys t
 - Missing visits is the real danger. The robot that skips 20% of visits lost 773 crops to withering, ran its coins down after spreading over 321 plots, and leaned on the helper coins 19 times. It never got fully stuck, but it barely moved after day 60 (a person would plant fewer plots); the helper coins always let it plant again.
 - The helper coins (100 a day, only when a farm has no way to earn) are a safety net. Busy players never needed them.
 - Nothing produces coins or items in a loop: every coin comes from a timed crop, tree or animal, a level-up, a ribbon or a mastery star (each paid once), or the once-a-day helper.
+- Farm-to-table (from level 10): the restaurant player ended with 1,397,657 coins against 1,156,354 for the same twice-a-day player without it, at about the same level. It is a steady bonus, not a shortcut: XP still only comes from farming.
 - Land is the long-term goal: 14×14 needs level 7 and 10,000 coins, and each bigger size needs a much higher level. Farm cash (1 per level) is the other way in.

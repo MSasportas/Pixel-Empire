@@ -11,7 +11,7 @@ const icon = (key, svg, scale = 1) => ({ key, footprint: { w: 1, h: 1 }, pivot: 
  * A gabled building: ridge runs along y, front gable faces +y, long wall faces +x.
  * Returns helpers for putting things on the visible walls.
  */
-function gable(out, o) {
+export function gable(out, o) {
   const { x0, x1, y0, y1, Hw, rz, wall, roof, trim = '#F3EEE2', ol = '#3e2a18', boards = true } = o;
   const wallD = o.wallD ?? darken(wall, 0.18), roofD = darken(roof, 0.2);
   const rc = (x0 + x1) / 2;
@@ -59,7 +59,7 @@ function gable(out, o) {
 }
 
 /** Little round sign with a picture on the front gable. */
-function gableSign(out, gx, y, z, inner) {
+export function gableSign(out, gx, y, z, inner) {
   const [cx, cy] = P(gx, y, z);
   out.push(circle(cx, cy, 5.2, '#F6E7C1', '#6b4628', 0.8));
   out.push(`<g transform="translate(${f(cx)},${f(cy)})">${inner}</g>`);
