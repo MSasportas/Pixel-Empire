@@ -24,35 +24,64 @@ export class IndexedDbSaveRepository implements SaveRepository {
 
   private db(): Promise<IDBDatabase> {
     if (!this.dbPromise) {
-      this.dbPromise = new Promise((resolve, reject) => {
+      const mine: Promise<IDBDatabase> = new Promise((resolve, reject) => {
         const open = this.factory.open(this.dbName, DB_VERSION);
         open.onupgradeneeded = () => {
           const db = open.result;
           if (!db.objectStoreNames.contains(SAVES)) db.createObjectStore(SAVES, { keyPath: 'farmId' });
           if (!db.objectStoreNames.contains(BACKUPS)) db.createObjectStore(BACKUPS, { keyPath: 'farmId' });
         };
-        open.onsuccess = () => resolve(open.result);
-        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          // Safari (and iOS web views) can close the connection under us, e.g. when the app is
+          // backgrounded. Forget it so the next call opens a fresh one.
+          const forget = () => {
+            if (this.dbPromise === mine) this.dbPromise = null;
+          };
+          db.onclose = forget;
+          db.onversionchange = () => {
+            forget();
+            db.close();
+          };
+          resolve(db);
+        };
+        open.onerror = () => {
+          if (this.dbPromise === mine) this.dbPromise = null;
+          reject(open.error);
+        };
         open.onblocked = () => reject(new Error('Storage is blocked by another tab'));
       });
+      this.dbPromise = mine;
     }
     return this.dbPromise;
   }
 
+  /**
+   * Run one database job. If the connection turned out to be closing (InvalidStateError),
+   * reopen it and try once more.
+   */
+  private async withDb<T>(job: (db: IDBDatabase) => Promise<T>): Promise<T> {
+    try {
+      return await job(await this.db());
+    } catch (err) {
+      if (err instanceof StaleRevisionError || !isClosedConnection(err)) throw err;
+      this.dbPromise = null;
+      return job(await this.db());
+    }
+  }
+
   async load(farmId: string): Promise<SaveEnvelope | null> {
-    const db = await this.db();
-    const r = await req(db.transaction(SAVES, 'readonly').objectStore(SAVES).get(farmId));
+    const r = await this.withDb((db) => req(db.transaction(SAVES, 'readonly').objectStore(SAVES).get(farmId)));
     return (r as SaveEnvelope | undefined) ?? null;
   }
 
   async loadBackup(farmId: string): Promise<SaveEnvelope | null> {
-    const db = await this.db();
-    const r = await req(db.transaction(BACKUPS, 'readonly').objectStore(BACKUPS).get(farmId));
+    const r = await this.withDb((db) => req(db.transaction(BACKUPS, 'readonly').objectStore(BACKUPS).get(farmId)));
     return (r as SaveEnvelope | undefined) ?? null;
   }
 
   private write(next: SaveEnvelope, expectedRevision: number | null | 'any'): Promise<void> {
-    return this.db().then(
+    return this.withDb(
       (db) =>
         new Promise<void>((resolve, reject) => {
           const tx = db.transaction([SAVES, BACKUPS], 'readwrite');
@@ -86,6 +115,12 @@ export class IndexedDbSaveRepository implements SaveRepository {
   replace(next: SaveEnvelope): Promise<void> {
     return this.write(next, 'any');
   }
+}
+
+function isClosedConnection(err: unknown): boolean {
+  if (!(err instanceof Error) && !(typeof DOMException !== 'undefined' && err instanceof DOMException)) return false;
+  const e = err as Error;
+  return e.name === 'InvalidStateError' || /closing|closed/i.test(e.message);
 }
 
 /** Ask the browser not to clear our saves under storage pressure. Returns whether it agreed. */

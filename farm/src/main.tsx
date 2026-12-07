@@ -5,6 +5,7 @@ import { GameStore } from './application/store';
 import { systemClock, type Clock } from './domain/clock';
 import { IndexedDbSaveRepository, requestPersistentStorage } from './persistence/indexeddb';
 import { MemorySaveRepository, type SaveRepository } from './persistence/repository';
+import { FallbackSaveRepository } from './persistence/fallback';
 import type { SpriteManifest } from './render/manifest';
 import { App } from './ui/App';
 import { GameController } from './ui/controller';
@@ -32,21 +33,23 @@ function acquireWriterLock(name: string): Promise<boolean> {
  */
 async function openRepository(): Promise<{ repo: SaveRepository; persistent: boolean }> {
   try {
-    const repo = new IndexedDbSaveRepository();
+    const db = new IndexedDbSaveRepository();
     await Promise.race([
-      repo.load('__probe__'),
+      db.load('__probe__'),
       new Promise((_, reject) => setTimeout(() => reject(new Error('IndexedDB timed out')), 3000)),
     ]);
-    return { repo, persistent: true };
+    // If storage breaks later (iOS web views can close it), keep playing in memory.
+    return { repo: new FallbackSaveRepository(db, () => showMemoryOnlyBanner('Saving stopped working here, so this farm resets when you close the page.')), persistent: true };
   } catch {
     return { repo: new MemorySaveRepository(), persistent: false };
   }
 }
 
-function showMemoryOnlyBanner(): void {
+function showMemoryOnlyBanner(text = 'Saving is blocked here, so this farm resets when you close the page.'): void {
+  if (document.querySelector('.memory-banner')) return;
   const el = document.createElement('div');
   el.className = 'memory-banner';
-  el.textContent = 'Saving is blocked here, so this farm resets when you close the page.';
+  el.textContent = text;
   el.onclick = () => el.remove();
   document.body.appendChild(el);
 }

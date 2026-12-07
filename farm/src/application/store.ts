@@ -105,7 +105,8 @@ export class GameStore {
           this.set({ saveStatus: 'stale', saveError: 'Your farm changed in another tab. Reload to continue.' });
           return { ok: false, reason: 'WRONG_STATE', message: 'Your farm changed in another tab. Reload to continue.' };
         }
-        const message = `Could not save: ${err instanceof Error ? err.message : String(err)}`;
+        console.warn('Save failed', err);
+        const message = 'Your farm could not be saved just now. Try that again.';
         this.set({ saveStatus: 'error', saveError: message });
         return { ok: false, reason: 'WRONG_STATE', message };
       }
