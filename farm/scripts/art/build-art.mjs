@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { P } from './lib.mjs';
 import { grassTexture, plot } from './terrain.mjs';
 import { crop, cropIcon, CROP_IDS } from './crops.mjs';
-import { tree, TREE_IDS, cow, sheep, fence, hayBale, barn, farmhouse, farmer, readyBadge, coinFx, xpFx } from './objects.mjs';
+import { tree, TREE_IDS, cow, sheep, fence, hayBale, barn, farmhouse, farmer, readyBadge, coinFx, xpFx, arrowFx, warnFx, dustFx } from './objects.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCALE = 2;
@@ -26,7 +26,7 @@ const assets = [
   ...CROP_IDS.map((c) => cropIcon(c)),
   ...TREE_IDS.flatMap((t) => [tree(t, true), tree(t, false)]),
   cow(), sheep(), fence(0), fence(1), hayBale(), barn(), farmhouse(), farmer(),
-  readyBadge(), coinFx(), xpFx(),
+  readyBadge(), coinFx(), xpFx(), arrowFx(), warnFx(), dustFx(),
 ];
 
 const pivotPoint = (a) => {

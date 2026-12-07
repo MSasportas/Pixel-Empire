@@ -101,6 +101,7 @@ export const classicCatalog: Catalog = {
     witherBase: 2,
     witherJitter: 0.5,
     stageThresholds: [0.15, 0.4, 0.75],
+    dailyHelpCoins: 100,
     levelThresholds: levelThresholds(),
   },
   crops: byId(crops),

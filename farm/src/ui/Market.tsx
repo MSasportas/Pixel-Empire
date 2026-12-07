@@ -32,7 +32,7 @@ function SeedCard({ def, level, coins }: { def: CropDef; level: number; coins: n
       {locked ? (
         <div className="card-buy locked"><LockIcon /> Level {def.level}</div>
       ) : (
-        <button className="card-buy" disabled={poor} title={poor ? 'Not enough coins' : undefined} onClick={() => void c.chooseSeed(def.id)}>
+        <button className="card-buy" disabled={poor} title={poor ? 'Not enough coins' : undefined} onClick={() => c.chooseSeed(def.id)}>
           <CoinIcon size={18} /> {def.seedCost}
         </button>
       )}

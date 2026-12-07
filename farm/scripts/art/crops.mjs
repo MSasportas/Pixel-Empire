@@ -174,12 +174,206 @@ function witheredPlant(x, y, r, tall) {
   return out.join('');
 }
 
+
+// ---- Shared builder for bushy crops --------------------------------------------
+function bushPlant(opt) {
+  return (x, y, stage, r) => {
+    if (stage === 0) return mound(x, y) + seeds(x, y, opt.seed ?? '#e2d29a');
+    if (stage === 1) return mound(x, y) + sprout(x, y, opt.sprout ?? C.leafLight, 1);
+    const out = [];
+    const s = stage === 2 ? 0.7 : stage === 3 ? 0.9 : 1;
+    const H = opt.height * s;
+    out.push(ellipse(x, y + 0.6, opt.spread * s, opt.spread * 0.4 * s, darken(C.leaf, 0.4), 'none', 0, 'opacity="0.35"'));
+    if (opt.stake) {
+      out.push(line([x + 0.4, y + 0.5], [x + 0.4, y - opt.height * 1.05], '#8B5A33', 0.9));
+      out.push(line([x + 0.1, y + 0.5], [x + 0.1, y - opt.height * 1.05], '#B07A48', 0.4));
+    }
+    if (opt.stem) out.push(line([x, y], [x, y - H * 0.85], opt.stem, 0.8));
+    const n = opt.leaves ?? 8;
+    for (let k = 0; k < n; k++) {
+      const hy = (k / (n - 1)) * H * 0.8 + 0.5;
+      const side = k % 2 ? 1 : -1;
+      const a = (side > 0 ? -35 : -145) + (r() - 0.5) * 22 + (opt.droop ?? 0) * side;
+      const col = mix(opt.leaf, C.leafLight, r() * 0.35);
+      out.push(leaf(x + (r() - 0.5), y - hy, (opt.leafLen + r()) * s, opt.leafWid * s, a, col));
+    }
+    if (opt.top) out.push(leaf(x, y - H * 0.85, opt.leafLen * 0.8 * s, opt.leafWid * s, -90, mix(opt.leaf, C.leafLight, 0.3)));
+    if (stage >= 3 && opt.fruit) {
+      for (const [dx, dy] of opt.spots) out.push(opt.fruit(x + dx * s, y - dy * s, stage === 4, r));
+    }
+    return out.join('');
+  };
+}
+
+const berry = (col, hi, size) => (x, y, ripe, r) => {
+  const c = ripe ? col : mix('#C9D98A', col, 0.15);
+  let o = '';
+  for (const [dx, dy] of [[0, 0], [1.1 * size, 0.4], [0.5 * size, -0.9 * size]]) {
+    o += circle(x + dx + (r() - 0.5) * 0.2, y + dy, size, c, darken(c, 0.5), 0.35);
+    o += circle(x + dx - size * 0.35, y + dy - size * 0.35, size * 0.3, lighten(c, ripe ? 0.55 : 0.3), 'none', 0, 'opacity="0.85"');
+  }
+  return o;
+};
+
+const raspberryPlant = bushPlant({
+  leaf: '#4E8F3A', height: 9, spread: 5.5, leafLen: 3.6, leafWid: 1.6, leaves: 9, stem: '#7a5a3a',
+  spots: [[-2.4, 3], [2.2, 4.4], [0.2, 6.6], [-1.2, 1.4]],
+  fruit: (x, y, ripe) => {
+    const c = ripe ? '#D81E5B' : '#D9C38A';
+    let o = '';
+    for (const [dx, dy] of [[0, 0], [0.8, 0.3], [-0.8, 0.3], [0, 0.9], [0.5, -0.6], [-0.5, -0.6], [0, 1.6]]) o += circle(x + dx, y + dy, 0.62, c, darken(c, 0.45), 0.25);
+    return o + circle(x - 0.4, y - 0.5, 0.3, lighten(c, 0.6));
+  },
+});
+
+const blueberryPlant = bushPlant({
+  leaf: '#3F8040', height: 8, spread: 6, leafLen: 3.2, leafWid: 1.5, leaves: 10, stem: '#6d4e3a',
+  spots: [[-2.6, 2.6], [2.4, 3.6], [0, 5.8], [-0.6, 1]],
+  fruit: berry('#3F5FB8', '#9fb8ff', 0.95),
+});
+
+const tomatoPlant = bushPlant({
+  leaf: '#3F8A33', height: 12, spread: 5, leafLen: 3.8, leafWid: 1.7, leaves: 9, stake: true, stem: '#4f7a2e',
+  spots: [[-2, 4], [2.2, 6], [-1.4, 8.6], [1.6, 2.2]],
+  fruit: (x, y, ripe) => {
+    const c = ripe ? '#E5372A' : '#9CC25A';
+    return circle(x, y, 1.9, c, darken(c, 0.5), 0.45) + ellipse(x - 0.6, y - 0.7, 0.6, 0.4, lighten(c, 0.6), 'none', 0, 'opacity="0.9"') +
+      path(`M${f(x - 1)},${f(y - 1.6)} l${f(1)},${f(-0.6)} l${f(1)},${f(0.6)}`, '#3f7a28', '#24461a', 0.3);
+  },
+});
+
+const pepperPlant = bushPlant({
+  leaf: '#3E8C3A', height: 9, spread: 5.5, leafLen: 3.6, leafWid: 1.6, leaves: 9, stem: '#4f7a2e',
+  spots: [[-2.2, 4.2], [2.3, 5], [0, 2.6]],
+  fruit: (x, y, ripe) => {
+    const c = ripe ? '#D6301F' : '#5DA93A';
+    return path(`M${f(x - 1.1)},${f(y - 1)} Q${f(x - 1.6)},${f(y + 2.4)} ${f(x + 0.2)},${f(y + 3.6)} Q${f(x + 1.4)},${f(y + 1.8)} ${f(x + 1.1)},${f(y - 1)}Z`, c, darken(c, 0.5), 0.4) +
+      line([x - 0.4, y - 0.2], [x - 0.5, y + 2], lighten(c, 0.5), 0.45, 'opacity="0.8"') + line([x, y - 1], [x + 0.3, y - 2.2], '#3f7a28', 0.7);
+  },
+});
+
+const peasPlant = bushPlant({
+  leaf: '#5AA346', height: 12, spread: 4.5, leafLen: 2.8, leafWid: 1.4, leaves: 10, stake: true, stem: '#5aa346', droop: 15,
+  spots: [[-1.8, 4], [1.8, 6.2], [-1.4, 8.6], [1.4, 2.4]],
+  fruit: (x, y, ripe) => {
+    const c = ripe ? '#4FB52E' : '#B9DE8A';
+    const k = ripe ? 1.4 : 1;
+    let o = path(`M${f(x - 0.8 * k)},${f(y - 1.8 * k)} Q${f(x + 1.4 * k)},${f(y)} ${f(x + 0.2 * k)},${f(y + 2.2 * k)} Q${f(x - 1.6 * k)},${f(y + 0.2 * k)} ${f(x - 0.8 * k)},${f(y - 1.8 * k)}Z`, c, darken(c, 0.55), 0.45);
+    if (ripe) for (const t of [-1, 0, 1]) o += circle(x - 0.1 + t * 0.2, y + t * 1.4, 0.6, lighten(c, 0.45));
+    return o;
+  },
+});
+
+const artichokePlant = bushPlant({
+  leaf: '#7FA58E', height: 7, spread: 6.5, leafLen: 4.8, leafWid: 1.5, leaves: 8, droop: 25, top: true, sprout: '#93B9A0',
+  spots: [[0, 7.5], [-2.8, 4.5], [2.8, 4.8]],
+  fruit: (x, y, ripe) => {
+    const c = ripe ? '#6E9A5C' : '#9BBF8A';
+    let o = ellipse(x, y, 2.1, 2.6, c, darken(c, 0.5), 0.45);
+    for (const [dy, w] of [[-1.2, 1.4], [0, 1.9], [1.2, 1.5]]) o += path(`M${f(x - w)},${f(y + dy)} q${f(w)},${f(1)} ${f(2 * w)},0`, 'none', darken(c, 0.35), 0.45);
+    if (ripe) o += ellipse(x, y - 2.2, 1.1, 0.6, '#8E5BA8', '#4f2c63', 0.35);
+    return o;
+  },
+});
+
+const cottonPlant = bushPlant({
+  leaf: '#4D8B3A', height: 10, spread: 5.5, leafLen: 3.2, leafWid: 1.6, leaves: 8, stem: '#7a5034',
+  spots: [[-2.4, 3.6], [2.4, 5.2], [0, 8.2], [-1.6, 6.6], [1.6, 1.8]],
+  fruit: (x, y, ripe) => {
+    if (!ripe) return circle(x, y, 1, '#8DBA5E', '#3e6a28', 0.35);
+    let o = '';
+    for (const [dx, dy] of [[0, 0], [1, 0.4], [-1, 0.4], [0, -0.8]]) o += circle(x + dx, y + dy, 1.1, '#FFFFFF', '#bdb7aa', 0.35);
+    return o + path(`M${f(x - 1.3)},${f(y + 1.2)} l${f(1.3)},${f(0.8)} l${f(1.3)},${f(-0.8)}`, '#7a5034', '#4a2f1a', 0.3);
+  },
+});
+
+const squashPlant = (x, y, stage, r) => {
+  if (stage < 3) return pumpkinPlant(x, y, stage, r);
+  // pumpkin-style leaves, then a yellow crookneck squash
+  const base = pumpkinPlant(x, y, 2, r).replace(/<ellipse[^>]*opacity="0.35"\/>/, '');
+  const ripe = stage === 4;
+  const c = ripe ? '#F2C230' : '#C7CF6A';
+  const px = x + 0.8, py = y + 0.8;
+  return base + ellipse(x, y + 0.8, 7, 2.6, darken(C.leaf, 0.4), 'none', 0, 'opacity="0.2"') +
+    path(`M${f(px - 3.6)},${f(py + 0.6)} Q${f(px - 3.6)},${f(py - 2.2)} ${f(px)},${f(py - 1.8)} Q${f(px + 2.6)},${f(py - 2)} ${f(px + 3)},${f(py - 4)} Q${f(px + 4)},${f(py - 2)} ${f(px + 2)},${f(py + 0.4)} Q${f(px)},${f(py + 2.2)} ${f(px - 3.6)},${f(py + 0.6)}Z`, c, darken(c, 0.5), 0.5) +
+    ellipse(px - 1.6, py - 0.6, 1.2, 0.5, lighten(c, 0.6), 'none', 0, 'opacity="0.8"') + line([px + 3, py - 4], [px + 3.5, py - 5], '#6B4A22', 0.8);
+};
+
+const ricePlant = (x, y, stage, r) => {
+  if (stage === 0) return mound(x, y) + seeds(x, y, '#efe3b9');
+  const out = [ellipse(x, y + 0.5, 5.5, 2, '#4f8fa8', 'none', 0, 'opacity="0.45"'), mound(x, y)];
+  const n = stage === 1 ? 4 : 10;
+  const h = stage === 1 ? 4 : stage === 2 ? 8 : 11;
+  const col = stage === 4 ? '#B89C3A' : stage === 3 ? '#7FA83E' : C.leaf;
+  for (let k = 0; k < n; k++) {
+    const bx = x + (k - (n - 1) / 2) * 0.7, lean = (k - (n - 1) / 2) * 0.5 + (r() - 0.5);
+    const top = [bx + lean, y - h * (0.8 + r() * 0.25)];
+    out.push(path(`M${f(bx)},${f(y)} Q${f(bx + lean * 0.2)},${f(y - h * 0.5)} ${f(top[0])},${f(top[1])}`, 'none', darken(col, 0.1), 0.8));
+    if (stage >= 3 && k % 2 === 0) {
+      const hc = stage === 4 ? '#E8D27A' : '#C9D98A';
+      for (let g = 0; g < 4; g++) out.push(ellipse(top[0] + lean * 0.3 + g * 0.35, top[1] + g * 0.9, 0.45, 0.7, hc, darken(hc, 0.4), 0.2));
+    }
+  }
+  return out.join('');
+};
+
+const sunflowerPlant = (x, y, stage, r) => {
+  if (stage === 0) return mound(x, y) + seeds(x, y, '#5b4a3a');
+  if (stage === 1) return mound(x, y) + sprout(x, y, C.leafLight, 1.2);
+  const out = [ellipse(x, y + 0.6, 4.5, 1.8, darken(C.leaf, 0.4), 'none', 0, 'opacity="0.35"')];
+  const H = stage === 2 ? 9 : stage === 3 ? 15 : 18;
+  out.push(line([x, y], [x + 0.6, y - H], '#5E8F33', 1.1));
+  for (const [hy, a] of [[0.25, -150], [0.3, -30], [0.55, -155], [0.6, -25]]) out.push(leaf(x + hy * 0.6, y - H * hy, 4.2, 2.2, a + (r() - 0.5) * 10, mix(C.leaf, C.leafLight, r() * 0.4)));
+  const cx = x + 0.6, cy = y - H;
+  if (stage === 2) return out.join('') + leaf(cx, cy + 1, 2.6, 1.2, -90, C.leafLight);
+  if (stage === 3) return out.join('') + circle(cx, cy, 2.2, '#7FAE45', '#3e6a28', 0.4);
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * 360;
+    out.push(ellipse(cx, cy - 3.3, 0.95, 2.1, '#FFC928', '#B07A0E', 0.3, `transform="rotate(${a} ${f(cx)} ${f(cy)})"`));
+  }
+  out.push(circle(cx, cy, 2.3, '#6B3E1E', '#3b2210', 0.4));
+  for (let k = 0; k < 5; k++) out.push(circle(cx + (r() - 0.5) * 2.4, cy + (r() - 0.5) * 2.4, 0.3, '#A06A35'));
+  return out.join('');
+};
+
+const grapePlant = (x, y, stage, r) => {
+  if (stage === 0) return mound(x, y) + seeds(x, y, '#c9b88a');
+  if (stage === 1) return mound(x, y) + sprout(x, y, C.leafLight, 1);
+  const out = [ellipse(x, y + 0.6, 5.5, 2, darken(C.leaf, 0.4), 'none', 0, 'opacity="0.35"')];
+  const H = 11;
+  out.push(line([x - 3.5, y + 0.5], [x - 3.5, y - H], '#8B5A33', 0.9), line([x + 3.5, y + 0.5], [x + 3.5, y - H], '#8B5A33', 0.9));
+  out.push(line([x - 3.5, y - H * 0.75], [x + 3.5, y - H * 0.75], '#6b5a4a', 0.4));
+  out.push(path(`M${f(x)},${f(y)} q${f(-1)},${f(-H * 0.4)} ${f(0.4)},${f(-H * 0.75)} t${f(3)},0 M${f(x)},${f(y - H * 0.5)} q${f(-2)},${f(-1)} ${f(-3.5)},${f(-H * 0.25)}`, 'none', '#6d4e3a', 0.7));
+  const s = stage === 2 ? 0.7 : 1;
+  for (const [dx, dy] of [[-2.6, 0.72], [0, 0.82], [2.6, 0.72], [-1.4, 0.5], [1.4, 0.55]]) out.push(leaf(x + dx, y - H * dy, 3.4 * s, 2 * s, -90 + dx * 15, mix('#4F8F3A', C.leafLight, r() * 0.4)));
+  if (stage >= 3) {
+    const c = stage === 4 ? '#6B2D8F' : '#A7C46A';
+    for (const dx of [-2, 1.8]) {
+      const gx = x + dx, gy = y - H * 0.6;
+      for (const [ox, oy] of [[0, 0], [-0.9, 0], [0.9, 0], [-0.45, 0.9], [0.45, 0.9], [0, 1.8], [0, 2.6]]) out.push(circle(gx + ox, gy + oy, 0.65, c, darken(c, 0.5), 0.25));
+      out.push(circle(gx - 0.6, gy - 0.2, 0.25, lighten(c, 0.6)));
+    }
+  }
+  return out.join('');
+};
+
 const SPECIES = {
   strawberry: { draw: strawberryPlant, tall: false },
   wheat: { draw: wheatPlant, tall: true },
   pumpkin: { draw: pumpkinPlant, tall: false },
   eggplant: { draw: eggplantPlant, tall: true },
   soybean: { draw: soybeanPlant, tall: false },
+  squash: { draw: squashPlant, tall: false },
+  artichoke: { draw: artichokePlant, tall: false },
+  rice: { draw: ricePlant, tall: true },
+  raspberry: { draw: raspberryPlant, tall: true },
+  cotton: { draw: cottonPlant, tall: true },
+  pepper: { draw: pepperPlant, tall: false },
+  blueberry: { draw: blueberryPlant, tall: false },
+  tomato: { draw: tomatoPlant, tall: true },
+  sunflower: { draw: sunflowerPlant, tall: true },
+  grape: { draw: grapePlant, tall: true },
+  peas: { draw: peasPlant, tall: true },
 };
 export const CROP_IDS = Object.keys(SPECIES);
 export const STAGE_NAMES = ['seeded', 'early', 'mid', 'late', 'ripe', 'withered'];
@@ -190,7 +384,7 @@ export function crop(cropId, stage) {
   const r = rng(cropId.length * 131 + stage * 7 + 3);
   const out = [];
   // Pumpkins sprawl, so they only use five spots.
-  const spots = cropId === 'pumpkin' && stage >= 2 ? SPOTS.filter((_, i) => [0, 2, 4, 6, 8].includes(i)) : SPOTS;
+  const spots = (cropId === 'pumpkin' || cropId === 'squash') && stage >= 2 ? SPOTS.filter((_, i) => [0, 2, 4, 6, 8].includes(i)) : SPOTS;
   for (const [gx, gy] of spots) {
     const [x, y] = P(gx + (r() - 0.5) * 0.1, gy + (r() - 0.5) * 0.1, LIP);
     out.push(stage === 5 ? witheredPlant(x, y, r, sp.tall) : sp.draw(x, y, stage, r));

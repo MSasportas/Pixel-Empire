@@ -16,10 +16,16 @@ Where this build follows the classic reference (master spec), where it differs, 
 | 2026-12-06 | Depth sorting | Upright objects sorted by footprint-centre depth (x + y + (w+h)/2) with id tie-break; plots/soil on a ground layer underneath | Spec 4.3 says front-footprint depth; centre depth handled large-barn-next-to-small-item cases better in the reference scene. Revisit with dependency ordering if a case breaks |
 | 2026-12-06 | Art pipeline | Art is procedural SVG drawn by code and rendered at 2x in headless Chromium instead of Blender | CLAUDE.md allows original SVG/2D with free tooling; Blender is not installed in the build environment. Blender stays an option on the owner's Windows PC |
 
+| 2026-12-07 | Art | Owner approved the B1 art direction | Owner, in the project thread |
+| 2026-12-07 | Click queue | Clicks queue for the farmer (cap 30, duplicates ignored); each command commits and saves when the farmer arrives (walk ≤ 0.5 s), so a click is not instant | Spec 4.6 / 5.2 |
+| 2026-12-07 | Tutorial | Six steps from spec 6; step 5 says neighbours come later instead of showing pretend neighbours | Spec 6 + CLAUDE.md |
+| 2026-12-07 | Helping hand | 100 coins once per UTC day, only when the player cannot afford plow + cheapest seed and has nothing growing, ripe or collectable | Spec 10.4 (R) |
+| 2026-12-07 | Audio | Short original effects synthesised with Web Audio; no music yet | Spec 4.6 |
+
 ## Not done yet (by milestone)
 
-- B2: tutorial, sounds, farmer walking to the action, click queue.
 - B3: buying/placing/moving/selling trees, animals, buildings and decorations (market shows them as "Coming soon"), storage.
 - B4: expansions, vehicles and fuel, mastery stars and ribbons, economy simulation.
 - B5: housing, collections, crafting.
-- Art: 11 of the 16 catalogue seeds have no art yet (hidden from the market). Only 3 of 6 trees and 2 of 7 animals are drawn; one farmer facing; no walk/work animation.
+- Art: only 3 of 6 trees and 2 of 7 animals are drawn; the farmer has one pose (walking is a hop, work is a squash).
+- Recovery item for withered crops (spec 3.1) is not in yet.

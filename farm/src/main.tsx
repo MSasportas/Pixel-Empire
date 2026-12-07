@@ -7,6 +7,7 @@ import { IndexedDbSaveRepository, requestPersistentStorage } from './persistence
 import type { SpriteManifest } from './render/manifest';
 import { App } from './ui/App';
 import { GameController } from './ui/controller';
+import { SoundBoard } from './ui/sound';
 import './ui/styles.css';
 
 /** Only one tab may write a farm. Others open it view-only (spec: serialize writes across tabs). */
@@ -51,6 +52,10 @@ async function boot(): Promise<void> {
     else if (channel) channel.onmessage = () => void store.refresh();
 
     const controller = new GameController(store, new Set(Object.keys(manifest.sprites)));
+    const sound = new SoundBoard();
+    sound.volume = store.state.settings.sfxVolume;
+    store.subscribe((snap) => (sound.volume = snap.state.settings.sfxVolume));
+    controller.sfx = (name) => sound.play(name);
     root.render(<App controller={controller} manifest={manifest} />);
   } catch (err) {
     root.render(

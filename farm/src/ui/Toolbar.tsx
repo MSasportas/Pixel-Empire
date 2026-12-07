@@ -31,7 +31,7 @@ export function Toolbar() {
       <ToolButton label="Plow" keyHint="2" active={ui.tool === 'plow'} onClick={pick('plow')}><PlowIcon /></ToolButton>
       {seed && (
         <ToolButton label={seed.name} keyHint="3" active={ui.tool === 'seed'} onClick={pick('seed')}>
-          <AtlasThumb frame={`${seed.art}.ripe`} size={34} alt="" />
+          <AtlasThumb frame={`icon.${seed.art}`} size={36} alt="" />
         </ToolButton>
       )}
       <ToolButton label="Move" disabled note="Moving things arrives with the next milestone (B3)"><MoveIcon /></ToolButton>

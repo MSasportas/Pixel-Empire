@@ -1,12 +1,12 @@
 # Implementation status
 
-_Last updated 2026-12-06._
+_Last updated 2026-12-07._
 
 ## Where we are
 
 - **B0 Repository: done.** Vite + TypeScript + Phaser 3 + React, injected clock, IndexedDB saves behind a `SaveRepository` interface, export/import, version-checked save envelope, one-writer-per-farm across tabs.
-- **B1 Visual proof: built, waiting for the owner's art approval.** Isometric projection, camera pan/zoom/pinch, pixel-accurate picking, depth sorting, art pipeline, reference farm, HUD, toolbar, market, neighbour strip.
-- Basic plow → plant → grow → harvest and tree/animal collecting already work, because the HUD needed real actions to test against. B2 finishes the farming loop (tutorial, polish, more tests).
+- **B1 Visual proof: done. Art style approved by the owner on 2026-12-07.**
+- **B2 Farming: built** (branch `claude/farm-b2-farming`). All 16 seeds drawn in the approved style; starter farm from spec 6; plow, plant, grow, harvest, wither; 6-step tutorial that is skippable and resumes after reload; farmer walks to each job with a short work animation; click queue (max 30, repeat clicks on one target ignored, Esc clears); synthesised sound effects with a volume setting; level-up window with unlocks; wither warning badge and tooltip; tap-for-timer on touch; once-a-day 100-coin helping hand when a player is broke with nothing growing (spec 10.4).
 
 ## Checks run (2026-12-06)
 
@@ -14,18 +14,19 @@ _Last updated 2026-12-06._
 |---|---|---|
 | Lint | `npm run lint` | pass |
 | Types | `npm run typecheck` | pass |
-| Unit tests | `npm test` | 25 passed |
+| Unit tests | `npm test` | 36 passed |
 | Production build | `npm run build` | pass |
-| Browser checks under `/Pixel-Empire/farm/` | `npm run e2e` | 12 passed (harvest, double-click, reload, planting, 4h clock jump, plow, drag-to-pan, second tab view-only, export, no missing files, no page errors) |
+| Browser checks under `/Pixel-Empire/farm/` | `npm run e2e` | 16 passed (tutorial start/advance/resume/skip, harvest, double-click, reload, planting, 4h clock jump, plow, drag-to-pan, second tab view-only, export, no missing files, no page errors) |
 
 ## Screenshots (in-game, real browser)
 
 `docs/qa/b1/` (JPEG copies; full-size PNGs are made by `npm run shots`): 01 full farm, 02 medium zoom, 03 crop close-up, 04 market, 05 neighbour strip, 06 phone portrait, 07 phone landscape. Art contact sheet: `docs/qa/contact-sheet.png`.
 
+B2 screenshots: `docs/qa/b2/` (tips, harvest, seed market, wither warning, level up).
+
 ## Next
 
-1. Owner approves or changes the art style (the only approval gate).
-2. Then draw the rest of the catalogue and start B2.
+B3 Estate: buying and placing trees, animals, buildings and decorations; move, rotate, sell; storage; drawing the remaining trees (peach, plum, banana...) and animals (chicken, pig, horse, goat, duck).
 
 ## Resume commands
 

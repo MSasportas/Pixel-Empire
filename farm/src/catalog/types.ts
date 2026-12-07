@@ -55,6 +55,8 @@ export interface BalanceConfig {
   witherJitter: number;
   /** Progress thresholds for seeded / early / mid / late art stages. */
   stageThresholds: [number, number, number];
+  /** Coins granted once per UTC day when a player is stuck with no coins and nothing growing. */
+  dailyHelpCoins: number;
   /** Cumulative XP for levels 1..N (index 0 = level 1). */
   levelThresholds: number[];
 }

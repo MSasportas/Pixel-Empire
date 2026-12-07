@@ -11,6 +11,9 @@ import { Settings } from './Settings';
 import { Toasts } from './Toasts';
 import { Toolbar, ZoomControls } from './Toolbar';
 import { Tooltip } from './Tooltip';
+import { Tutorial } from './Tutorial';
+import { LevelUp } from './LevelUp';
+import { HelpOffer } from './HelpOffer';
 
 function Banner() {
   const { saveStatus, saveError, readOnly } = useFarm();
@@ -61,10 +64,13 @@ export function App({ controller, manifest }: { controller: GameController; mani
         <ZoomControls />
         <Toolbar />
         <NeighborStrip />
+        <Tutorial />
+        <HelpOffer />
         <Tooltip />
         <Toasts />
         <Market />
         <Settings />
+        <LevelUp />
       </div>
     </ControllerContext.Provider>
   );

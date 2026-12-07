@@ -417,3 +417,22 @@ export function xpFx() {
   }
   return { key: 'fx.xp', footprint: { w: 1, h: 1 }, pivot: 'raw', layer: 'fx', svg: poly(star, '#5BC0EB', '#1f5f80', 0.8) + ellipse(-1, -1.6, 1.2, 0.7, '#E6F7FF') };
 }
+
+/** Bouncing tutorial pointer. */
+export function arrowFx() {
+  const d = 'M-4,-22 L4,-22 L4,-10 L9,-10 L0,0 L-9,-10 L-4,-10Z';
+  return { key: 'fx.arrow', footprint: { w: 1, h: 1 }, pivot: 'raw', layer: 'fx', svg: path(d, '#FFD84A', '#7a5a0e', 1.2) + path('M-2,-20 L1,-20 L1,-11', 'none', '#FFF4C0', 1, 'opacity="0.9"') };
+}
+
+/** "About to wither" warning badge. */
+export function warnFx() {
+  return {
+    key: 'fx.warn', footprint: { w: 1, h: 1 }, pivot: 'raw', layer: 'fx',
+    svg: circle(0, -6, 6, '#FF8A3D', '#8a3a0e', 0.9) + path('M0,-10 L0,-5', 'none', '#fff', 1.8) + circle(0, -2.6, 0.95, '#fff'),
+  };
+}
+
+/** Little soil puff for plowing/planting. */
+export function dustFx() {
+  return { key: 'fx.dust', footprint: { w: 1, h: 1 }, pivot: 'raw', layer: 'fx', svg: circle(0, 0, 3, '#C9A274', 'none', 0, 'opacity="0.85"') + circle(2.2, -1, 2, '#D9B78C', 'none', 0, 'opacity="0.8"') };
+}

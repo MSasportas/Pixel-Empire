@@ -2,11 +2,12 @@ import Phaser from 'phaser';
 import type { GameEvent } from '../application/commands';
 import type { GameStore } from '../application/store';
 import { footprintOf } from '../application/world';
-import { cropStage, plotPhase } from '../domain/crops';
+import { cropStage, plotPhase, witherWarning } from '../domain/crops';
+import type { Rect } from '../domain/footprint';
 import { CELL_H, CELL_W, depthOf, gridToWorld, worldToCell } from '../domain/iso';
 import { producerIsReady } from '../domain/producers';
 import type { Entity, FarmState } from '../domain/state';
-import type { GameController } from '../ui/controller';
+import type { GameController, WorkKind } from '../ui/controller';
 import type { SpriteManifest } from './manifest';
 
 const STAGE_NAMES = ['seeded', 'early', 'mid', 'late', 'ripe', 'withered'] as const;
@@ -37,6 +38,10 @@ export class FarmScene extends Phaser.Scene {
   private deps!: SceneDeps;
   private views = new Map<string, EntityView>();
   private avatar?: Phaser.GameObjects.Image;
+  /** Where the farmer is drawn (grid units). Visual only; never saved. */
+  private avatarPos = { x: 0, y: 0 };
+  private arrow?: Phaser.GameObjects.Image;
+  private queuedGfx!: Phaser.GameObjects.Graphics;
   private ghost!: Phaser.GameObjects.Graphics;
   private userZoom = 1;
   private dragStart: { x: number; y: number; scrollX: number; scrollY: number } | null = null;
@@ -62,6 +67,9 @@ export class FarmScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#4a9440');
     this.drawGround(store.state);
     this.ghost = this.add.graphics().setDepth(DEPTH_GHOST);
+    this.queuedGfx = this.add.graphics().setDepth(DEPTH_GHOST + 1);
+    this.avatarPos = { x: store.state.avatar.x + 0.5, y: store.state.avatar.y + 0.5 };
+    controller.actor = { walkTo: (r) => this.walkTo(r), work: (k, r) => this.work(k, r) };
     this.syncEntities(store.state);
     this.fit();
 
@@ -118,7 +126,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ entities
-  private frameFor(e: Entity, now: number): { ground?: string; upright?: string; ready?: boolean; flip?: boolean } {
+  private frameFor(e: Entity, now: number): { ground?: string; upright?: string; ready?: boolean; flip?: boolean; warn?: boolean } {
     const { catalog } = this.deps.store;
     if (e.type === 'plot') {
       const ph = plotPhase(e, now);
@@ -127,7 +135,7 @@ export class FarmScene extends Phaser.Scene {
       const def = catalog.crops[e.crop.cropId];
       const stage = cropStage(e.crop, now, catalog.balance.stageThresholds);
       const art = def ? def.art : `crop.${e.crop.cropId}`;
-      return { ground, upright: `${art}.${STAGE_NAMES[stage]}` };
+      return { ground, upright: `${art}.${STAGE_NAMES[stage]}`, warn: ph === 'ripe' && witherWarning(e.crop, now) };
     }
     if (e.type === 'producer') {
       const def = catalog.producers[e.defId];
@@ -154,7 +162,7 @@ export class FarmScene extends Phaser.Scene {
     for (const e of s.entities) {
       seen.add(e.id);
       const f = this.frameFor(e, now);
-      const look = `${f.ground}|${f.upright}|${f.ready}|${f.flip}`;
+      const look = `${f.ground}|${f.upright}|${f.ready}|${f.flip}|${f.warn}`;
       let v = this.views.get(e.id);
       if (v && v.look === look) continue;
       if (!v) {
@@ -184,9 +192,14 @@ export class FarmScene extends Phaser.Scene {
         v.upright.destroy();
         v.upright = undefined;
       }
-      if (f.ready && v.upright) {
-        const top = v.upright.getTopCenter();
-        v.badge ??= this.add.image(0, 0, ATLAS, 'fx.ready').setScale(0.36).setAlpha(0.92).setDepth(DEPTH_FX - 1);
+      if ((f.ready || f.warn) && v.upright) {
+        const top = f.warn ? { x: gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2).x, y: gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2).y - 16 } : v.upright.getTopCenter();
+        if (v.badge && v.badge.frame.name !== (f.warn ? 'fx.warn' : 'fx.ready')) {
+          (v.badge.getData('tween') as Phaser.Tweens.Tween | undefined)?.remove();
+          v.badge.destroy();
+          v.badge = undefined;
+        }
+        v.badge ??= this.add.image(0, 0, ATLAS, f.warn ? 'fx.warn' : 'fx.ready').setScale(f.warn ? 0.45 : 0.36).setAlpha(0.95).setDepth(DEPTH_FX - 1);
         v.badge.setPosition(top.x ?? 0, (top.y ?? 0) + 2);
         if (!this.deps.store.state.settings.reducedMotion && !v.badge.getData('tween')) {
           v.badge.setData('tween', this.tweens.add({ targets: v.badge, y: (top.y ?? 0) - 2, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' }));
@@ -204,12 +217,93 @@ export class FarmScene extends Phaser.Scene {
       v.badge?.destroy();
       this.views.delete(id);
     }
-    // farmer
-    const a = s.avatar;
-    if (!this.avatar) this.avatar = this.add.image(0, 0, ATLAS, 'avatar.farmer');
-    const info = this.deps.manifest.sprites['avatar.farmer']!;
-    const p = gridToWorld(a.x + 1, a.y + 1);
-    this.avatar.setOrigin(info.pivot.x, info.pivot.y).setScale(1 / info.scale).setPosition(p.x, p.y).setDepth(DEPTH_UPRIGHT + depthOf(a.x, a.y, 1, 1) + 0.01);
+    if (!this.avatar) {
+      const info = this.deps.manifest.sprites['avatar.farmer']!;
+      this.avatar = this.add.image(0, 0, ATLAS, 'avatar.farmer').setOrigin(info.pivot.x, info.pivot.y).setScale(1 / info.scale);
+      this.placeAvatar();
+    }
+    this.syncTutorialArrow();
+  }
+
+  // ------------------------------------------------------------------ farmer
+  /** The farmer's feet are at avatarPos; the sprite pivot is the front corner of a 1x1 cell. */
+  private placeAvatar(): void {
+    const { x, y } = this.avatarPos;
+    const p = gridToWorld(x + 0.5, y + 0.5);
+    this.avatar?.setPosition(p.x, p.y).setDepth(DEPTH_UPRIGHT + depthOf(x - 0.5, y - 0.5, 1, 1) + 0.01);
+  }
+
+  private walkTo(r: Rect): Promise<void> {
+    const target = { x: r.x + r.w / 2, y: r.y + r.h + 0.4 };
+    const dist = Math.hypot(target.x - this.avatarPos.x, target.y - this.avatarPos.y);
+    const reduced = this.deps.store.state.settings.reducedMotion;
+    if (!this.avatar || dist < 0.3) return Promise.resolve();
+    const from = gridToWorld(this.avatarPos.x, this.avatarPos.y), to = gridToWorld(target.x, target.y);
+    this.avatar.setFlipX(to.x > from.x);
+    if (reduced) {
+      this.avatarPos = target;
+      this.placeAvatar();
+      return Promise.resolve();
+    }
+    const duration = Math.min(520, 90 + dist * 28);
+    const start = { ...this.avatarPos };
+    return new Promise((resolve) => {
+      this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration,
+        ease: 'Sine.inOut',
+        onUpdate: (tw) => {
+          const t = tw.getValue() ?? 0;
+          this.avatarPos = { x: start.x + (target.x - start.x) * t, y: start.y + (target.y - start.y) * t };
+          this.placeAvatar();
+          this.avatar!.y -= Math.abs(Math.sin(t * Math.PI * Math.max(2, Math.round(dist / 3)))) * 2.5;
+        },
+        onComplete: () => resolve(),
+      });
+    });
+  }
+
+  private work(kind: WorkKind, r: Rect): Promise<void> {
+    if (!this.avatar || this.deps.store.state.settings.reducedMotion) return Promise.resolve();
+    const c = gridToWorld(r.x + r.w / 2, r.y + r.h / 2);
+    if (kind === 'plow' || kind === 'plant') {
+      for (let i = 0; i < 5; i++) {
+        const d = this.add.image(c.x + (i - 2) * 9, c.y + ((i * 7) % 5) - 2, ATLAS, 'fx.dust').setScale(0.4).setDepth(DEPTH_FX - 2);
+        this.tweens.add({ targets: d, y: d.y - 8, alpha: 0, scale: 0.7, duration: 420, delay: i * 40, onComplete: () => d.destroy() });
+      }
+    }
+    const base = this.avatar.scaleY;
+    return new Promise((resolve) => {
+      this.tweens.add({
+        targets: this.avatar,
+        scaleY: base * 0.86,
+        scaleX: this.avatar!.scaleX * 1.08,
+        duration: 90,
+        yoyo: true,
+        repeat: kind === 'plow' ? 2 : 1,
+        onComplete: () => {
+          this.avatar!.setScale(base);
+          resolve();
+        },
+      });
+    });
+  }
+
+  private syncTutorialArrow(): void {
+    const id = this.deps.controller.tutorialTarget();
+    const e = id ? this.deps.store.state.entities.find((x) => x.id === id) : undefined;
+    if (!e) {
+      this.arrow?.setVisible(false);
+      return;
+    }
+    const fp = footprintOf(e, this.deps.store.catalog);
+    const p = gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2);
+    if (!this.arrow) {
+      this.arrow = this.add.image(p.x, p.y - 14, ATLAS, 'fx.arrow').setOrigin(0.5, 1).setScale(0.6).setDepth(DEPTH_FX + 1);
+      this.tweens.add({ targets: this.arrow, scaleY: 0.52, yoyo: true, repeat: -1, duration: 420, ease: 'Sine.inOut' });
+    }
+    this.arrow.setVisible(true).setPosition(p.x, p.y - 14);
   }
 
   // ------------------------------------------------------------------ fx
@@ -339,7 +433,7 @@ export class FarmScene extends Phaser.Scene {
       }
       if (wasDrag || p.button !== 0) return;
       const { cell, entityId } = this.pickAt(p);
-      void this.deps.controller.click(cell, entityId);
+      this.deps.controller.click(cell, entityId);
     });
     this.input.on('gameout', () => this.deps.controller.setHover(null));
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
@@ -354,6 +448,13 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private refreshGhost(): void {
+    const q = this.queuedGfx;
+    q.clear();
+    for (const r of this.deps.controller.state.queued) {
+      const pts = [gridToWorld(r.x, r.y), gridToWorld(r.x + r.w, r.y), gridToWorld(r.x + r.w, r.y + r.h), gridToWorld(r.x, r.y + r.h)];
+      q.lineStyle(2, 0xffffff, 0.9).strokePoints(pts, true);
+    }
+    this.syncTutorialArrow();
     const g = this.ghost;
     g.clear();
     const h = this.deps.controller.state.hover;

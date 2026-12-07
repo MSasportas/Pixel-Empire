@@ -76,6 +76,8 @@ export interface FarmState {
   mastery: Record<string, number>;
   vehicle: { fuel: number; fuelUpdatedAt: number } | null;
   tutorial: { step: number; done: boolean };
+  /** UTC day (YYYY-MM-DD) the out-of-coins helper grant was last claimed. Optional: older saves lack it. */
+  helpClaimedDay?: string | null;
   settings: Settings;
 }
 

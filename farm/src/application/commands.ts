@@ -12,7 +12,9 @@ export type Command =
   | { type: 'PLANT'; plotId: string; cropId: string }
   | { type: 'HARVEST'; plotId: string }
   | { type: 'COLLECT'; entityId: string }
-  | { type: 'SETTINGS'; patch: Partial<Settings> };
+  | { type: 'SETTINGS'; patch: Partial<Settings> }
+  | { type: 'TUTORIAL'; step: number; done: boolean }
+  | { type: 'DAILY_HELP' };
 
 export type GameEvent =
   | { type: 'coins'; amount: number; at: { entityId: string } }
@@ -127,5 +129,40 @@ export function applyCommand(state: FarmState, cmd: Command, catalog: Catalog, n
 
     case 'SETTINGS':
       return { ok: true, state: { ...state, settings: { ...state.settings, ...cmd.patch } }, events };
+
+    case 'TUTORIAL': {
+      // Tutorial progress only moves forward and never touches the economy.
+      const cur = state.tutorial;
+      if (cur.done || cmd.step < cur.step) return reject('WRONG_STATE', 'Tutorial already past that step.');
+      return { ok: true, state: { ...state, tutorial: { step: cmd.step, done: cmd.done } }, events };
+    }
+
+    case 'DAILY_HELP': {
+      const day = new Date(now).toISOString().slice(0, 10);
+      if (state.helpClaimedDay === day) return reject('WRONG_STATE', 'The helper coins come once a day. Come back tomorrow!');
+      if (!needsHelp(state, catalog, now)) return reject('WRONG_STATE', 'You still have a way to earn coins.');
+      const s = reward({ ...state, helpClaimedDay: day }, catalog, bal.dailyHelpCoins, 0, 'farm', events);
+      return { ok: true, state: s, events };
+    }
   }
+}
+
+/**
+ * A player is stuck when they cannot afford to plow and plant the cheapest seed,
+ * have no seeds already planted or plots ready to plant, and nothing ready to collect.
+ */
+export function needsHelp(state: FarmState, catalog: Catalog, now: number): boolean {
+  const cheapest = Math.min(...Object.values(catalog.crops).filter((c) => c.level <= state.level).map((c) => c.seedCost));
+  if (state.coins >= catalog.balance.plowCost + cheapest) return false;
+  for (const e of state.entities) {
+    if (e.type === 'plot') {
+      const ph = plotPhase(e, now);
+      if (ph === 'growing' || ph === 'ripe') return false;
+      if (ph === 'plowed' && state.coins >= cheapest) return false;
+    } else if (e.type === 'producer') {
+      const def = catalog.producers[e.defId];
+      if (def) return false; // trees and animals always pay again later
+    }
+  }
+  return true;
 }

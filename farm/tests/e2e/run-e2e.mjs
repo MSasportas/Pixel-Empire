@@ -26,18 +26,20 @@ await page.goto(url);
 await page.waitForSelector('.hud');
 await page.waitForTimeout(1500);
 check('starter farm balances', (await coins(page)) === 200);
+check('tutorial starts on tip 1', (await page.textContent('.tutorial'))?.includes('Tip 1 of 6') ?? false);
 check('no missing files under the sub-path', missing.length === 0, missing.join(', '));
 
 // harvest a ripe starter plot
 let p = await plotCenter(page, 8, 8);
 await page.mouse.click(p.x, p.y);
-await page.waitForTimeout(600);
+await page.waitForTimeout(1400);
 check('harvest pays 35 coins', (await coins(page)) === 235, String(await coins(page)));
+check('tutorial moves on after harvesting', (await page.textContent('.tutorial'))?.includes('Plow the land') ?? false);
 
 // double click on the second ripe plot harvests once
 p = await plotCenter(page, 12, 8);
 await page.mouse.dblclick(p.x, p.y);
-await page.waitForTimeout(800);
+await page.waitForTimeout(1600);
 check('double click harvests once', (await coins(page)) === 270, String(await coins(page)));
 
 // reload keeps everything
@@ -45,27 +47,31 @@ await page.reload();
 await page.waitForSelector('.hud');
 await page.waitForTimeout(1200);
 check('save survives reload', (await coins(page)) === 270);
+check('tutorial resumes after reload', (await page.textContent('.tutorial'))?.includes('Plow the land') ?? false);
+await page.click('button:has-text("Skip tips")');
+await page.waitForTimeout(300);
+check('tips can be skipped', (await page.locator('.tutorial').count()) === 0);
 
 // plant on a plowed plot through the market, then move time forward 4 hours
 p = await plotCenter(page, 12, 12);
 await page.mouse.click(p.x, p.y);
 await page.waitForSelector('.market');
 await page.click('.card:has-text("Strawberries") .card-buy');
-await page.waitForTimeout(600);
+await page.waitForTimeout(1400);
 check('planting costs 10 and gives 1 XP', (await coins(page)) === 260 && (await xp(page)) === 1, `${await coins(page)} coins`);
 await page.evaluate(() => (window.__clockOffset = 4 * 3600 * 1000 + 5000));
 await page.waitForTimeout(1300);
 await page.click('[aria-label="Fit farm to screen"]');
 p = await plotCenter(page, 12, 12);
 await page.mouse.click(p.x, p.y);
-await page.waitForTimeout(600);
+await page.waitForTimeout(1400);
 check('crop ripens from stored timestamps (clock moved 4h)', (await coins(page)) === 295, String(await coins(page)));
 
 // plow new land
 await page.click('button:has-text("Plow")');
 p = await plotCenter(page, 24, 24);
 await page.mouse.click(p.x, p.y);
-await page.waitForTimeout(600);
+await page.waitForTimeout(1400);
 check('plowing costs 15 coins', (await coins(page)) === 280, String(await coins(page)));
 // drag does not plow
 const before = await coins(page);

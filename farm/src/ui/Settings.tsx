@@ -62,6 +62,15 @@ export function Settings() {
           </div>
         ) : (
           <div className="settings-body">
+            <label className="slider">
+              Sound effects
+              <input
+                type="range" min={0} max={1} step={0.1} value={c.store.state.settings.sfxVolume} disabled={readOnly}
+                aria-label="Sound effects volume"
+                onChange={(e) => set({ sfxVolume: Number(e.target.value) })}
+              />
+              <span>{c.store.state.settings.sfxVolume === 0 ? 'Off' : `${Math.round(c.store.state.settings.sfxVolume * 100)}%`}</span>
+            </label>
             <label className="check">
               <input type="checkbox" checked={c.store.state.settings.reducedMotion} disabled={readOnly} onChange={(e) => set({ reducedMotion: e.target.checked })} />
               Reduce motion
