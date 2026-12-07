@@ -5,6 +5,10 @@ const TREES = {
   apple: { leaf: '#4C9A3A', fruit: '#E0352B', shape: 'round', fr: 1.5 },
   cherry: { leaf: '#5AA03C', fruit: '#B0122E', shape: 'wide', fr: 1.05 },
   orange: { leaf: '#2F7F3A', fruit: '#F59A1E', shape: 'tall', fr: 1.55 },
+  plum: { leaf: '#4E8F3E', fruit: '#6B2E7E', shape: 'round', fr: 1.35 },
+  peach: { leaf: '#5D9C3A', fruit: '#F5A06B', blush: '#E8574A', shape: 'wide', fr: 1.6 },
+  lemon: { leaf: '#3F8A3C', fruit: '#F4D63A', shape: 'tall', fr: 1.4, oval: true },
+  lime: { leaf: '#2F7A36', fruit: '#9BCB3C', shape: 'round', fr: 1.3, oval: true },
 };
 export const TREE_IDS = Object.keys(TREES);
 
@@ -50,8 +54,12 @@ export function tree(kind, ready) {
         out.push(path(`M${f(fx)},${f(fy - 2.5)} l${f(-0.8)},${f(2)} M${f(fx)},${f(fy - 2.5)} l${f(0.9)},${f(2.1)}`, 'none', '#4f6b23', 0.4));
         out.push(circle(fx - 0.9, fy, t.fr, t.fruit, darken(t.fruit, 0.5), 0.35), circle(fx + 0.9, fy + 0.2, t.fr, t.fruit, darken(t.fruit, 0.5), 0.35));
         out.push(circle(fx - 1.2, fy - 0.4, 0.35, '#ffb3b3'), circle(fx + 0.6, fy - 0.2, 0.35, '#ffb3b3'));
+      } else if (t.oval) {
+        out.push(ellipse(fx, fy, t.fr * 1.25, t.fr * 0.9, t.fruit, darken(t.fruit, 0.5), 0.4, `transform="rotate(-20 ${f(fx)} ${f(fy)})"`));
+        out.push(circle(fx - t.fr * 0.45, fy - t.fr * 0.3, t.fr * 0.3, lighten(t.fruit, 0.6), 'none', 0, 'opacity="0.85"'));
       } else {
         out.push(circle(fx, fy, t.fr, t.fruit, darken(t.fruit, 0.5), 0.4));
+        if (t.blush) out.push(circle(fx + t.fr * 0.3, fy + t.fr * 0.2, t.fr * 0.6, t.blush, 'none', 0, 'opacity="0.45"'));
         out.push(circle(fx - t.fr * 0.35, fy - t.fr * 0.35, t.fr * 0.35, lighten(t.fruit, 0.6), 'none', 0, 'opacity="0.85"'));
         if (kind === 'apple') out.push(line([fx, fy - t.fr], [fx + 0.3, fy - t.fr - 0.8], '#5a3a22', 0.35));
       }
