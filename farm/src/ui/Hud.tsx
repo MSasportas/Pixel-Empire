@@ -1,5 +1,5 @@
 import { levelProgress } from '../domain/levels';
-import { CashIcon, CoinIcon, GearIcon, RibbonIcon, StarIcon } from './icons';
+import { CashIcon, CoinIcon, GearIcon, RibbonIcon, BagIcon, StarIcon } from './icons';
 import { FuelPill } from './Progress';
 import { fmt, useController, useFarm } from './hooks';
 
@@ -42,6 +42,9 @@ export function Hud() {
         <small className={`save save-${saveStatus}`} title={saveError ?? undefined} role="status">{saveText}</small>
       </div>
       <div className="hud-group right">
+        <button className="round-btn" onClick={() => c.openItems()} aria-label="Items and collections">
+          <BagIcon />
+        </button>
         <button className="round-btn" onClick={() => c.openStats()} aria-label="Ribbons and mastery">
           <RibbonIcon size={28} />
         </button>

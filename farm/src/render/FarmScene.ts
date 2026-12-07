@@ -159,7 +159,14 @@ export class FarmScene extends Phaser.Scene {
     }
     const def = catalog.objects[e.defId];
     const art = this.deps.controller.artFor(e, e.rot) ?? { frame: 'decor.hay_bale', flip: false };
-    return def?.layer === 'ground' ? { ground: art.frame, flip: art.flip } : { upright: art.frame, flip: art.flip };
+    if (def?.layer === 'ground') return { ground: art.frame, flip: art.flip };
+    // Unfinished buildings show their building site (spec 9.4).
+    if (e.build && def && this.deps.manifest.sprites[`${def.art}.foundation`]) return { upright: `${def.art}.foundation`, flip: art.flip };
+    // Housing with something ready, or a finished crafting job, gets the ready badge.
+    const ready = !e.build && (
+      (!!def?.housing && (e.occupants ?? []).some((o) => { const d = catalog.producers[o.defId]; return !!d && producerIsReady(o, d, now); }))
+      || (!!e.craft && now >= e.craft.readyAt));
+    return { upright: art.frame, flip: art.flip, ready };
   }
 
   /** Put a picture on its footprint. Mirrored pictures keep the same front corner. */

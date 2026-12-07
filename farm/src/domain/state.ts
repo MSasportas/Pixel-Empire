@@ -40,6 +40,12 @@ export interface ObjectEntity {
   y: number;
   /** Turn: 0..3. Mirrored items use 0/1 (1 = flipped, footprint width and depth swapped). */
   rot: Rotation;
+  /** Housing: the animals or trees inside, with their own ids and timers (spec 8.2). */
+  occupants?: ProducerEntity[];
+  /** Still a foundation: materials added so far. Absent once the building is finished (spec 9.4). */
+  build?: Record<string, number>;
+  /** Crafting building: the job in progress or waiting to be collected (spec 14.1). */
+  craft?: { recipeId: string; startedAt: number; readyAt: number } | null;
 }
 
 export type Rotation = 0 | 1 | 2 | 3;
@@ -74,6 +80,7 @@ export interface FarmState {
   entities: Entity[];
   nextEntityNumber: number;
   avatar: Avatar;
+  /** Counted things: fuel cans (by id), `mat:<id>` materials, `bushel:<crop>`, `good:<recipe>`, `col:<item>` collectibles. */
   inventory: Record<string, number>;
   /** Items in storage (spec 9.3). Their x/y are ignored until placed again. */
   storage: StorableEntity[];

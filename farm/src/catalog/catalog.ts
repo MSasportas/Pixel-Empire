@@ -1,11 +1,11 @@
-import type { Catalog, CropDef, ObjectDef, ProducerDef, Provenance } from './types';
+import type { Catalog, CollectionDef, CropDef, MaterialDef, ObjectDef, ProducerDef, Provenance, RecipeDef } from './types';
 
 /**
  * Classic baseline catalog. Values come from the master spec
  * (docs/reference/classic_farming_game_master_spec_free_claude.md, sections 2, 7, 8, 9, 10).
  * They are data, not rules: change them here and bump CATALOG_VERSION.
  */
-export const CATALOG_VERSION = 'classic-1.2.0';
+export const CATALOG_VERSION = 'classic-1.3.0';
 
 const H = 3600;
 const DAY23 = 23 * H;
@@ -125,8 +125,63 @@ const objects: ObjectDef[] = [
   obj('seeder', 'Seeder', 'vehicle', 12, 5000, 3, 2, { vehicleAction: 'seed', blurb: 'Plants 4 plots at once', status: 'R/V' }),
   obj('harvester', 'Harvester', 'vehicle', 12, 5000, 3, 2, { vehicleAction: 'harvest', blurb: 'Harvests 4 plots at once', status: 'R/V' }),
   obj('combine', 'Combine', 'vehicle', 31, 500000, 4, 3, { vehicleAction: 'combine', blurb: 'Harvests, plows and replants', status: 'R/V' }),
+  // Animal housing and orchards (spec 8.2, L): bought as a foundation, finished with materials (spec 9.4).
+  obj('chicken_coop', 'Chicken Coop', 'building', 4, 5000, 5, 3, {
+    housing: { accepts: ['chicken'], capacity: 20 }, construction: { materials: { board: 5, nail: 5, brick: 5 }, xp: 50 },
+    blurb: 'Holds 20 chickens; collect them all at once', status: 'R/V',
+  }),
+  obj('dairy_barn', 'Dairy Barn', 'building', 10, 10000, 6, 5, {
+    housing: { accepts: ['cow'], capacity: 20 }, construction: { materials: { board: 8, nail: 8, brick: 8 }, xp: 100 },
+    blurb: 'Holds 20 cows; collect them all at once', status: 'R/V',
+  }),
+  obj('orchard', 'Orchard', 'building', 10, 10000, 5, 5, {
+    housing: { accepts: ['tree'], capacity: 20 }, construction: { materials: { board: 8, nail: 8, brick: 8 }, xp: 100 },
+    blurb: 'Holds 20 fruit trees; harvest them all at once', status: 'R/V',
+  }),
+  // Horses only come as gifts, so the stable waits for gifts before it is sold (listed as deferred).
+  obj('stable', 'Stable', 'building', 12, 20000, 6, 5, {
+    housing: { accepts: ['horse'], capacity: 20 }, construction: { materials: { board: 10, nail: 10, brick: 10 }, xp: 150 },
+    rewardOnly: true, status: 'R/V',
+  }),
+  // Crafting buildings (spec 14.1, L): turn bushels into goods over real time.
+  obj('bakery', 'Bakery', 'building', 15, 15000, 5, 4, { recipes: ['bread', 'pumpkin_pie'], blurb: 'Bakes bushels into bread and pies', status: 'R/V' }),
+  obj('winery', 'Winery', 'building', 17, 20000, 5, 4, { recipes: ['berry_juice', 'fruit_drink'], blurb: 'Presses bushels into juice and drinks', status: 'R/V' }),
   // Mastery signs: given for the third mastery star of a crop, never sold in the market.
   ...crops.map((c) => obj(`mastery_sign_${c.id}`, `${c.name} Mastery Sign`, 'decoration', 1, 0, 1, 1, { rewardOnly: true, cropId: c.id, art: `decor.mastery_sign.${c.id}`, purchaseXp: 0 })),
+];
+
+const materials: MaterialDef[] = [
+  { id: 'board', name: 'Board', coins: 250, art: 'icon.mat.board' },
+  { id: 'nail', name: 'Nails', coins: 250, art: 'icon.mat.nail' },
+  { id: 'brick', name: 'Brick', coins: 250, art: 'icon.mat.brick' },
+];
+
+/** Spec 14.1 examples (R). Herbal soap needs aloe and lavender, which this catalog does not have yet. */
+const recipes: RecipeDef[] = [
+  { id: 'bread', name: 'Bread', inputs: { wheat: 3, soybean: 1 }, seconds: 6 * H, xp: 10, sellCoins: 700, art: 'icon.good.bread', status: 'R' },
+  { id: 'pumpkin_pie', name: 'Pumpkin Pie', inputs: { pumpkin: 3, wheat: 1 }, seconds: 8 * H, xp: 10, sellCoins: 500, art: 'icon.good.pumpkin_pie', status: 'R/V' },
+  { id: 'berry_juice', name: 'Berry Juice', inputs: { raspberry: 3, blueberry: 1 }, seconds: 4 * H, xp: 8, sellCoins: 400, art: 'icon.good.berry_juice', status: 'R/V' },
+  { id: 'fruit_drink', name: 'Fruit Drink', inputs: { grape: 3, strawberry: 1 }, seconds: 8 * H, xp: 15, sellCoins: 900, art: 'icon.good.fruit_drink', status: 'R' },
+];
+
+const col = (cid: string, items: [string, string, number][]) => items.map(([id, name, weight]) => ({ id, name, weight, art: `icon.col.${cid}.${id}` }));
+/** Spec 12.3 (R): six items each, common/uncommon/rare weights, trade a full set for a reward. */
+const collections: CollectionDef[] = [
+  {
+    id: 'garden', name: 'Garden Tools', source: 'crop',
+    items: col('garden', [['trowel', 'Trowel', 30], ['seed_packet', 'Seed Packet', 30], ['gloves', 'Gloves', 20], ['watering_can', 'Watering Can', 20], ['rake', 'Rake', 12], ['golden_trowel', 'Golden Trowel', 5]]),
+    reward: { coins: 2500, xp: 100, fuel: 0 },
+  },
+  {
+    id: 'barnyard', name: 'Barnyard', source: 'animal',
+    items: col('barnyard', [['feather', 'Feather', 30], ['horseshoe', 'Horseshoe', 30], ['milk_pail', 'Milk Pail', 20], ['egg_basket', 'Egg Basket', 20], ['cowbell', 'Cowbell', 12], ['butter_churn', 'Butter Churn', 5]]),
+    reward: { coins: 2000, xp: 100, fuel: 50 },
+  },
+  {
+    id: 'orchard', name: 'Orchard', source: 'tree',
+    items: col('orchard', [['blossom', 'Blossom', 30], ['fruit_crate', 'Fruit Crate', 30], ['shears', 'Pruning Shears', 20], ['ladder', 'Ladder', 20], ['honey_jar', 'Honey Jar', 12], ['cider_jug', 'Cider Jug', 5]]),
+    reward: { coins: 3000, xp: 150, fuel: 0 },
+  },
 ];
 
 /** Levels 1-20 from the dated guide (H); 21-70 from the spec's fallback formula (R). */
@@ -189,10 +244,14 @@ export const classicCatalog: Catalog = {
     ],
     ribbonRewardCoins: [1000, 2500, 5000, 10000],
     ribbonRewardXp: [50, 100, 500, 1000],
+    drops: { bushel: 0.1, collectible: 0.01, material: 0.05, bushelCap: 50 },
   },
   crops: byId(crops),
   producers: byId(producers),
   objects: byId(objects),
+  materials: byId(materials),
+  recipes: byId(recipes),
+  collections: byId(collections),
 };
 
 export const DAY_23H_SECONDS = DAY23;

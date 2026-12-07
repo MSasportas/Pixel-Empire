@@ -1,4 +1,4 @@
-import { sellValue, turnsOf, type Command, type GameEvent } from '../application/commands';
+import { housingAccepts, materialsNeeded, sellValue, turnsOf, type Command, type GameEvent } from '../application/commands';
 import type { GameStore } from '../application/store';
 import { findEntity, footprintAt, footprintOf, PLOT_SIZE, buildOccupancy, storageCapacity } from '../application/world';
 import type { Entity, Rotation } from '../domain/state';
@@ -19,6 +19,8 @@ export type Placing = (
   | { kind: 'buy'; defId: string }
   | { kind: 'move'; entityId: string }
   | { kind: 'stored'; storedId: string }
+  /** Taking an animal or tree out of a coop, barn or orchard. */
+  | { kind: 'housed'; buildingId: string; occupantId: string }
 ) & {
   rot: Rotation;
   /** Where the preview sits after a tap (touch screens have no hover). */
@@ -73,6 +75,10 @@ export interface UiState {
   /** Item waiting for the sell / store / remove confirmation. */
   confirmId: string | null;
   storageOpen: boolean;
+  /** Building window (foundation, housing or crafting) for this object. */
+  buildingId: string | null;
+  /** Items window: bushels, goods, materials and collections. */
+  itemsOpen: boolean;
 }
 
 export interface CameraControls {
@@ -129,6 +135,8 @@ export class GameController {
     pickingVehicleSeed: false,
     confirmExpand: null,
     statsOpen: false,
+    buildingId: null,
+    itemsOpen: false,
   };
   private listeners = new Set<() => void>();
   private nextToast = 1;
@@ -173,7 +181,7 @@ export class GameController {
     this.set({ market: tab, settingsOpen: false, storageOpen: false, placing: null });
   }
   closeModals(): void {
-    this.set({ market: null, settingsOpen: false, pendingPlotId: null, levelUp: null, confirmId: null, storageOpen: false, pickingVehicleSeed: false, confirmExpand: null, statsOpen: false });
+    this.set({ market: null, settingsOpen: false, pendingPlotId: null, levelUp: null, confirmId: null, storageOpen: false, pickingVehicleSeed: false, confirmExpand: null, statsOpen: false, buildingId: null, itemsOpen: false });
   }
   openStats(): void {
     this.sfx('click');
@@ -299,6 +307,11 @@ export class GameController {
       const it = this.storedItem(p.storedId);
       return it ? { type: it.type, defId: it.defId, id: it.id } : null;
     }
+    if (p.kind === 'housed') {
+      const b = findEntity(this.store.state, p.buildingId);
+      const o = b?.type === 'object' ? b.occupants?.find((x) => x.id === p.occupantId) : undefined;
+      return o ? { type: 'producer', defId: o.defId, id: o.id } : null;
+    }
     const e = findEntity(this.store.state, p.entityId);
     return e ? { type: e.type, defId: e.type === 'plot' ? undefined : e.defId, id: e.id } : null;
   }
@@ -362,6 +375,7 @@ export class GameController {
     const cmd: Command =
       p.kind === 'buy' ? { type: 'BUY', defId: p.defId, x: origin.x, y: origin.y, rot: p.rot }
       : p.kind === 'move' ? { type: 'MOVE', entityId: p.entityId, x: origin.x, y: origin.y, rot: p.rot }
+      : p.kind === 'housed' ? { type: 'HOUSE_TAKE', buildingId: p.buildingId, occupantId: p.occupantId, x: origin.x, y: origin.y, rot: p.rot }
       : { type: 'PLACE_STORED', storedId: p.storedId, x: origin.x, y: origin.y, rot: p.rot };
     const r = await this.store.dispatch(cmd);
     if (!r.ok) {
@@ -481,6 +495,16 @@ export class GameController {
   }
 
   private onGameEvents(events: GameEvent[]): void {
+    const cat0 = this.store.catalog;
+    for (const ev of events) {
+      if (ev.type === 'drop') this.toast(`Found: ${ev.name}!`, 'good');
+      else if (ev.type === 'built') {
+        const b = findEntity(this.store.state, ev.entityId);
+        this.toast(`${(b?.type === 'object' && cat0.objects[b.defId]?.name) || 'Building'} finished!`, 'good');
+        this.sfx('levelUp');
+      } else if (ev.type === 'crafted') this.toast(`${cat0.recipes[ev.recipeId]?.name ?? 'Goods'} ready! It is in your items.`, 'good');
+      else if (ev.type === 'redeemed') this.toast(`${cat0.collections[ev.collectionId]?.name ?? 'Collection'} traded in!`, 'good');
+    }
     for (const ev of events) {
       if (ev.type !== 'award') continue;
       const cat = this.store.catalog;
@@ -682,9 +706,70 @@ export class GameController {
       const def = cat.producers[e.defId];
       if (def && producerIsReady(e, def, now)) this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'COLLECT', entityId: e.id }, kind: 'collect' });
       else if (def) this.toast(`${def.name}: more ${def.product} in ${formatDuration(e.cycleStartedAt + def.intervalSeconds * 1000 - now)}.`, 'info');
-    } else if (e.type === 'object' && cat.objects[e.defId]?.storageSlots) {
-      this.openStorage();
+    } else if (e.type === 'object') {
+      const def = cat.objects[e.defId];
+      if (!def) return;
+      if (e.build) return this.openBuilding(e.id);
+      if (def.housing) {
+        const ready = (e.occupants ?? []).some((o) => { const d = cat.producers[o.defId]; return d && producerIsReady(o, d, now); });
+        if (ready) return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'COLLECT', entityId: e.id }, kind: 'collect' });
+        return this.openBuilding(e.id);
+      }
+      if (def.recipes) {
+        if (e.craft && now >= e.craft.readyAt) return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'CRAFT_COLLECT', buildingId: e.id }, kind: 'collect' });
+        return this.openBuilding(e.id);
+      }
+      if (def.storageSlots) this.openStorage();
     }
+  }
+
+  // ------------------------------------------------------------------ classic depth (B5)
+  openBuilding(id: string): void {
+    this.sfx('click');
+    this.set({ buildingId: id, tool: 'multi', placing: null });
+  }
+  openItems(): void {
+    this.sfx('click');
+    this.set({ itemsOpen: true, market: null, storageOpen: false, statsOpen: false });
+  }
+  /** Run one command from a window; show its message if it fails. */
+  async act(cmd: Command, ok?: string): Promise<boolean> {
+    const r = await this.store.dispatch(cmd);
+    if (!r.ok) {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+      return false;
+    }
+    this.sfx(cmd.type === 'SELL_GOOD' ? 'sell' : 'place');
+    if (ok) this.toast(ok, 'good');
+    return true;
+  }
+  /** Buy whatever materials a foundation still lacks (after using the ones you have), then build. */
+  async buyMissingAndBuild(buildingId: string): Promise<void> {
+    const b = findEntity(this.store.state, buildingId);
+    if (b?.type !== 'object') return;
+    const need = materialsNeeded(b, this.store.catalog);
+    for (const [m, n] of Object.entries(need)) {
+      const short = n - (this.store.state.inventory[`mat:${m}`] ?? 0);
+      if (short > 0 && !(await this.act({ type: 'BUY_MATERIAL', materialId: m, count: short }))) return;
+    }
+    await this.act({ type: 'BUILD', buildingId });
+  }
+  /** Animals or trees on the farm that a housing building would take, up to its free space. */
+  houseCandidates(buildingId: string): string[] {
+    const cat = this.store.catalog;
+    const b = findEntity(this.store.state, buildingId);
+    const def = b?.type === 'object' ? cat.objects[b.defId] : undefined;
+    if (!b || b.type !== 'object' || !def?.housing) return [];
+    const room = def.housing.capacity - (b.occupants?.length ?? 0);
+    return this.store.state.entities
+      .filter((e) => e.type === 'producer' && housingAccepts(def, cat.producers[e.defId]))
+      .slice(0, Math.max(0, room))
+      .map((e) => e.id);
+  }
+  startTakeOut(buildingId: string, occupantId: string): void {
+    this.sfx('click');
+    this.set({ buildingId: null, placing: { kind: 'housed', buildingId, occupantId, rot: 0, at: null } });
   }
 
   /** Tap on a growing crop: say how long is left (touch screens have no hover). */

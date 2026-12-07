@@ -3,7 +3,7 @@ import { classicCatalog as cat } from '../../src/catalog/catalog';
 import { applyCommand, type Command, type GameEvent } from '../../src/application/commands';
 import { createStarterFarm } from '../../src/application/farms';
 import { makeEnvelope } from '../../src/application/store';
-import { migrateAndValidate } from '../../src/persistence/envelope';
+import { migrateAndValidate, SCHEMA_VERSION } from '../../src/persistence/envelope';
 import { fuelNow, masteryThresholds } from '../../src/domain/progress';
 import { levelForXp } from '../../src/domain/levels';
 import type { FarmState, PlotEntity } from '../../src/domain/state';
@@ -203,6 +203,6 @@ describe('B4: mastery and ribbons', () => {
     delete s.storage;
     const old = { ...makeEnvelope(s as FarmState, cat.version, 3, t0), schemaVersion: 1 };
     const r = migrateAndValidate(JSON.parse(JSON.stringify(old)));
-    expect(r.ok && [r.envelope.schemaVersion, r.envelope.state.stats, r.envelope.state.giftBox, r.envelope.state.awards]).toEqual([3, {}, [], []]);
+    expect(r.ok && [r.envelope.schemaVersion, r.envelope.state.stats, r.envelope.state.giftBox, r.envelope.state.awards]).toEqual([SCHEMA_VERSION, {}, [], []]);
   });
 });

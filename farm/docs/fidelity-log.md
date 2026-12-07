@@ -27,9 +27,15 @@ Where this build follows the classic reference (master spec), where it differs, 
 | 2026-12-07 | Ribbons | 7 solo ribbons kept; neighbour/gift ribbons left out until social features exist | CLAUDE.md (social deferred) |
 | 2026-12-07 | Mastery | From level 10; star thresholds by grow time; tier rewards once; 3 stars gives a sign in the gift box | Spec 12 (R) |
 | 2026-12-07 | Audio | Short original effects synthesised with Web Audio; no music yet | Spec 4.6 |
+| 2026-12-07 | Housing | Chicken coop (chickens), dairy barn (cows) and orchard (any fruit tree), 20 each; animals keep their ids and timers inside; one click collects every ready occupant and restarts only those; a building with things inside cannot be sold or stored | Spec 8.2 (R/V) |
+| 2026-12-07 | Construction | Housing is bought as a building site and finished with boards, nails and bricks (coop 5 each, barn/orchard 8 each). Materials drop on 5% of harvests and collections or cost 250 coins each, replacing neighbour material requests | Spec 9.4 + CLAUDE.md (local rewards instead of neighbour requests) |
+| 2026-12-07 | Stable | In the catalog but not sold: horses only come as gifts, which need neighbours | CLAUDE.md (social deferred) |
+| 2026-12-07 | Bushels and crafting | 10% bushel chance per harvest (cap 50 per crop, no expiry); bakery (bread, pumpkin pie) and winery (berry juice, fruit drink), one job at a time; goods sell for coins. No market stall (needs visitors) and no wellness workshop (no aloe/lavender crops yet) | Spec 14.1 (R) |
+| 2026-12-07 | Collections | Garden Tools (crops), Barnyard (animals), Orchard (trees): 6 items each, 1% chance per action, weighted common to rare; a full set trades for coins/XP (Barnyard also gives a 50-fuel can); repeatable; no gifting of duplicates yet | Spec 12.3 (R) |
+| 2026-12-07 | Random finds | Every drop is a hash of farm, item and time, so retrying an action can never reroll it | Spec 12.3 |
 
 ## Not done yet (by milestone)
 
-- B5: housing, collections, crafting.
+- Deferred (needs neighbours or more content): stable and horse/pig/duck/goat gifts, co-op farming, bushel market stall, rare-animal adoption and breeding, gifting collectibles, building upgrades that add housing room, the wellness workshop, seasonal/limited events, the mansion.
 - Art: the farmer has one pose (walking is a hop, work is a squash).
 - Recovery item for withered crops (spec 3.1) is not in yet.

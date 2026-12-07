@@ -69,6 +69,56 @@ export interface ObjectDef {
   rewardOnly?: boolean;
   /** Mastery signs: the crop they celebrate. */
   cropId?: string;
+  /** Animal housing / orchard (spec 8.2): which producers it takes and how many. */
+  housing?: HousingDef;
+  /** Bought as a foundation; finished by adding these materials (spec 9.4). */
+  construction?: { materials: Record<string, number>; xp: number };
+  /** Crafting building (spec 14.1): the recipes it makes, one at a time. */
+  recipes?: string[];
+}
+
+export interface HousingDef {
+  /** Producer ids it accepts, or 'tree' for any fruit tree. */
+  accepts: string[];
+  capacity: number;
+}
+
+/** Building materials (boards, nails, bricks). Found while farming or bought with coins. */
+export interface MaterialDef {
+  id: string;
+  name: string;
+  coins: number;
+  art: string;
+}
+
+export interface RecipeDef {
+  id: string;
+  name: string;
+  /** Bushels used up when the job starts: crop id -> count. */
+  inputs: Record<string, number>;
+  seconds: number;
+  xp: number;
+  /** Coins for selling one finished good. */
+  sellCoins: number;
+  art: string;
+  status: Provenance;
+}
+
+export interface CollectibleDef {
+  id: string;
+  name: string;
+  /** Relative chance among the collection's items (common 40, uncommon 20, rare 10...). */
+  weight: number;
+  art: string;
+}
+
+export interface CollectionDef {
+  id: string;
+  name: string;
+  /** What kind of action can drop its items. */
+  source: 'crop' | 'animal' | 'tree';
+  items: CollectibleDef[];
+  reward: { coins: number; xp: number; fuel: number };
 }
 
 export type VehicleAction = 'plow' | 'seed' | 'harvest' | 'combine';
@@ -131,6 +181,8 @@ export interface BalanceConfig {
   ribbons: RibbonDef[];
   ribbonRewardCoins: [number, number, number, number];
   ribbonRewardXp: [number, number, number, number];
+  /** Chances per eligible action (spec 12.3, 14.1, R). */
+  drops: { bushel: number; collectible: number; material: number; bushelCap: number };
 }
 
 export interface Catalog {
@@ -139,4 +191,7 @@ export interface Catalog {
   crops: Record<string, CropDef>;
   producers: Record<string, ProducerDef>;
   objects: Record<string, ObjectDef>;
+  materials: Record<string, MaterialDef>;
+  recipes: Record<string, RecipeDef>;
+  collections: Record<string, CollectionDef>;
 }

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { P } from './lib.mjs';
 import { ESTATE_ASSETS } from './estate.mjs';
 import { VEHICLE_ASSETS } from './vehicles.mjs';
+import { DEPTH_ASSETS } from './depth.mjs';
 import { grassTexture, plot } from './terrain.mjs';
 import { crop, cropIcon, CROP_IDS } from './crops.mjs';
 import { tree, TREE_IDS, cow, sheep, fence, hayBale, barn, farmhouse, farmer, readyBadge, coinFx, xpFx, arrowFx, warnFx, dustFx } from './objects.mjs';
@@ -31,6 +32,7 @@ const assets = [
   readyBadge(), coinFx(), xpFx(), arrowFx(), warnFx(), dustFx(),
   ...ESTATE_ASSETS(),
   ...VEHICLE_ASSETS(),
+  ...DEPTH_ASSETS(),
 ];
 
 const pivotPoint = (a) => {

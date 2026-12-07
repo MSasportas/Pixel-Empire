@@ -10,7 +10,7 @@ export function Tooltip() {
   const { state } = useFarm();
   const now = useNow(c.store.clock.now);
   const h = ui.hover;
-  if (!h || ui.market || ui.settingsOpen || ui.placing || ui.storageOpen || ui.confirmId) return null;
+  if (!h || ui.market || ui.settingsOpen || ui.placing || ui.storageOpen || ui.confirmId || ui.buildingId || ui.itemsOpen) return null;
   const e = h.entityId ? findEntity(state, h.entityId) : undefined;
   const cat = c.store.catalog;
   let title: string | null = null;
@@ -53,6 +53,21 @@ export function Tooltip() {
     const def = cat.objects[e.defId];
     title = def?.name ?? null;
     if (def?.storageSlots) lines = [`Storage: ${state.storage.length} / ${storageCapacity(state, cat)}`, 'Click to open'];
+    if (def && e.build) {
+      title = `${def.name} (building site)`;
+      lines = ['Add boards, nails and bricks to finish it', 'Click to open'];
+    } else if (def?.housing) {
+      const occ = e.occupants ?? [];
+      const ready = occ.filter((o) => { const d = cat.producers[o.defId]; return d && now >= producerReadyAt(o, d); });
+      tone = ready.length ? 'good' : '';
+      lines = [`${occ.length} / ${def.housing.capacity} inside`, ready.length ? `${ready.length} ready: click to collect` : 'Click to open'];
+    } else if (def?.recipes) {
+      const r = e.craft ? cat.recipes[e.craft.recipeId] : undefined;
+      if (e.craft && r) {
+        tone = now >= e.craft.readyAt ? 'good' : '';
+        lines = [now >= e.craft.readyAt ? `${r.name} ready: click to collect` : `${r.name} in ${formatDuration(e.craft.readyAt - now)}`];
+      } else lines = ['Nothing cooking', 'Click to make something'];
+    }
   }
   if (!title) return null;
   const left = Math.min(h.sx + 18, window.innerWidth - 200);

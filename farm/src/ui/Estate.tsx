@@ -19,7 +19,7 @@ export function PlacingBar() {
     <div className="placing-bar" role="status">
       {art && <AtlasThumb frame={art.frame} size={44} alt="" />}
       <div className="placing-text">
-        <b>{p.kind === 'move' ? `Moving ${c.placingName()}` : c.placingName()}</b>
+        <b>{p.kind === 'move' ? `Moving ${c.placingName()}` : p.kind === 'housed' ? `Taking out ${c.placingName()}` : c.placingName()}</b>
         <span>{hint}{def && def.coins !== null ? <> · <CoinIcon size={13} /> {def.coins}</> : null}</span>
       </div>
       {c.canTurn() && (

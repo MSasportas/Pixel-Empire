@@ -16,6 +16,7 @@ import { LevelUp } from './LevelUp';
 import { HelpOffer } from './HelpOffer';
 import { PlacingBar, SellDialog, StoragePanel } from './Estate';
 import { ExpandDialog, StatsWindow } from './Progress';
+import { BuildingWindow, ItemsWindow } from './Depth';
 
 function Banner() {
   const { saveStatus, saveError, readOnly } = useFarm();
@@ -50,6 +51,7 @@ export function App({ controller, manifest }: { controller: GameController; mani
       else if (k === '4') controller.setTool('move');
       else if (k === '5') controller.setTool('sell');
       else if (k === 'b' || k === 'B') controller.openStorage();
+      else if (k === 'i' || k === 'I') controller.openItems();
       else if (k === 'm' || k === 'M') controller.openMarket('seeds');
       else if (k === 'ArrowLeft' || k === 'a') cam?.pan(-60, 0);
       else if (k === 'ArrowRight' || k === 'd') cam?.pan(60, 0);
@@ -81,6 +83,8 @@ export function App({ controller, manifest }: { controller: GameController; mani
         <StoragePanel />
         <ExpandDialog />
         <StatsWindow />
+        <BuildingWindow />
+        <ItemsWindow />
         <Settings />
         <LevelUp />
       </div>

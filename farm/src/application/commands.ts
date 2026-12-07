@@ -1,4 +1,4 @@
-import type { Catalog, VehicleAction } from '../catalog/types';
+import type { Catalog, ObjectDef, ProducerDef, VehicleAction } from '../catalog/types';
 import { plantCrop, plotPhase } from '../domain/crops';
 import { levelForXp } from '../domain/levels';
 import { producerIsReady } from '../domain/producers';
@@ -28,6 +28,18 @@ export type Command =
   | { type: 'VEHICLE'; action: VehicleAction; x: number; y: number; cropId?: string }
   | { type: 'BUY_FUEL'; refillId: string }
   | { type: 'USE_FUEL'; refillId: string }
+  /** Housing (spec 8.2): move animals/trees from the farm into a finished building, or one back out. */
+  | { type: 'HOUSE_ADD'; buildingId: string; entityIds: string[] }
+  | { type: 'HOUSE_TAKE'; buildingId: string; occupantId: string; x: number; y: number; rot: Rotation }
+  /** Construction (spec 9.4): put the materials you have into a foundation; buy missing ones with coins. */
+  | { type: 'BUILD'; buildingId: string }
+  | { type: 'BUY_MATERIAL'; materialId: string; count: number }
+  /** Crafting (spec 14.1). */
+  | { type: 'CRAFT_START'; buildingId: string; recipeId: string }
+  | { type: 'CRAFT_COLLECT'; buildingId: string }
+  | { type: 'SELL_GOOD'; recipeId: string; count: number }
+  /** Trade one of each item of a collection for its reward (spec 12.3). */
+  | { type: 'REDEEM'; collectionId: string }
   | { type: 'SETTINGS'; patch: Partial<Settings> }
   | { type: 'TUTORIAL'; step: number; done: boolean }
   | { type: 'DAILY_HELP' };
@@ -43,6 +55,11 @@ export type GameEvent =
   | { type: 'expanded'; plots: number }
   | { type: 'vehicle'; action: VehicleAction; done: string[]; skipped: number; fuelUsed: number; stoppedBy: string | null }
   | { type: 'placed'; entityId: string }
+  /** Something found while farming: a bushel, collectible or material (inventory key). */
+  | { type: 'drop'; key: string; name: string; entityId: string }
+  | { type: 'built'; entityId: string }
+  | { type: 'crafted'; recipeId: string; entityId: string }
+  | { type: 'redeemed'; collectionId: string }
   | { type: 'removed'; entityId: string; at: { x: number; y: number }; coins: number };
 
 export type Rejection =
@@ -129,6 +146,7 @@ function settle(state: FarmState, events: GameEvent[], catalog: Catalog, now: nu
     } else if (ev.type === 'collected') add(ev.kind === 'tree' ? 'trees_harvested' : 'animal_collections', 1);
   }
   let s: FarmState = { ...state, stats };
+  s = rollDrops(s, events, catalog, now);
   const cfg = catalog.balance.mastery;
   // Mastery counts start at level 10 (spec 12.1).
   if (s.level >= cfg.unlockLevel) {
@@ -170,6 +188,74 @@ function settle(state: FarmState, events: GameEvent[], catalog: Catalog, now: nu
     }
   }
   return s;
+}
+
+function addInv(inv: Record<string, number>, key: string, n: number): Record<string, number> {
+  const next = { ...inv };
+  const v = (next[key] ?? 0) + n;
+  if (v > 0) next[key] = v;
+  else delete next[key];
+  return next;
+}
+
+/**
+ * Finds from farming (spec 12.3, 14.1): each harvest may give a bushel of that crop; harvests and collections may give
+ * a collectible or a building material. Rolls are a hash of the farm, item and time, so a retry cannot reroll.
+ */
+function rollDrops(state: FarmState, events: GameEvent[], catalog: Catalog, now: number): FarmState {
+  const d = catalog.balance.drops;
+  let inv = state.inventory;
+  const found: GameEvent[] = [];
+  const give = (key: string, name: string, entityId: string) => {
+    inv = addInv(inv, key, 1);
+    found.push({ type: 'drop', key, name, entityId });
+  };
+  for (const ev of events) {
+    let source: 'crop' | 'animal' | 'tree';
+    let entityId: string;
+    if (ev.type === 'harvested') {
+      source = 'crop';
+      entityId = ev.entityId;
+      const crop = catalog.crops[ev.cropId];
+      if (crop && hash01(state.farmId, 'bushel', entityId, now) < d.bushel && (inv[`bushel:${crop.id}`] ?? 0) < d.bushelCap) give(`bushel:${crop.id}`, `${crop.name} bushel`, entityId);
+    } else if (ev.type === 'collected') {
+      source = ev.kind;
+      entityId = ev.entityId;
+    } else continue;
+    const cols = Object.values(catalog.collections).filter((c) => c.source === source);
+    if (cols.length && hash01(state.farmId, 'collectible', entityId, now) < d.collectible) {
+      const col = cols[Math.floor(hash01(state.farmId, 'which-collection', entityId, now) * cols.length)]!;
+      const total = col.items.reduce((n, it) => n + it.weight, 0);
+      let pick = hash01(state.farmId, 'which-item', entityId, now) * total;
+      const item = col.items.find((it) => (pick -= it.weight) < 0) ?? col.items[col.items.length - 1]!;
+      give(`col:${item.id}`, item.name, entityId);
+    }
+    const mats = Object.values(catalog.materials);
+    if (mats.length && hash01(state.farmId, 'material', entityId, now) < d.material) {
+      const m = mats[Math.floor(hash01(state.farmId, 'which-material', entityId, now) * mats.length)]!;
+      give(`mat:${m.id}`, m.name, entityId);
+    }
+  }
+  events.push(...found);
+  return inv === state.inventory ? state : { ...state, inventory: inv };
+}
+
+/** Housing that takes this producer (any fruit tree when it accepts 'tree'). */
+export function housingAccepts(building: ObjectDef | undefined, producer: ProducerDef | undefined): boolean {
+  if (!building?.housing || !producer) return false;
+  return building.housing.accepts.includes(producer.id) || (producer.kind === 'tree' && building.housing.accepts.includes('tree'));
+}
+
+/** Materials a foundation still needs. */
+export function materialsNeeded(e: ObjectEntity, catalog: Catalog): Record<string, number> {
+  const def = catalog.objects[e.defId];
+  if (!def?.construction || !e.build) return {};
+  const out: Record<string, number> = {};
+  for (const [m, n] of Object.entries(def.construction.materials)) {
+    const left = n - (e.build[m] ?? 0);
+    if (left > 0) out[m] = left;
+  }
+  return out;
 }
 
 const VEHICLE_FOR: Record<VehicleAction, string> = { plow: 'plow', seed: 'seed', harvest: 'harvest', combine: 'combine' };
@@ -236,6 +322,23 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
 
     case 'COLLECT': {
       const e = findEntity(state, cmd.entityId);
+      if (e && e.type === 'object' && catalog.objects[e.defId]?.housing) {
+        // Housing: collect every ready occupant at once; only those restart (spec 8.2).
+        if (e.build) return reject('WRONG_STATE', 'Finish building it first.');
+        let total = 0;
+        const occ = (e.occupants ?? []).map((o) => {
+          const d = catalog.producers[o.defId];
+          if (!d || !producerIsReady(o, d, now)) return o;
+          total += d.returnCoins;
+          events.push({ type: 'collected', product: d.product, entityId: o.id, kind: d.kind });
+          return { ...o, cycleStartedAt: now };
+        });
+        if (!total) return reject('NOT_READY', (e.occupants ?? []).length ? 'Nothing inside is ready yet.' : 'It is empty. Move animals or trees in first.');
+        const evs = events.splice(0);
+        const s = reward({ ...state, entities: withEntity(state, { ...e, occupants: occ }) }, catalog, total, 0, e.id, events);
+        events.push(...evs);
+        return { ok: true, state: s, events };
+      }
       if (!e || e.type !== 'producer') return reject('NOT_FOUND', 'Nothing to collect here.');
       const def = catalog.producers[e.defId];
       if (!def) return reject('UNKNOWN_ITEM', 'Unknown item.');
@@ -260,7 +363,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const id = `e${state.nextEntityNumber}`;
       const fresh: StorableEntity = pdef
         ? ({ id, type: 'producer', defId: def.id, x: 0, y: 0, cycleStartedAt: now, facing: 0 } satisfies ProducerEntity)
-        : ({ id, type: 'object', defId: def.id, x: 0, y: 0, rot: 0 } satisfies ObjectEntity);
+        : ({ id, type: 'object', defId: def.id, x: 0, y: 0, rot: 0, ...(odef?.construction ? { build: {} } : {}) } satisfies ObjectEntity);
       const e = placed(fresh, cmd.x, cmd.y, cmd.rot);
       events.push({ type: 'placed', entityId: id });
       // The first vehicle comes with a full tank. Selling and buying again never refills it (spec 11).
@@ -392,6 +495,8 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const rest = state.entities.filter((x) => x.id !== e.id);
       const fp = footprintAt(e, e.x, e.y, e.type === 'object' ? e.rot : 0, catalog);
       const at = { x: fp.x + fp.w / 2, y: fp.y + fp.h / 2 };
+      if (e.type === 'object' && e.occupants?.length) return reject('WRONG_STATE', 'Take everything out of it first.');
+      if (e.type === 'object' && e.craft) return reject('WRONG_STATE', 'Collect what it is making first.');
       if (e.type === 'plot') {
         events.push({ type: 'removed', entityId: e.id, at, coins: 0 });
         return { ok: true, state: { ...state, entities: rest }, events };
@@ -408,6 +513,8 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const e = findEntity(state, cmd.entityId);
       if (!e) return reject('NOT_FOUND', 'That is gone.');
       if (e.type === 'plot') return reject('WRONG_STATE', 'Plots cannot be stored.');
+      if (e.type === 'object' && e.occupants?.length) return reject('WRONG_STATE', 'Take everything out of it first.');
+
       const cap = storageCapacity(state, catalog, e.id);
       if (state.storage.length + 1 > cap) {
         return reject('FULL', cap === 0 ? 'Build a storage shed to store things.' : 'Your storage is full.');
@@ -438,6 +545,137 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const cur = state.tutorial;
       if (cur.done || cmd.step < cur.step) return reject('WRONG_STATE', 'Tutorial already past that step.');
       return { ok: true, state: { ...state, tutorial: { step: cmd.step, done: cmd.done } }, events };
+    }
+
+    case 'HOUSE_ADD': {
+      const b = findEntity(state, cmd.buildingId);
+      const bdef = b?.type === 'object' ? catalog.objects[b.defId] : undefined;
+      if (!b || b.type !== 'object' || !bdef?.housing) return reject('NOT_FOUND', 'That building is gone.');
+      if (b.build) return reject('WRONG_STATE', 'Finish building it first.');
+      const ids = [...new Set(cmd.entityIds)];
+      const movers: ProducerEntity[] = [];
+      for (const id of ids) {
+        const p = findEntity(state, id);
+        if (!p || p.type !== 'producer') return reject('NOT_FOUND', 'That is not on the farm.');
+        if (!housingAccepts(bdef, catalog.producers[p.defId])) return reject('WRONG_STATE', `The ${bdef.name.toLowerCase()} does not take that.`);
+        movers.push(p);
+      }
+      if (!movers.length) return reject('WRONG_STATE', 'Nothing to move in.');
+      const occ = b.occupants ?? [];
+      if (occ.length + movers.length > bdef.housing.capacity) return reject('FULL', `The ${bdef.name.toLowerCase()} holds ${bdef.housing.capacity}.`);
+      for (const p of movers) {
+        const fp = footprintAt(p, p.x, p.y, 0, catalog);
+        events.push({ type: 'removed', entityId: p.id, at: { x: fp.x + fp.w / 2, y: fp.y + fp.h / 2 }, coins: 0 });
+      }
+      const gone = new Set(ids);
+      const entities = state.entities.filter((x) => !gone.has(x.id)).map((x) => (x.id === b.id ? { ...b, occupants: [...occ, ...movers] } : x));
+      return { ok: true, state: { ...state, entities }, events };
+    }
+
+    case 'HOUSE_TAKE': {
+      const b = findEntity(state, cmd.buildingId);
+      if (!b || b.type !== 'object') return reject('NOT_FOUND', 'That building is gone.');
+      const o = (b.occupants ?? []).find((x) => x.id === cmd.occupantId);
+      if (!o) return reject('NOT_FOUND', 'That is not inside.');
+      const bad = checkSpot(state, catalog, o, cmd.x, cmd.y, cmd.rot);
+      if (bad) return bad;
+      const e = placed(o, cmd.x, cmd.y, cmd.rot);
+      events.push({ type: 'placed', entityId: e.id });
+      const nextB: ObjectEntity = { ...b, occupants: (b.occupants ?? []).filter((x) => x.id !== o.id) };
+      return { ok: true, state: { ...state, entities: [...withEntity(state, nextB), e] }, events };
+    }
+
+    case 'BUILD': {
+      const b = findEntity(state, cmd.buildingId);
+      if (!b || b.type !== 'object' || !b.build) return reject('NOT_FOUND', 'Nothing to build there.');
+      const def = catalog.objects[b.defId];
+      if (!def?.construction) return reject('UNKNOWN_ITEM', 'Unknown building.');
+      const need = materialsNeeded(b, catalog);
+      let inv = state.inventory;
+      const build = { ...b.build };
+      let added = 0;
+      for (const [m, n] of Object.entries(need)) {
+        const use = Math.min(n, inv[`mat:${m}`] ?? 0);
+        if (use <= 0) continue;
+        inv = addInv(inv, `mat:${m}`, -use);
+        build[m] = (build[m] ?? 0) + use;
+        added += use;
+      }
+      if (!added) return reject('NOT_FOUND', 'You have none of the materials it needs.');
+      const done = Object.entries(def.construction.materials).every(([m, n]) => (build[m] ?? 0) >= n);
+      let next: ObjectEntity = { ...b, build };
+      if (done) {
+        next = { ...b };
+        delete next.build;
+      }
+      let s: FarmState = { ...state, inventory: inv, entities: withEntity(state, next) };
+      if (done) {
+        events.push({ type: 'built', entityId: b.id });
+        s = reward(s, catalog, 0, def.construction.xp, b.id, events);
+      }
+      return { ok: true, state: s, events };
+    }
+
+    case 'BUY_MATERIAL': {
+      const m = catalog.materials[cmd.materialId];
+      if (!m) return reject('UNKNOWN_ITEM', 'Unknown material.');
+      if (!Number.isInteger(cmd.count) || cmd.count < 1 || cmd.count > 100) return reject('WRONG_STATE', 'Pick how many.');
+      const cost = m.coins * cmd.count;
+      if (state.coins < cost) return reject('NOT_ENOUGH_COINS', `${cmd.count} ${m.name.toLowerCase()} cost ${cost} coins.`);
+      const s = reward({ ...state, inventory: addInv(state.inventory, `mat:${m.id}`, cmd.count) }, catalog, -cost, 0, 'farm', events);
+      return { ok: true, state: s, events };
+    }
+
+    case 'CRAFT_START': {
+      const b = findEntity(state, cmd.buildingId);
+      const def = b?.type === 'object' ? catalog.objects[b.defId] : undefined;
+      if (!b || b.type !== 'object' || !def?.recipes) return reject('NOT_FOUND', 'That building is gone.');
+      if (b.craft) return reject('WRONG_STATE', 'It is already making something.');
+      const r = catalog.recipes[cmd.recipeId];
+      if (!r || !def.recipes.includes(r.id)) return reject('UNKNOWN_ITEM', `The ${def.name.toLowerCase()} cannot make that.`);
+      let inv = state.inventory;
+      for (const [crop, n] of Object.entries(r.inputs)) {
+        if ((inv[`bushel:${crop}`] ?? 0) < n) return reject('NOT_FOUND', `${r.name} needs ${n} ${catalog.crops[crop]?.name ?? crop} bushels.`);
+        inv = addInv(inv, `bushel:${crop}`, -n);
+      }
+      const next: ObjectEntity = { ...b, craft: { recipeId: r.id, startedAt: now, readyAt: now + r.seconds * 1000 } };
+      return { ok: true, state: { ...state, inventory: inv, entities: withEntity(state, next) }, events };
+    }
+
+    case 'CRAFT_COLLECT': {
+      const b = findEntity(state, cmd.buildingId);
+      if (!b || b.type !== 'object' || !b.craft) return reject('NOT_FOUND', 'Nothing is being made there.');
+      if (now < b.craft.readyAt) return reject('NOT_READY', 'Not ready yet.');
+      const r = catalog.recipes[b.craft.recipeId];
+      if (!r) return reject('UNKNOWN_ITEM', 'Unknown recipe.');
+      events.push({ type: 'crafted', recipeId: r.id, entityId: b.id });
+      const s = reward({ ...state, inventory: addInv(state.inventory, `good:${r.id}`, 1), entities: withEntity(state, { ...b, craft: null }) }, catalog, 0, r.xp, b.id, events);
+      return { ok: true, state: s, events };
+    }
+
+    case 'SELL_GOOD': {
+      const r = catalog.recipes[cmd.recipeId];
+      if (!r) return reject('UNKNOWN_ITEM', 'Unknown item.');
+      if (!Number.isInteger(cmd.count) || cmd.count < 1 || (state.inventory[`good:${r.id}`] ?? 0) < cmd.count) return reject('NOT_FOUND', `You do not have that much ${r.name.toLowerCase()}.`);
+      const s = reward({ ...state, inventory: addInv(state.inventory, `good:${r.id}`, -cmd.count) }, catalog, r.sellCoins * cmd.count, 0, 'farm', events);
+      return { ok: true, state: s, events };
+    }
+
+    case 'REDEEM': {
+      const c = catalog.collections[cmd.collectionId];
+      if (!c) return reject('UNKNOWN_ITEM', 'Unknown collection.');
+      let inv = state.inventory;
+      for (const it of c.items) {
+        if ((inv[`col:${it.id}`] ?? 0) < 1) return reject('NOT_FOUND', `You still need a ${it.name.toLowerCase()}.`);
+        inv = addInv(inv, `col:${it.id}`, -1);
+      }
+      events.push({ type: 'redeemed', collectionId: c.id });
+      let s: FarmState = { ...state, inventory: inv };
+      // Fuel comes as a can that waits until used (spec 11: no tank overflow).
+      const can = c.reward.fuel ? bal.fuelRefills.find((f) => f.fuel === c.reward.fuel) : undefined;
+      if (can) s = { ...s, inventory: addInv(s.inventory, can.id, 1) };
+      s = reward(s, catalog, c.reward.coins, c.reward.xp, 'farm', events, true);
+      return { ok: true, state: s, events };
     }
 
     case 'DAILY_HELP': {

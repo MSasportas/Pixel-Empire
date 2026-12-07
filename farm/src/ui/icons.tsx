@@ -135,3 +135,9 @@ export const TractorIcon = ({ size = 34 }: P) =>
     <circle cx="10" cy="23" r="5.5" fill="#2b2724" /><circle cx="10" cy="23" r="2.6" fill="#E8C23A" />
     <circle cx="24" cy="24.5" r="4" fill="#2b2724" /><circle cx="24" cy="24.5" r="1.8" fill="#E8C23A" />
   </g>);
+export const BagIcon = ({ size = 28 }: P) =>
+  svg(size, <>
+    <path d="M8 12h16l2 15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="#C89B5A" stroke="#5e4127" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M11 12V9a5 5 0 0 1 10 0v3" fill="none" stroke="#5e4127" strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="16" cy="20" r="3" fill="#F2C94C" stroke="#7a5a10" strokeWidth="1.2" />
+  </>);

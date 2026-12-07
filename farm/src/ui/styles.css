@@ -242,7 +242,6 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
   background: linear-gradient(#a37a50, var(--wood)); border: 2.5px solid var(--wood-dark); border-radius: 14px; box-shadow: 0 4px 10px rgba(0,0,0,.25);
 }
 .vehicle-menu .btn { white-space: nowrap; }
-.btn.go { background: linear-gradient(#e4f6c8, #b9e08e); border-color: var(--green-dark); }
 .card.wide { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; text-align: left; }
 .card.wide .wide-text { flex: 1 1 220px; }
 .card.wide .wide-text .card-title { text-align: left; font-size: 18px; }
@@ -270,3 +269,33 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
   .vehicle-tool { flex: 1 1 0; min-width: 0; max-width: 62px; }
   .vehicle-tool > .tool { width: 100%; max-width: none; }
 }
+
+/* ---------- B5: buildings, items, collections ---------- */
+.modal.depth { width: min(560px, 100%); max-height: calc(100% - 24px); display: flex; flex-direction: column; }
+.modal.depth.wide { width: min(720px, 100%); }
+.depth-body { padding: 12px 16px 16px; overflow-y: auto; background: var(--cream-2); display: grid; gap: 10px; }
+.depth-body p { margin: 0; font-weight: 700; }
+.things { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.things.inline { display: flex; flex-wrap: wrap; gap: 4px; }
+.things.grid6 { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.thing { display: flex; align-items: center; gap: 8px; background: #fffaf0; border: 2px solid #e0cfa8; border-radius: 12px; padding: 4px 10px 4px 4px; }
+.things.grid6 .thing { flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
+.things.inline .thing { padding: 2px 8px 2px 2px; gap: 4px; }
+.things.inline .thing img, .things.inline .thing canvas { width: 30px !important; height: 30px !important; }
+.thing.short { border-color: #e2a08a; background: #fff1ea; }
+.thing.none { opacity: .45; filter: grayscale(.7); }
+.thing-name { flex: 1; font-weight: 800; font-size: 14px; }
+.things.grid6 .thing-name { font-size: 12px; flex: none; }
+.thing-count { font-variant-numeric: tabular-nums; font-weight: 900; }
+.btn.small-btn { min-height: 36px; padding: 0 10px; font-size: 13px; display: inline-flex; align-items: center; gap: 3px; }
+.craft-job { display: flex; gap: 10px; align-items: center; background: #fffaf0; border: 2px solid #e0cfa8; border-radius: 12px; padding: 8px; }
+.craft-job > div { flex: 1; display: grid; gap: 4px; }
+.recipes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.recipe { display: flex; gap: 10px; align-items: center; background: #fffaf0; border: 2px solid #e0cfa8; border-radius: 12px; padding: 8px; }
+.recipe-text { flex: 1; display: grid; gap: 4px; }
+.collection { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 2px dashed #e0cfa8; }
+.collection h3 { margin: 0; font-size: 18px; font-weight: 900; }
+.collection .row { align-items: center; justify-content: space-between; flex-wrap: nowrap; }
+.tabs.inner { margin: -12px -16px 0; padding: 8px 12px 0; }
+.items-body { display: grid; gap: 10px; }
+.tabs.inner { position: sticky; top: -12px; z-index: 1; }
