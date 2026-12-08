@@ -259,6 +259,10 @@ def mastery_sign(crop):
                 m.add(ear)
         elif crop == 'strawberry':
             _berry(m, r, 0.5, -0.66, 0.74, 0.13, 'berry')
+        elif crop != 'carrot':
+            from .crops2 import produce
+            s = {'pumpkin': 0.55, 'sunflower': 0.5, 'grape': 0.6, 'rice': 0.6, 'artichoke': 0.75, 'squash': 0.7, 'eggplant': 0.75}.get(crop, 0.9)
+            produce(m, r, crop, 0.5, -0.68, 0.7, s, 'ripe')
         else:
             c = geo.prism(6, 0.07, 0.0, 0.3)
             c.transform(geo.Matrix.Rotation(math.radians(180), 4, 'Y'))
@@ -380,5 +384,6 @@ ASSETS = [
     _f('decor.wood_fence.0', ['-x', '+x'], 'wood'),
     _f('decor.wood_fence.1', ['-y', '+y'], 'wood'),
     *[{'key': f'decor.mastery_sign.{c}', 'cat': 'decor', 'fp': (1, 1), 'pivot': 'front', 'layer': 'upright',
-       'build': mastery_sign(c), 'r1': True} for c in ('wheat', 'strawberry', 'carrot')],
+       'build': mastery_sign(c), 'r1': True} for c in ('wheat', 'strawberry', 'carrot', 'artichoke', 'blueberry', 'cotton', 'eggplant', 'grape', 'peas',
+                                               'pepper', 'pumpkin', 'raspberry', 'rice', 'soybean', 'squash', 'sunflower', 'tomato')],
 ]

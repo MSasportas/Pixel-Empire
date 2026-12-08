@@ -14,13 +14,14 @@ _Last updated 2026-12-07._
 - **B5 Local classic depth: built** (branch `claude/farm-b5-depth`). Chicken coop (level 4), dairy barn and orchard (level 10) are bought as building sites and finished with boards, nails and bricks (found while farming, or bought for coins). Finished, they hold 20 chickens, cows or fruit trees each; "Move in" takes them off the farm, and one tap collects everything ready inside. Take one out again with "Take out". Bakery (level 15) and winery (level 17) turn bushels into bread, pumpkin pie, berry juice and fruit drinks over real time; goods sell for coins. Harvests sometimes give bushels (10%), building materials (5%) or collectibles (1%). Three collections of six items each trade in for rewards. New Items window (bag button, or I) with collections, bushels, goods and materials. Save format 4. Deferred items are listed in the fidelity log.
 - **B4 Classic progression: built** (branch `claude/farm-b4-progression`). Land: six bigger sizes (14×14 up to 24×24 plots) bought in the new **Farm Aides** tab with coins at a level gate or with 20 farm cash; it asks first, nothing moves, and the new land draws at once. Farm cash: +1 per level. Vehicles: tractor (plow), seeder (plant), harvester (harvest) at level 12 for 5,000 coins, combine (harvest, plow and replant) at level 31; the Vehicle tool works a 2×2 block of plots with one click, row by row, skips plots that do not apply, stops when coins or fuel run out, and plays a short drive animation. Fuel: 150 tank, filled once with the first vehicle, +1 every 5 minutes, 1 per plot; fuel cans bought with cash (25/50/150) wait until used. Crop mastery from level 10: three stars per crop with coin and XP rewards and a mastery sign (gift box, shown in the Storage window) at 3 stars; seed cards show the stars; 10% bonus-XP chance on mastered harvests. Ribbons: 7 ribbons × 4 tiers (yellow, white, red, blue) with one-time rewards, shown in the new Ribbons window (top right). Save format 3 (adds stats, gift box, awards; older saves upgrade). New art: tractor, seeder, harvester, combine, mastery signs. Economy simulation: `npm run sim:economy` → [docs/economy/report.md](economy/report.md).
 
-## Low-poly 3D prototype (2026-12-08, awaiting owner approval)
+## Low-poly 3D art (2026-12-08)
 
 Branch `claude/project-thread-83vpva`. New cozy low-poly art for the prototype set (see
 `ART_DIRECTION.md` and `docs/art-pipeline.md`), shown on a demo farm at `?farm=showcase`.
 Low-poly is the default art; `#classic` shows the old art. Gameplay unchanged.
 `npm run check` and `npm run e2e` (now with `run-e2e-lowpoly.mjs`) pass. Screenshots in
-`docs/qa/lowpoly/`. The rest of the library is not converted until the owner approves.
+`docs/qa/lowpoly/`. The owner approved the prototype the same day and asked to convert
+everything: every catalogue item now has low-poly art; only the small effect badges stay classic.
 
 ## Checks run (2026-12-07, B6)
 See [baseline-release.md](baseline-release.md): `npm run check` (77 unit tests), `npm run e2e` (5 suites, desktop and phone), `npm run release:check`, `npm run sim:economy`: all pass.

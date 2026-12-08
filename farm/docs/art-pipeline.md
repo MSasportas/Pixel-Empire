@@ -29,7 +29,7 @@ Pillow is needed for packing: `pip install pillow`.
 ## Commands (run in `farm/`)
 
 ```bash
-npm run art:lowpoly:render   # render every sprite to build/lowpoly/src (slow: ~15-25 min on CPU)
+npm run art:lowpoly:render   # render every sprite to build/lowpoly/src (slow: about an hour on a 4-core CPU)
 npm run art:lowpoly:pack     # shrink, pack atlas pages, write manifests + contact sheet
 npm run art:lowpoly:blend    # save every model into assets/source/blender/sunny-acres-lowpoly.blend
 
@@ -47,12 +47,12 @@ are.
 | Output | What it is |
 |---|---|
 | `build/lowpoly/src/<key>.png` / `.json` | 6x source render and its metadata (size, pivot, footprint, layer, animation) |
-| `public/assets/lowpoly/lp-N.png` | Atlas pages (2048 x 2048) |
+| `public/assets/lowpoly/lp-N.webp` | Atlas pages (2048 wide, WebP to keep downloads small). Classic sprites with no low-poly version (the small effect badges) are copied onto these pages too, so the low-poly set never loads the classic atlas |
 | `public/assets/lowpoly/atlas-*.json` | Phaser multi-atlas data (low-poly set and classic set) |
 | `public/assets/lowpoly/manifest-lowpoly.json` | Sprite anchors and animations, the default art |
 | `public/assets/lowpoly/manifest-classic.json` | The old art, kept for `#classic` and as the baseline |
 | `public/assets/lowpoly/grass.png` | Seamless grass texture |
-| `docs/qa/lowpoly/contact-sheet.png` | Every sprite on one sheet for review |
+| `docs/qa/lowpoly/contact-sheet.jpg` | Every sprite on one sheet for review |
 
 ## Files
 
@@ -62,7 +62,7 @@ are.
 | `lowpoly/rig.py` | Camera (matches the game's 2:1 isometric exactly), sun, fill light, render settings, framing, shadow catcher |
 | `lowpoly/palette.py` | The shared colour palette |
 | `lowpoly/geo.py` | Shape helpers (box, prism, blob, tube, leaf...) with bevels and per-face colour |
-| `lowpoly/terrain.py`, `crops.py`, `trees.py`, `buildings.py`, `animals.py`, `decor.py`, `characters.py` | The models, each with an `ASSETS` list |
+| `lowpoly/terrain.py`, `crops.py`, `crops2.py`, `trees.py`, `buildings.py`, `buildings2.py`, `animals.py`, `animals2.py`, `decor.py`, `decor2.py`, `icons.py`, `characters.py` | The models, each with an `ASSETS` list. `crops2.py` builds most crops from shared plant kinds (bush, trellis, ground vine, tall flower, rosette, rice); `buildings2.py` has a reusable house shell (walls + gable roof) the smaller buildings share |
 | `lowpoly/registry.py` | Which modules are rendered |
 | `scripts/blender/pack_atlas.py` | Packing, manifests, contact sheet |
 | `scripts/blender/preview.py` | Quick layout previews without the game |
@@ -99,7 +99,7 @@ are.
    `'anim': {'frames': N, 'seq': [...], 'fps': F}` and let the build function take `frame`.
 3. Make sure the catalogue item's art key matches (the classic key, e.g. `decor.wheelbarrow`).
 4. `python scripts/blender/build.py --only "decor.wheelbarrow*"`, then `npm run art:lowpoly:pack`.
-5. Check `docs/qa/lowpoly/contact-sheet.png` and the game (`npm run dev`, `?farm=showcase`).
+5. Check `docs/qa/lowpoly/contact-sheet.jpg` and the game (`npm run dev`, `?farm=showcase`).
 
 ## In the game
 
@@ -107,4 +107,4 @@ are.
 - `FarmScene` loads the atlas pages, uses `<key>@r1` for turned objects (`turnedFrame` in
   `src/render/manifest.ts`), and plays `key#i` animation frames on a timer (paused when the
   player asks for reduced motion).
-- Sprites that have no low-poly version yet fall back to the classic art automatically.
+- Every catalogue item has a low-poly version. The only classic pictures left are the small effect badges (coin, XP, ready, warning, arrow, dust), which the packer copies onto the low-poly pages.

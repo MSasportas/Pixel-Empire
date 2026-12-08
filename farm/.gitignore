@@ -5,3 +5,4 @@ test-results
 assets/source/generated-svg
 build
 __pycache__/
+*.blend1

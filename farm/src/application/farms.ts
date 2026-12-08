@@ -168,21 +168,28 @@ export function createShowcaseFarm(farmId: string, now: number, catalog: Catalog
   b.s.level = 9;
 
   // Field A (north): wheat ripening row by row, with a withered corner and one fresh plot.
-  const rowsA: [string | null, number][] = [['wheat', 1.15], ['wheat', 0.82], ['wheat', 0.55], ['wheat', 0.3]];
-  rowsA.forEach(([crop, ago], j) => {
-    for (let i = 0; i < 6; i++) {
+  // Rows 2 and 3 show off more of the catalogue: pumpkins, squash, sunflowers, tomatoes and blueberries.
+  const rowsA: [string, number][][] = [
+    Array.from({ length: 6 }, () => ['wheat', 1.15] as [string, number]),
+    [['pumpkin', 1.1], ['pumpkin', 1.1], ['pumpkin', 0.8], ['squash', 1.1], ['squash', 1.1], ['squash', 0.6]],
+    [['sunflower', 1.1], ['sunflower', 1.1], ['tomato', 1.1], ['tomato', 0.85], ['blueberry', 1.1], ['blueberry', 1.1]],
+    Array.from({ length: 6 }, () => ['wheat', 0.3] as [string, number]),
+  ];
+  rowsA.forEach((row, j) => {
+    row.forEach(([crop, ago], i) => {
       const withered = j === 0 && i === 5;
       const empty = j === 3 && i === 5;
       b.plot(6 + i * 4, 6 + j * 4, empty ? null : crop, withered ? 2.6 : ago);
-    }
+    });
   });
   // Field B (south): strawberries and carrots.
-  const rowsB: [string | null, number][] = [['strawberry', 1.1], ['strawberry', 0.8], ['carrot', 1.1], ['carrot', 0.55]];
+  const rowsB: [string | null, number][] = [['strawberry', 1.1], ['grape', 1.1], ['carrot', 1.1], ['carrot', 0.55]];
+  const rowB1 = ['grape', 'grape', 'rice', 'rice', 'cotton'];
   rowsB.forEach(([crop, ago], j) => {
     for (let i = 0; i < 6; i++) {
       if (j === 1 && i === 5) { b.plot(6 + i * 4, 23 + j * 4, null, 0, true); continue; } // harvested: needs plowing
       if (j === 3 && i >= 4) { b.plot(6 + i * 4, 23 + j * 4, 'carrot', i === 4 ? 0.06 : 2.6); continue; }
-      b.plot(6 + i * 4, 23 + j * 4, crop, ago);
+      b.plot(6 + i * 4, 23 + j * 4, j === 1 ? (rowB1[i] ?? null) : crop, ago);
     }
   });
   // Paths: a dirt lane between the fields and up the east side; stone path to the house.
@@ -219,7 +226,8 @@ export function createShowcaseFarm(farmId: string, now: number, catalog: Catalog
   const animals: [string, number, number, number, 0 | 1][] = [
     ['cow', 36, 17, 1.4, 0], ['cow', 41, 18, 0.5, 1], ['cow', 38, 22, 1.2, 1],
     ['chicken', 43, 22, 1.3, 0], ['chicken', 44, 24, 0.4, 1], ['chicken', 42, 24, 1.1, 0],
-    ['chicken', 35, 24, 0.7, 1], ['chicken', 44, 17, 1.2, 1], ['chicken', 36, 21, 0.2, 0],
+    ['chicken', 35, 24, 0.7, 1], ['chicken', 44, 17, 1.2, 1], ['chicken', 37, 25, 0.2, 0],
+    ['sheep', 39, 16, 1.2, 0], ['pig', 40, 20, 1.1, 1], ['horse', 34, 21, 0.6, 0],
   ];
   for (const [id, x, y, r, f] of animals) b.producer(id, x, y, r, f);
   b.object('hay_bale', 45, 19);
@@ -244,6 +252,13 @@ export function createShowcaseFarm(farmId: string, now: number, catalog: Catalog
   b.object('barrel', 45, 9);
   b.object('barrel', 45, 10);
   b.object('crate', 44, 10, 1);
+
+  // Landmarks: windmill behind the barn, a pond by the sign, the tractor by the lane.
+  b.object('windmill', 46, 2);
+  b.object('pond', 25, 47);
+  b.object('tractor', 31, 13);
+  b.object('well', 47, 30);
+  b.object('scarecrow', 5, 20);
 
   b.s.avatar = { x: 31, y: 23, name: 'Farmer' };
   // Ribbons the demo farm already qualifies for count as earned, so opening it doesn't shower rewards.

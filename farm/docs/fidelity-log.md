@@ -50,4 +50,4 @@ Where this build follows the classic reference (master spec), where it differs, 
 - Recovery item for withered crops (spec 3.1) is not in yet.
 | 2026-12-08 | Low-poly prototype: carrots | Carrots added as a crop so the prototype has the three crops the art brief asks for. Values (3 coin seed, 12 h, 60 coins, 12 XP) are provisional | R/V, owner to confirm |
 | 2026-12-08 | Low-poly prototype: decor | Apple Crate (120 coins) and Farm Sign (400 coins) added as decorations for the art brief | R/V |
-| 2026-12-08 | Low-poly prototype: art only | No gameplay, timer or economy changes. `#classic` shows the old art; items without a 3D version yet keep the classic sprite | Owner brief |
+| 2026-12-08 | Low-poly prototype: art only | No gameplay, timer or economy changes. `#classic` shows the old art. Owner approved the prototype and the full conversion on 2026-12-08; only the effect badges stay classic | Owner brief, owner decision |

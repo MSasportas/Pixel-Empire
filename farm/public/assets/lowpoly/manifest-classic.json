@@ -4721,7 +4721,7 @@
    },
    "layer": "crop",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "crop.carrot.late": {
    "key": "crop.carrot.late",
@@ -4740,7 +4740,7 @@
    },
    "layer": "crop",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "crop.carrot.mid": {
    "key": "crop.carrot.mid",
@@ -4759,7 +4759,7 @@
    },
    "layer": "crop",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "crop.carrot.ripe": {
    "key": "crop.carrot.ripe",
@@ -4778,7 +4778,7 @@
    },
    "layer": "crop",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "crop.carrot.seeded": {
    "key": "crop.carrot.seeded",
@@ -4797,7 +4797,7 @@
    },
    "layer": "crop",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "crop.carrot.withered": {
    "key": "crop.carrot.withered",
@@ -4816,7 +4816,7 @@
    },
    "layer": "crop",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "decor.crate": {
    "key": "decor.crate",
@@ -4835,7 +4835,7 @@
    },
    "layer": "upright",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "decor.crate@r1": {
    "key": "decor.crate@r1",
@@ -4854,7 +4854,7 @@
    },
    "layer": "upright",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "decor.farm_sign": {
    "key": "decor.farm_sign",
@@ -4873,7 +4873,7 @@
    },
    "layer": "upright",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "decor.farm_sign@r1": {
    "key": "decor.farm_sign@r1",
@@ -4892,7 +4892,7 @@
    },
    "layer": "upright",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "decor.mastery_sign.carrot": {
    "key": "decor.mastery_sign.carrot",
@@ -4911,7 +4911,7 @@
    },
    "layer": "upright",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "decor.mastery_sign.carrot@r1": {
    "key": "decor.mastery_sign.carrot@r1",
@@ -4930,7 +4930,7 @@
    },
    "layer": "upright",
    "scale": 3,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "icon.bushel.carrot": {
    "key": "icon.bushel.carrot",
@@ -4949,7 +4949,7 @@
    },
    "layer": "icon",
    "scale": 2,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   },
   "icon.crop.carrot": {
    "key": "icon.crop.carrot",
@@ -4968,7 +4968,7 @@
    },
    "layer": "icon",
    "scale": 2,
-   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-002)"
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   }
  }
 }

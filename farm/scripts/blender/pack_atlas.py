@@ -84,7 +84,7 @@ def main():
     args = ap.parse_args()
     metas = load_metas(args.src)
     os.makedirs(OUT, exist_ok=True)
-    for old in glob.glob(os.path.join(OUT, 'lp-*.png')):
+    for old in glob.glob(os.path.join(OUT, 'lp-*.*')):
         os.remove(old)
 
     # grass texture
@@ -93,6 +93,20 @@ def main():
     gim.save(os.path.join(OUT, 'grass.png'), optimize=True)
 
     images = {k: export_image(args.src, m) for k, m in metas.items()}
+
+    # classic sprites that have no low-poly version yet (effects, mostly) are copied onto the
+    # low-poly pages, so the low-poly set never has to download the whole classic atlas
+    classic_manifest = json.load(open(os.path.join(PUB, 'asset-manifest.json')))
+    classic_atlas = json.load(open(os.path.join(PUB, 'atlas', 'farm.json')))
+    covered = {k.split('#')[0].split('@')[0] for k in metas}
+    leftovers = {k: v for k, v in classic_manifest['sprites'].items() if k not in covered}
+    classic_img = Image.open(os.path.join(PUB, 'atlas', 'farm.png')).convert('RGBA')
+    extra = set()
+    for k, v in leftovers.items():
+        fn = v.get('frame', k)
+        fr = classic_atlas['frames'][fn]['frame']
+        images[fn] = classic_img.crop((fr['x'], fr['y'], fr['x'] + fr['w'], fr['y'] + fr['h']))
+        extra.add(fn)
     pages, place = pack(images)
     lp_textures = []
     for i, keys in enumerate(pages):
@@ -106,8 +120,8 @@ def main():
             frames.append(frame_entry(k, x, y, images[k].width, images[k].height))
             if k.endswith('#0'):
                 frames.append(frame_entry(k[:-2], x, y, images[k].width, images[k].height))  # base key = first frame
-        name = f'lp-{i}.png'
-        page.save(os.path.join(OUT, name), optimize=True)
+        name = f'lp-{i}.webp'
+        page.save(os.path.join(OUT, name), 'WEBP', quality=90, alpha_quality=100, method=6)
         lp_textures.append({'image': f'lowpoly/{name}', 'format': 'RGBA8888', 'size': {'w': PAGE, 'h': hh}, 'scale': 1, 'frames': frames})
 
     # low-poly sprite records (base keys get the first animation frame + anim info)
@@ -119,7 +133,7 @@ def main():
             'logicalWidth': m['logicalWidth'], 'logicalHeight': m['logicalHeight'],
             'pivot': m['pivot'], 'pivotMode': m['pivotMode'], 'footprint': m['footprint'],
             'layer': m['layer'], 'scale': m['scale'],
-            'provenance': 'original: procedural Blender model by scripts/blender (asset register ART-002)',
+            'provenance': 'original: procedural Blender model by scripts/blender (asset register ART-003)',
         }
         lp_sprites[k] = rec
         if 'anim' in m:
@@ -133,8 +147,6 @@ def main():
         rec['anim'] = {'frames': frames, 'seq': a['seq'], 'fps': a['fps']}
         lp_sprites[base] = rec
 
-    classic_manifest = json.load(open(os.path.join(PUB, 'asset-manifest.json')))
-    classic_atlas = json.load(open(os.path.join(PUB, 'atlas', 'farm.json')))
     classic_size = classic_atlas['meta']['size']
 
     def classic_page(skip):
@@ -166,13 +178,12 @@ def main():
         return k.split('#')[0].split('@')[0]
 
     lp_bases = {base_of(k) for k in lp_sprites}
-    all_lp_frames = {f['filename'] for t in lp_textures for f in t['frames']}
+    all_lp_frames = {f['filename'] for t in lp_textures for f in t['frames']} - extra
 
-    # lowpoly set
-    sprites = {k: v for k, v in classic_manifest['sprites'].items() if k not in lp_bases}
+    # lowpoly set: every frame lives on the low-poly pages
+    sprites = dict(leftovers)
     sprites.update(lp_sprites)
-    write_set('lowpoly', sprites, [classic_page(lp_bases)] + lp_pages(all_lp_frames),
-              'assets/lowpoly/grass.png', grass['scale'])
+    write_set('lowpoly', sprites, lp_pages(all_lp_frames | extra), 'assets/lowpoly/grass.png', grass['scale'])
 
     # classic set: original art; borrow low-poly only where classic has nothing
     missing = {b for b in lp_bases if b not in classic_manifest['sprites']}
@@ -197,8 +208,8 @@ def main():
         d.text((cx + 6, cy + cell + 2), k, fill=(16, 32, 10))
     qa = os.path.join(FARM, 'docs', 'qa', 'lowpoly')
     os.makedirs(qa, exist_ok=True)
-    sheet.save(os.path.join(qa, 'contact-sheet.png'), optimize=True)
-    total = sum(os.path.getsize(os.path.join(OUT, f'lp-{i}.png')) for i in range(len(lp_textures)))
+    sheet.save(os.path.join(qa, 'contact-sheet.jpg'), quality=85)
+    total = sum(os.path.getsize(os.path.join(OUT, f'lp-{i}.webp')) for i in range(len(lp_textures)))
     print(f'{len(metas)} low-poly frames on {len(lp_textures)} page(s), {total / 1e6:.1f} MB; missing in classic: {sorted(missing)}')
 
 

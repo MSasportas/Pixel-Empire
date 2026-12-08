@@ -40,6 +40,43 @@ PALETTE = {
     'hen_white': '#F7F2E7', 'hen_shade': '#E4DACA', 'hen_brown': '#C27A3E', 'comb': '#D8343A', 'beak': '#F0A73A',
     'skin': '#F0C39C', 'denim': '#4A74A8', 'shirt': '#D9533F', 'hat_straw': '#E8C46A', 'boot': '#6B4429',
     'hair': '#8F5730',
+    # more buildings
+    'roof_green': '#4E8A4E', 'roof_green_dark': '#3D6E3E', 'roof_blue': '#4F74A6', 'roof_blue_dark': '#3E5D88',
+    'roof_brown': '#6E4C34', 'roof_brown_dark': '#55392A', 'roof_purple': '#76528E', 'roof_purple_dark': '#5B3E70',
+    'coop_wall': '#E8C878', 'coop_wall_dark': '#CDAC5C', 'cream': '#F1E3C2', 'cream_dark': '#D6C49D',
+    'concrete': '#C2BCB0', 'concrete_dark': '#A39D92', 'wall_stone': '#C9BBA2', 'wall_stone_dark': '#A9997F',
+    'bread': '#D49A4E', 'bread_light': '#E8B86A', 'milk': '#F4F1EA',
+    # more crops
+    'tomato': '#D93A2E', 'tomato_light': '#EE5E45', 'pepper': '#CC2F28', 'pepper_light': '#E4513F',
+    'eggplant': '#5B2E6B', 'eggplant_light': '#7D4A8E', 'calyx': '#4F8A3A',
+    'blueberry': '#4A5FA8', 'blueberry_light': '#7089C8', 'blueberry_dark': '#34447E',
+    'raspberry': '#C8284F', 'raspberry_light': '#E04B6E',
+    'cotton': '#F8F5EC', 'cotton_shade': '#E3DDCF', 'boll': '#7E5A3A',
+    'soy_pod': '#BFA65E', 'soy_pod_green': '#9DB45A', 'soy_leaf': '#C9B44E',
+    'artichoke': '#7E9A6A', 'artichoke_light': '#A0B88A', 'artichoke_purple': '#80608C', 'silver_leaf': '#8AAA80',
+    'grape': '#6A3A78', 'grape_light': '#8C5A9C', 'grape_green': '#B4C866',
+    'pea_pod': '#94CF58', 'pea_pod_light': '#A2D86A',
+    'pumpkin': '#E8862A', 'pumpkin_light': '#F6A548', 'pumpkin_dark': '#C46A1C',
+    'squash': '#F2C33C', 'squash_light': '#F9DA6A', 'squash_dark': '#D9A02A',
+    'sunflower': '#F6C230', 'sunflower_dark': '#E0A21E', 'sunflower_disc': '#5C3A1E',
+    'rice': '#D9C06A', 'rice_light': '#ECD88E', 'rice_green': '#9CC45A', 'water': '#7FB3C4', 'water_light': '#A6CFDA',
+    # fruit trees
+    'orange': '#F2902A', 'orange_light': '#F8AC4A', 'lemon': '#F4D63A', 'lemon_light': '#F9E66C',
+    'lime': '#8CC83E', 'lime_light': '#AEDB60', 'plum': '#6C3A80', 'plum_light': '#8E58A0',
+    'peach': '#F4A26A', 'peach_light': '#F9C08E', 'peach_blush': '#E5735A',
+    'banana': '#F2D046', 'banana_green': '#A9C24E', 'date': '#8A4A22', 'date_light': '#A8602E',
+    'palm_leaf': '#4E9A44', 'palm_leaf_light': '#6CB453', 'palm_trunk': '#9A7652', 'palm_trunk_dark': '#7A5A3C',
+    'citrus_leaf': '#2F7A35', 'citrus_leaf_light': '#469A44',
+    # more animals
+    'wool': '#F3EEE2', 'wool_shade': '#DCD4C3', 'sheep_face': '#3A302A',
+    'pig': '#F2B2AA', 'pig_dark': '#DE928B', 'pig_light': '#F8CBC4',
+    'goat': '#EEE7D8', 'goat_shade': '#D6CCB8', 'horse': '#8F5A34', 'horse_dark': '#6A4026', 'mane': '#3D2A1E',
+    'duck': '#F6F2E8', 'duck_shade': '#E2DACB', 'duck_bill': '#F0A33A',
+    # machines and extras
+    'tractor_red': '#C8443A', 'tractor_red_dark': '#9C332C', 'tractor_green': '#4F8C45', 'tractor_green_dark': '#3B6E35',
+    'machine_yellow': '#E9B53A', 'machine_yellow_dark': '#C2902A', 'tyre': '#35322F', 'tyre_light': '#4A4642',
+    'canvas': '#EDE2C8', 'canvas_stripe': '#D9534A', 'silo_metal': '#B9C0C4', 'silo_metal_dark': '#949BA0',
+    'awning_red': '#D65145', 'awning_white': '#F5EFE2', 'gold': '#F2C14A', 'gold_dark': '#C99A2E',
 }
 
 
