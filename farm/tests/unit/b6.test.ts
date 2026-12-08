@@ -83,7 +83,7 @@ describe('B6: saves', () => {
   });
 
   it('refuses broken or foreign files with a clear message', () => {
-    expect(parseImport('not json')).toEqual({ ok: false, error: 'That file is not valid JSON.' });
+    expect(parseImport('not json')).toEqual({ ok: false, error: "That isn't a farm save. Copy the whole farm code and try again." });
     expect(parseImport(JSON.stringify({ format: 'other-game' }))).toEqual({ ok: false, error: 'That file is not a farm save.' });
     const env = JSON.parse(exportSave(makeEnvelope(createStarterFarm('home', t0, cat), cat.version, 1, t0)));
     env.state.coins = -5;
