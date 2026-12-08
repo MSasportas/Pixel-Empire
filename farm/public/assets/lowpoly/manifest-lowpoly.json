@@ -1,0 +1,7639 @@
+{
+ "version": 2,
+ "artSet": "lowpoly",
+ "scale": 2,
+ "atlas": {
+  "json": "assets/lowpoly/atlas-lowpoly.json",
+  "path": "assets/"
+ },
+ "grass": {
+  "url": "assets/lowpoly/grass.png",
+  "scale": 2
+ },
+ "sprites": {
+  "fx.ready": {
+   "key": "fx.ready",
+   "atlas": "farm",
+   "frame": "fx.ready",
+   "logicalWidth": 20,
+   "logicalHeight": 23,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6957
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.coin": {
+   "key": "fx.coin",
+   "atlas": "farm",
+   "frame": "fx.coin",
+   "logicalWidth": 18,
+   "logicalHeight": 18,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.xp": {
+   "key": "fx.xp",
+   "atlas": "farm",
+   "frame": "fx.xp",
+   "logicalWidth": 18,
+   "logicalHeight": 17,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.arrow": {
+   "key": "fx.arrow",
+   "atlas": "farm",
+   "frame": "fx.arrow",
+   "logicalWidth": 24,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.warn": {
+   "key": "fx.warn",
+   "atlas": "farm",
+   "frame": "fx.warn",
+   "logicalWidth": 18,
+   "logicalHeight": 18,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8333
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.dust": {
+   "key": "fx.dust",
+   "atlas": "farm",
+   "frame": "fx.dust",
+   "logicalWidth": 14,
+   "logicalHeight": 12,
+   "pivot": {
+    "x": 0.4286,
+    "y": 0.5
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "fx.coinbubble": {
+   "key": "fx.coinbubble",
+   "atlas": "farm",
+   "frame": "fx.coinbubble",
+   "logicalWidth": 26,
+   "logicalHeight": 29,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8621
+   },
+   "pivotMode": "raw",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "fx",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "animal.chicken#0": {
+   "key": "animal.chicken#0",
+   "atlas": "farm",
+   "frame": "animal.chicken#0",
+   "logicalWidth": 35,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.37143,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.chicken#1": {
+   "key": "animal.chicken#1",
+   "atlas": "farm",
+   "frame": "animal.chicken#1",
+   "logicalWidth": 35,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.4,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.chicken#2": {
+   "key": "animal.chicken#2",
+   "atlas": "farm",
+   "frame": "animal.chicken#2",
+   "logicalWidth": 33,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.42424,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.chicken#3": {
+   "key": "animal.chicken#3",
+   "atlas": "farm",
+   "frame": "animal.chicken#3",
+   "logicalWidth": 35,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.4,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.chicken@r1#0": {
+   "key": "animal.chicken@r1#0",
+   "atlas": "farm",
+   "frame": "animal.chicken@r1#0",
+   "logicalWidth": 34,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.41176,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.chicken@r1#1": {
+   "key": "animal.chicken@r1#1",
+   "atlas": "farm",
+   "frame": "animal.chicken@r1#1",
+   "logicalWidth": 33,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.39394,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.chicken@r1#2": {
+   "key": "animal.chicken@r1#2",
+   "atlas": "farm",
+   "frame": "animal.chicken@r1#2",
+   "logicalWidth": 29,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.41379,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.chicken@r1#3": {
+   "key": "animal.chicken@r1#3",
+   "atlas": "farm",
+   "frame": "animal.chicken@r1#3",
+   "logicalWidth": 34,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.41176,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.cow#0": {
+   "key": "animal.cow#0",
+   "atlas": "farm",
+   "frame": "animal.cow#0",
+   "logicalWidth": 59,
+   "logicalHeight": 50,
+   "pivot": {
+    "x": 0.47458,
+    "y": 0.84
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.cow#1": {
+   "key": "animal.cow#1",
+   "atlas": "farm",
+   "frame": "animal.cow#1",
+   "logicalWidth": 59,
+   "logicalHeight": 49,
+   "pivot": {
+    "x": 0.47458,
+    "y": 0.85714
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.cow#2": {
+   "key": "animal.cow#2",
+   "atlas": "farm",
+   "frame": "animal.cow#2",
+   "logicalWidth": 58,
+   "logicalHeight": 49,
+   "pivot": {
+    "x": 0.46552,
+    "y": 0.85714
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.cow#3": {
+   "key": "animal.cow#3",
+   "atlas": "farm",
+   "frame": "animal.cow#3",
+   "logicalWidth": 58,
+   "logicalHeight": 49,
+   "pivot": {
+    "x": 0.46552,
+    "y": 0.85714
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.cow@r1#0": {
+   "key": "animal.cow@r1#0",
+   "atlas": "farm",
+   "frame": "animal.cow@r1#0",
+   "logicalWidth": 62,
+   "logicalHeight": 50,
+   "pivot": {
+    "x": 0.30645,
+    "y": 0.84
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.cow@r1#1": {
+   "key": "animal.cow@r1#1",
+   "atlas": "farm",
+   "frame": "animal.cow@r1#1",
+   "logicalWidth": 61,
+   "logicalHeight": 49,
+   "pivot": {
+    "x": 0.31148,
+    "y": 0.85714
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.cow@r1#2": {
+   "key": "animal.cow@r1#2",
+   "atlas": "farm",
+   "frame": "animal.cow@r1#2",
+   "logicalWidth": 58,
+   "logicalHeight": 49,
+   "pivot": {
+    "x": 0.32759,
+    "y": 0.85714
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.cow@r1#3": {
+   "key": "animal.cow@r1#3",
+   "atlas": "farm",
+   "frame": "animal.cow@r1#3",
+   "logicalWidth": 58,
+   "logicalHeight": 49,
+   "pivot": {
+    "x": 0.32759,
+    "y": 0.85714
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.duck#0": {
+   "key": "animal.duck#0",
+   "atlas": "farm",
+   "frame": "animal.duck#0",
+   "logicalWidth": 32,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.40625,
+    "y": 0.82143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.duck#1": {
+   "key": "animal.duck#1",
+   "atlas": "farm",
+   "frame": "animal.duck#1",
+   "logicalWidth": 33,
+   "logicalHeight": 29,
+   "pivot": {
+    "x": 0.42424,
+    "y": 0.7931
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.duck#2": {
+   "key": "animal.duck#2",
+   "atlas": "farm",
+   "frame": "animal.duck#2",
+   "logicalWidth": 32,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.40625,
+    "y": 0.82143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.duck#3": {
+   "key": "animal.duck#3",
+   "atlas": "farm",
+   "frame": "animal.duck#3",
+   "logicalWidth": 33,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.42424,
+    "y": 0.82143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.duck@r1#0": {
+   "key": "animal.duck@r1#0",
+   "atlas": "farm",
+   "frame": "animal.duck@r1#0",
+   "logicalWidth": 34,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.41176,
+    "y": 0.82143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.duck@r1#1": {
+   "key": "animal.duck@r1#1",
+   "atlas": "farm",
+   "frame": "animal.duck@r1#1",
+   "logicalWidth": 34,
+   "logicalHeight": 29,
+   "pivot": {
+    "x": 0.41176,
+    "y": 0.7931
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.duck@r1#2": {
+   "key": "animal.duck@r1#2",
+   "atlas": "farm",
+   "frame": "animal.duck@r1#2",
+   "logicalWidth": 33,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.39394,
+    "y": 0.82143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.duck@r1#3": {
+   "key": "animal.duck@r1#3",
+   "atlas": "farm",
+   "frame": "animal.duck@r1#3",
+   "logicalWidth": 33,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.42424,
+    "y": 0.82143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.goat#0": {
+   "key": "animal.goat#0",
+   "atlas": "farm",
+   "frame": "animal.goat#0",
+   "logicalWidth": 50,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.42,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.goat#1": {
+   "key": "animal.goat#1",
+   "atlas": "farm",
+   "frame": "animal.goat#1",
+   "logicalWidth": 53,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.43396,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.goat#2": {
+   "key": "animal.goat#2",
+   "atlas": "farm",
+   "frame": "animal.goat#2",
+   "logicalWidth": 52,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.44231,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.goat#3": {
+   "key": "animal.goat#3",
+   "atlas": "farm",
+   "frame": "animal.goat#3",
+   "logicalWidth": 53,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.43396,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.goat@r1#0": {
+   "key": "animal.goat@r1#0",
+   "atlas": "farm",
+   "frame": "animal.goat@r1#0",
+   "logicalWidth": 54,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.31481,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.goat@r1#1": {
+   "key": "animal.goat@r1#1",
+   "atlas": "farm",
+   "frame": "animal.goat@r1#1",
+   "logicalWidth": 53,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.32075,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.goat@r1#2": {
+   "key": "animal.goat@r1#2",
+   "atlas": "farm",
+   "frame": "animal.goat@r1#2",
+   "logicalWidth": 53,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.32075,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.goat@r1#3": {
+   "key": "animal.goat@r1#3",
+   "atlas": "farm",
+   "frame": "animal.goat@r1#3",
+   "logicalWidth": 53,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.32075,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.horse#0": {
+   "key": "animal.horse#0",
+   "atlas": "farm",
+   "frame": "animal.horse#0",
+   "logicalWidth": 62,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.45161,
+    "y": 0.83929
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.horse#1": {
+   "key": "animal.horse#1",
+   "atlas": "farm",
+   "frame": "animal.horse#1",
+   "logicalWidth": 63,
+   "logicalHeight": 54,
+   "pivot": {
+    "x": 0.46032,
+    "y": 0.83333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.horse#2": {
+   "key": "animal.horse#2",
+   "atlas": "farm",
+   "frame": "animal.horse#2",
+   "logicalWidth": 62,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.45161,
+    "y": 0.83929
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.horse#3": {
+   "key": "animal.horse#3",
+   "atlas": "farm",
+   "frame": "animal.horse#3",
+   "logicalWidth": 63,
+   "logicalHeight": 54,
+   "pivot": {
+    "x": 0.46032,
+    "y": 0.83333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.horse@r1#0": {
+   "key": "animal.horse@r1#0",
+   "atlas": "farm",
+   "frame": "animal.horse@r1#0",
+   "logicalWidth": 69,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.28986,
+    "y": 0.83929
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.horse@r1#1": {
+   "key": "animal.horse@r1#1",
+   "atlas": "farm",
+   "frame": "animal.horse@r1#1",
+   "logicalWidth": 67,
+   "logicalHeight": 55,
+   "pivot": {
+    "x": 0.28358,
+    "y": 0.83636
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.horse@r1#2": {
+   "key": "animal.horse@r1#2",
+   "atlas": "farm",
+   "frame": "animal.horse@r1#2",
+   "logicalWidth": 70,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.3,
+    "y": 0.83929
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.horse@r1#3": {
+   "key": "animal.horse@r1#3",
+   "atlas": "farm",
+   "frame": "animal.horse@r1#3",
+   "logicalWidth": 68,
+   "logicalHeight": 55,
+   "pivot": {
+    "x": 0.29412,
+    "y": 0.83636
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.pig#0": {
+   "key": "animal.pig#0",
+   "atlas": "farm",
+   "frame": "animal.pig#0",
+   "logicalWidth": 49,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.44898,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.pig#1": {
+   "key": "animal.pig#1",
+   "atlas": "farm",
+   "frame": "animal.pig#1",
+   "logicalWidth": 49,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.44898,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.pig#2": {
+   "key": "animal.pig#2",
+   "atlas": "farm",
+   "frame": "animal.pig#2",
+   "logicalWidth": 48,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.4375,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.pig#3": {
+   "key": "animal.pig#3",
+   "atlas": "farm",
+   "frame": "animal.pig#3",
+   "logicalWidth": 48,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.4375,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.pig@r1#0": {
+   "key": "animal.pig@r1#0",
+   "atlas": "farm",
+   "frame": "animal.pig@r1#0",
+   "logicalWidth": 51,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.35294,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.pig@r1#1": {
+   "key": "animal.pig@r1#1",
+   "atlas": "farm",
+   "frame": "animal.pig@r1#1",
+   "logicalWidth": 50,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.36,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.pig@r1#2": {
+   "key": "animal.pig@r1#2",
+   "atlas": "farm",
+   "frame": "animal.pig@r1#2",
+   "logicalWidth": 48,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.375,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.pig@r1#3": {
+   "key": "animal.pig@r1#3",
+   "atlas": "farm",
+   "frame": "animal.pig@r1#3",
+   "logicalWidth": 48,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.375,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.sheep#0": {
+   "key": "animal.sheep#0",
+   "atlas": "farm",
+   "frame": "animal.sheep#0",
+   "logicalWidth": 50,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.42,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.sheep#1": {
+   "key": "animal.sheep#1",
+   "atlas": "farm",
+   "frame": "animal.sheep#1",
+   "logicalWidth": 50,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.42,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.sheep#2": {
+   "key": "animal.sheep#2",
+   "atlas": "farm",
+   "frame": "animal.sheep#2",
+   "logicalWidth": 50,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.42,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.sheep#3": {
+   "key": "animal.sheep#3",
+   "atlas": "farm",
+   "frame": "animal.sheep#3",
+   "logicalWidth": 50,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.42,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.sheep@r1#0": {
+   "key": "animal.sheep@r1#0",
+   "atlas": "farm",
+   "frame": "animal.sheep@r1#0",
+   "logicalWidth": 53,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.37736,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.sheep@r1#1": {
+   "key": "animal.sheep@r1#1",
+   "atlas": "farm",
+   "frame": "animal.sheep@r1#1",
+   "logicalWidth": 53,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.37736,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.sheep@r1#2": {
+   "key": "animal.sheep@r1#2",
+   "atlas": "farm",
+   "frame": "animal.sheep@r1#2",
+   "logicalWidth": 52,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.38462,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.sheep@r1#3": {
+   "key": "animal.sheep@r1#3",
+   "atlas": "farm",
+   "frame": "animal.sheep@r1#3",
+   "logicalWidth": 52,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.38462,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "avatar.farmer": {
+   "key": "avatar.farmer",
+   "atlas": "farm",
+   "frame": "avatar.farmer",
+   "logicalWidth": 48,
+   "logicalHeight": 51,
+   "pivot": {
+    "x": 0.29167,
+    "y": 0.84314
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.bakery": {
+   "key": "building.bakery",
+   "atlas": "farm",
+   "frame": "building.bakery",
+   "logicalWidth": 137,
+   "logicalHeight": 109,
+   "pivot": {
+    "x": 0.45985,
+    "y": 0.92661
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.bakery@r1": {
+   "key": "building.bakery@r1",
+   "atlas": "farm",
+   "frame": "building.bakery@r1",
+   "logicalWidth": 133,
+   "logicalHeight": 114,
+   "pivot": {
+    "x": 0.37594,
+    "y": 0.92982
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.barn": {
+   "key": "building.barn",
+   "atlas": "farm",
+   "frame": "building.barn",
+   "logicalWidth": 196,
+   "logicalHeight": 165,
+   "pivot": {
+    "x": 0.4898,
+    "y": 0.95152
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 8,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.barn@r1": {
+   "key": "building.barn@r1",
+   "atlas": "farm",
+   "frame": "building.barn@r1",
+   "logicalWidth": 196,
+   "logicalHeight": 164,
+   "pivot": {
+    "x": 0.32653,
+    "y": 0.95122
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 6,
+    "h": 8
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.cafe": {
+   "key": "building.cafe",
+   "atlas": "farm",
+   "frame": "building.cafe",
+   "logicalWidth": 140,
+   "logicalHeight": 101,
+   "pivot": {
+    "x": 0.47857,
+    "y": 0.94059
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.cafe@r1": {
+   "key": "building.cafe@r1",
+   "atlas": "farm",
+   "frame": "building.cafe@r1",
+   "logicalWidth": 131,
+   "logicalHeight": 108,
+   "pivot": {
+    "x": 0.39695,
+    "y": 0.93519
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.chicken_coop.foundation": {
+   "key": "building.chicken_coop.foundation",
+   "atlas": "farm",
+   "frame": "building.chicken_coop.foundation",
+   "logicalWidth": 116,
+   "logicalHeight": 84,
+   "pivot": {
+    "x": 0.51724,
+    "y": 0.92857
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.chicken_coop.foundation@r1": {
+   "key": "building.chicken_coop.foundation@r1",
+   "atlas": "farm",
+   "frame": "building.chicken_coop.foundation@r1",
+   "logicalWidth": 116,
+   "logicalHeight": 84,
+   "pivot": {
+    "x": 0.31034,
+    "y": 0.92857
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.chicken_coop": {
+   "key": "building.chicken_coop",
+   "atlas": "farm",
+   "frame": "building.chicken_coop",
+   "logicalWidth": 107,
+   "logicalHeight": 91,
+   "pivot": {
+    "x": 0.57944,
+    "y": 0.94505
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.chicken_coop@r1": {
+   "key": "building.chicken_coop@r1",
+   "atlas": "farm",
+   "frame": "building.chicken_coop@r1",
+   "logicalWidth": 108,
+   "logicalHeight": 88,
+   "pivot": {
+    "x": 0.37963,
+    "y": 0.92045
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.dairy_barn.foundation": {
+   "key": "building.dairy_barn.foundation",
+   "atlas": "farm",
+   "frame": "building.dairy_barn.foundation",
+   "logicalWidth": 152,
+   "logicalHeight": 102,
+   "pivot": {
+    "x": 0.47368,
+    "y": 0.94118
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 6,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.dairy_barn.foundation@r1": {
+   "key": "building.dairy_barn.foundation@r1",
+   "atlas": "farm",
+   "frame": "building.dairy_barn.foundation@r1",
+   "logicalWidth": 152,
+   "logicalHeight": 102,
+   "pivot": {
+    "x": 0.39474,
+    "y": 0.94118
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.dairy_barn": {
+   "key": "building.dairy_barn",
+   "atlas": "farm",
+   "frame": "building.dairy_barn",
+   "logicalWidth": 162,
+   "logicalHeight": 124,
+   "pivot": {
+    "x": 0.46296,
+    "y": 0.92742
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 6,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.dairy_barn@r1": {
+   "key": "building.dairy_barn@r1",
+   "atlas": "farm",
+   "frame": "building.dairy_barn@r1",
+   "logicalWidth": 162,
+   "logicalHeight": 124,
+   "pivot": {
+    "x": 0.38272,
+    "y": 0.92742
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.farm_stand": {
+   "key": "building.farm_stand",
+   "atlas": "farm",
+   "frame": "building.farm_stand",
+   "logicalWidth": 129,
+   "logicalHeight": 95,
+   "pivot": {
+    "x": 0.49612,
+    "y": 0.92632
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.farm_stand@r1": {
+   "key": "building.farm_stand@r1",
+   "atlas": "farm",
+   "frame": "building.farm_stand@r1",
+   "logicalWidth": 128,
+   "logicalHeight": 95,
+   "pivot": {
+    "x": 0.29688,
+    "y": 0.92632
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.farmhouse": {
+   "key": "building.farmhouse",
+   "atlas": "farm",
+   "frame": "building.farmhouse",
+   "logicalWidth": 162,
+   "logicalHeight": 150,
+   "pivot": {
+    "x": 0.38889,
+    "y": 0.98
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 6,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.farmhouse@r1": {
+   "key": "building.farmhouse@r1",
+   "atlas": "farm",
+   "frame": "building.farmhouse@r1",
+   "logicalWidth": 156,
+   "logicalHeight": 137,
+   "pivot": {
+    "x": 0.42949,
+    "y": 0.9781
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 6,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.orchard.foundation": {
+   "key": "building.orchard.foundation",
+   "atlas": "farm",
+   "frame": "building.orchard.foundation",
+   "logicalWidth": 140,
+   "logicalHeight": 96,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.9375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.orchard.foundation@r1": {
+   "key": "building.orchard.foundation@r1",
+   "atlas": "farm",
+   "frame": "building.orchard.foundation@r1",
+   "logicalWidth": 140,
+   "logicalHeight": 96,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.9375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.orchard": {
+   "key": "building.orchard",
+   "atlas": "farm",
+   "frame": "building.orchard",
+   "logicalWidth": 132,
+   "logicalHeight": 80,
+   "pivot": {
+    "x": 0.47727,
+    "y": 0.925
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.orchard@r1": {
+   "key": "building.orchard@r1",
+   "atlas": "farm",
+   "frame": "building.orchard@r1",
+   "logicalWidth": 132,
+   "logicalHeight": 81,
+   "pivot": {
+    "x": 0.47727,
+    "y": 0.92593
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.restaurant": {
+   "key": "building.restaurant",
+   "atlas": "farm",
+   "frame": "building.restaurant",
+   "logicalWidth": 152,
+   "logicalHeight": 108,
+   "pivot": {
+    "x": 0.43421,
+    "y": 0.92593
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.restaurant@r1": {
+   "key": "building.restaurant@r1",
+   "atlas": "farm",
+   "frame": "building.restaurant@r1",
+   "logicalWidth": 140,
+   "logicalHeight": 125,
+   "pivot": {
+    "x": 0.38571,
+    "y": 0.92
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.stable.foundation": {
+   "key": "building.stable.foundation",
+   "atlas": "farm",
+   "frame": "building.stable.foundation",
+   "logicalWidth": 152,
+   "logicalHeight": 102,
+   "pivot": {
+    "x": 0.47368,
+    "y": 0.94118
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 6,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.stable.foundation@r1": {
+   "key": "building.stable.foundation@r1",
+   "atlas": "farm",
+   "frame": "building.stable.foundation@r1",
+   "logicalWidth": 152,
+   "logicalHeight": 102,
+   "pivot": {
+    "x": 0.39474,
+    "y": 0.94118
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.stable": {
+   "key": "building.stable",
+   "atlas": "farm",
+   "frame": "building.stable",
+   "logicalWidth": 160,
+   "logicalHeight": 123,
+   "pivot": {
+    "x": 0.46875,
+    "y": 0.92683
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 6,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.stable@r1": {
+   "key": "building.stable@r1",
+   "atlas": "farm",
+   "frame": "building.stable@r1",
+   "logicalWidth": 160,
+   "logicalHeight": 123,
+   "pivot": {
+    "x": 0.39375,
+    "y": 0.92683
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 6
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.storage_shed": {
+   "key": "building.storage_shed",
+   "atlas": "farm",
+   "frame": "building.storage_shed",
+   "logicalWidth": 120,
+   "logicalHeight": 98,
+   "pivot": {
+    "x": 0.43333,
+    "y": 0.91837
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.storage_shed@r1": {
+   "key": "building.storage_shed@r1",
+   "atlas": "farm",
+   "frame": "building.storage_shed@r1",
+   "logicalWidth": 120,
+   "logicalHeight": 98,
+   "pivot": {
+    "x": 0.41667,
+    "y": 0.91837
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.winery": {
+   "key": "building.winery",
+   "atlas": "farm",
+   "frame": "building.winery",
+   "logicalWidth": 133,
+   "logicalHeight": 109,
+   "pivot": {
+    "x": 0.47368,
+    "y": 0.92661
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.winery@r1": {
+   "key": "building.winery@r1",
+   "atlas": "farm",
+   "frame": "building.winery@r1",
+   "logicalWidth": 133,
+   "logicalHeight": 109,
+   "pivot": {
+    "x": 0.37594,
+    "y": 0.92661
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.artichoke.early": {
+   "key": "crop.artichoke.early",
+   "atlas": "farm",
+   "frame": "crop.artichoke.early",
+   "logicalWidth": 89,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.47191,
+    "y": 0.54386
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.artichoke.late": {
+   "key": "crop.artichoke.late",
+   "atlas": "farm",
+   "frame": "crop.artichoke.late",
+   "logicalWidth": 100,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.48,
+    "y": 0.57576
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.artichoke.mid": {
+   "key": "crop.artichoke.mid",
+   "atlas": "farm",
+   "frame": "crop.artichoke.mid",
+   "logicalWidth": 94,
+   "logicalHeight": 62,
+   "pivot": {
+    "x": 0.47872,
+    "y": 0.54839
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.artichoke.ripe": {
+   "key": "crop.artichoke.ripe",
+   "atlas": "farm",
+   "frame": "crop.artichoke.ripe",
+   "logicalWidth": 100,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.48,
+    "y": 0.58209
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.artichoke.seeded": {
+   "key": "crop.artichoke.seeded",
+   "atlas": "farm",
+   "frame": "crop.artichoke.seeded",
+   "logicalWidth": 85,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.47059,
+    "y": 0.53846
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.artichoke.withered": {
+   "key": "crop.artichoke.withered",
+   "atlas": "farm",
+   "frame": "crop.artichoke.withered",
+   "logicalWidth": 96,
+   "logicalHeight": 63,
+   "pivot": {
+    "x": 0.47917,
+    "y": 0.53968
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.blueberry.early": {
+   "key": "crop.blueberry.early",
+   "atlas": "farm",
+   "frame": "crop.blueberry.early",
+   "logicalWidth": 94,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.48936,
+    "y": 0.54237
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.blueberry.late": {
+   "key": "crop.blueberry.late",
+   "atlas": "farm",
+   "frame": "crop.blueberry.late",
+   "logicalWidth": 106,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.4717,
+    "y": 0.56716
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.blueberry.mid": {
+   "key": "crop.blueberry.mid",
+   "atlas": "farm",
+   "frame": "crop.blueberry.mid",
+   "logicalWidth": 104,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.46154,
+    "y": 0.56061
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.blueberry.ripe": {
+   "key": "crop.blueberry.ripe",
+   "atlas": "farm",
+   "frame": "crop.blueberry.ripe",
+   "logicalWidth": 108,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.46296,
+    "y": 0.56716
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.blueberry.seeded": {
+   "key": "crop.blueberry.seeded",
+   "atlas": "farm",
+   "frame": "crop.blueberry.seeded",
+   "logicalWidth": 90,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.47778,
+    "y": 0.53571
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.blueberry.withered": {
+   "key": "crop.blueberry.withered",
+   "atlas": "farm",
+   "frame": "crop.blueberry.withered",
+   "logicalWidth": 102,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.48039,
+    "y": 0.5625
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.carrot.early": {
+   "key": "crop.carrot.early",
+   "atlas": "farm",
+   "frame": "crop.carrot.early",
+   "logicalWidth": 102,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.45098,
+    "y": 0.57576
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.carrot.late": {
+   "key": "crop.carrot.late",
+   "atlas": "farm",
+   "frame": "crop.carrot.late",
+   "logicalWidth": 115,
+   "logicalHeight": 77,
+   "pivot": {
+    "x": 0.45217,
+    "y": 0.5974
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.carrot.mid": {
+   "key": "crop.carrot.mid",
+   "atlas": "farm",
+   "frame": "crop.carrot.mid",
+   "logicalWidth": 108,
+   "logicalHeight": 73,
+   "pivot": {
+    "x": 0.44444,
+    "y": 0.57534
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.carrot.ripe": {
+   "key": "crop.carrot.ripe",
+   "atlas": "farm",
+   "frame": "crop.carrot.ripe",
+   "logicalWidth": 117,
+   "logicalHeight": 80,
+   "pivot": {
+    "x": 0.4359,
+    "y": 0.6
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.carrot.seeded": {
+   "key": "crop.carrot.seeded",
+   "atlas": "farm",
+   "frame": "crop.carrot.seeded",
+   "logicalWidth": 94,
+   "logicalHeight": 58,
+   "pivot": {
+    "x": 0.47872,
+    "y": 0.53448
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.carrot.withered": {
+   "key": "crop.carrot.withered",
+   "atlas": "farm",
+   "frame": "crop.carrot.withered",
+   "logicalWidth": 121,
+   "logicalHeight": 73,
+   "pivot": {
+    "x": 0.46281,
+    "y": 0.54795
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.cotton.early": {
+   "key": "crop.cotton.early",
+   "atlas": "farm",
+   "frame": "crop.cotton.early",
+   "logicalWidth": 94,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.48936,
+    "y": 0.54237
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.cotton.late": {
+   "key": "crop.cotton.late",
+   "atlas": "farm",
+   "frame": "crop.cotton.late",
+   "logicalWidth": 106,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.46226,
+    "y": 0.57353
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.cotton.mid": {
+   "key": "crop.cotton.mid",
+   "atlas": "farm",
+   "frame": "crop.cotton.mid",
+   "logicalWidth": 102,
+   "logicalHeight": 65,
+   "pivot": {
+    "x": 0.48039,
+    "y": 0.55385
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.cotton.ripe": {
+   "key": "crop.cotton.ripe",
+   "atlas": "farm",
+   "frame": "crop.cotton.ripe",
+   "logicalWidth": 106,
+   "logicalHeight": 69,
+   "pivot": {
+    "x": 0.4717,
+    "y": 0.56522
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.cotton.seeded": {
+   "key": "crop.cotton.seeded",
+   "atlas": "farm",
+   "frame": "crop.cotton.seeded",
+   "logicalWidth": 92,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.47826,
+    "y": 0.54386
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.cotton.withered": {
+   "key": "crop.cotton.withered",
+   "atlas": "farm",
+   "frame": "crop.cotton.withered",
+   "logicalWidth": 102,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.47059,
+    "y": 0.54688
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.eggplant.early": {
+   "key": "crop.eggplant.early",
+   "atlas": "farm",
+   "frame": "crop.eggplant.early",
+   "logicalWidth": 95,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.48421,
+    "y": 0.54237
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.eggplant.late": {
+   "key": "crop.eggplant.late",
+   "atlas": "farm",
+   "frame": "crop.eggplant.late",
+   "logicalWidth": 108,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.4537,
+    "y": 0.55882
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.eggplant.mid": {
+   "key": "crop.eggplant.mid",
+   "atlas": "farm",
+   "frame": "crop.eggplant.mid",
+   "logicalWidth": 105,
+   "logicalHeight": 65,
+   "pivot": {
+    "x": 0.46667,
+    "y": 0.55385
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.eggplant.ripe": {
+   "key": "crop.eggplant.ripe",
+   "atlas": "farm",
+   "frame": "crop.eggplant.ripe",
+   "logicalWidth": 109,
+   "logicalHeight": 69,
+   "pivot": {
+    "x": 0.46789,
+    "y": 0.56522
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.eggplant.seeded": {
+   "key": "crop.eggplant.seeded",
+   "atlas": "farm",
+   "frame": "crop.eggplant.seeded",
+   "logicalWidth": 91,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.48352,
+    "y": 0.54386
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.eggplant.withered": {
+   "key": "crop.eggplant.withered",
+   "atlas": "farm",
+   "frame": "crop.eggplant.withered",
+   "logicalWidth": 105,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.46667,
+    "y": 0.54688
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.grape.early": {
+   "key": "crop.grape.early",
+   "atlas": "farm",
+   "frame": "crop.grape.early",
+   "logicalWidth": 110,
+   "logicalHeight": 76,
+   "pivot": {
+    "x": 0.43636,
+    "y": 0.60526
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.grape.late": {
+   "key": "crop.grape.late",
+   "atlas": "farm",
+   "frame": "crop.grape.late",
+   "logicalWidth": 110,
+   "logicalHeight": 76,
+   "pivot": {
+    "x": 0.43636,
+    "y": 0.60526
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.grape.mid": {
+   "key": "crop.grape.mid",
+   "atlas": "farm",
+   "frame": "crop.grape.mid",
+   "logicalWidth": 110,
+   "logicalHeight": 76,
+   "pivot": {
+    "x": 0.43636,
+    "y": 0.60526
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.grape.ripe": {
+   "key": "crop.grape.ripe",
+   "atlas": "farm",
+   "frame": "crop.grape.ripe",
+   "logicalWidth": 110,
+   "logicalHeight": 76,
+   "pivot": {
+    "x": 0.43636,
+    "y": 0.60526
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.grape.seeded": {
+   "key": "crop.grape.seeded",
+   "atlas": "farm",
+   "frame": "crop.grape.seeded",
+   "logicalWidth": 94,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.48936,
+    "y": 0.52632
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.grape.withered": {
+   "key": "crop.grape.withered",
+   "atlas": "farm",
+   "frame": "crop.grape.withered",
+   "logicalWidth": 110,
+   "logicalHeight": 76,
+   "pivot": {
+    "x": 0.43636,
+    "y": 0.60526
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.peas.early": {
+   "key": "crop.peas.early",
+   "atlas": "farm",
+   "frame": "crop.peas.early",
+   "logicalWidth": 108,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.44444,
+    "y": 0.59722
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.peas.late": {
+   "key": "crop.peas.late",
+   "atlas": "farm",
+   "frame": "crop.peas.late",
+   "logicalWidth": 108,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.44444,
+    "y": 0.59722
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.peas.mid": {
+   "key": "crop.peas.mid",
+   "atlas": "farm",
+   "frame": "crop.peas.mid",
+   "logicalWidth": 108,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.44444,
+    "y": 0.59722
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.peas.ripe": {
+   "key": "crop.peas.ripe",
+   "atlas": "farm",
+   "frame": "crop.peas.ripe",
+   "logicalWidth": 108,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.44444,
+    "y": 0.59722
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.peas.seeded": {
+   "key": "crop.peas.seeded",
+   "atlas": "farm",
+   "frame": "crop.peas.seeded",
+   "logicalWidth": 95,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.48421,
+    "y": 0.54237
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.peas.withered": {
+   "key": "crop.peas.withered",
+   "atlas": "farm",
+   "frame": "crop.peas.withered",
+   "logicalWidth": 108,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.44444,
+    "y": 0.59722
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pepper.early": {
+   "key": "crop.pepper.early",
+   "atlas": "farm",
+   "frame": "crop.pepper.early",
+   "logicalWidth": 94,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.48936,
+    "y": 0.54237
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pepper.late": {
+   "key": "crop.pepper.late",
+   "atlas": "farm",
+   "frame": "crop.pepper.late",
+   "logicalWidth": 105,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.45714,
+    "y": 0.56716
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pepper.mid": {
+   "key": "crop.pepper.mid",
+   "atlas": "farm",
+   "frame": "crop.pepper.mid",
+   "logicalWidth": 101,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.47525,
+    "y": 0.54688
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pepper.ripe": {
+   "key": "crop.pepper.ripe",
+   "atlas": "farm",
+   "frame": "crop.pepper.ripe",
+   "logicalWidth": 106,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.4717,
+    "y": 0.55224
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pepper.seeded": {
+   "key": "crop.pepper.seeded",
+   "atlas": "farm",
+   "frame": "crop.pepper.seeded",
+   "logicalWidth": 92,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.47826,
+    "y": 0.54386
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pepper.withered": {
+   "key": "crop.pepper.withered",
+   "atlas": "farm",
+   "frame": "crop.pepper.withered",
+   "logicalWidth": 102,
+   "logicalHeight": 63,
+   "pivot": {
+    "x": 0.47059,
+    "y": 0.53968
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pumpkin.early": {
+   "key": "crop.pumpkin.early",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.early",
+   "logicalWidth": 87,
+   "logicalHeight": 54,
+   "pivot": {
+    "x": 0.48276,
+    "y": 0.55556
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pumpkin.late": {
+   "key": "crop.pumpkin.late",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.late",
+   "logicalWidth": 105,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.47619,
+    "y": 0.53731
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pumpkin.mid": {
+   "key": "crop.pumpkin.mid",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.mid",
+   "logicalWidth": 101,
+   "logicalHeight": 61,
+   "pivot": {
+    "x": 0.48515,
+    "y": 0.55738
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pumpkin.ripe": {
+   "key": "crop.pumpkin.ripe",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.ripe",
+   "logicalWidth": 98,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.47959,
+    "y": 0.56061
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pumpkin.seeded": {
+   "key": "crop.pumpkin.seeded",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.seeded",
+   "logicalWidth": 83,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.48193,
+    "y": 0.53846
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.pumpkin.withered": {
+   "key": "crop.pumpkin.withered",
+   "atlas": "farm",
+   "frame": "crop.pumpkin.withered",
+   "logicalWidth": 101,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.49505,
+    "y": 0.52542
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.raspberry.early": {
+   "key": "crop.raspberry.early",
+   "atlas": "farm",
+   "frame": "crop.raspberry.early",
+   "logicalWidth": 94,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.48936,
+    "y": 0.54237
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.raspberry.late": {
+   "key": "crop.raspberry.late",
+   "atlas": "farm",
+   "frame": "crop.raspberry.late",
+   "logicalWidth": 104,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.47115,
+    "y": 0.56716
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.raspberry.mid": {
+   "key": "crop.raspberry.mid",
+   "atlas": "farm",
+   "frame": "crop.raspberry.mid",
+   "logicalWidth": 103,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.46602,
+    "y": 0.56061
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.raspberry.ripe": {
+   "key": "crop.raspberry.ripe",
+   "atlas": "farm",
+   "frame": "crop.raspberry.ripe",
+   "logicalWidth": 106,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.4717,
+    "y": 0.55882
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.raspberry.seeded": {
+   "key": "crop.raspberry.seeded",
+   "atlas": "farm",
+   "frame": "crop.raspberry.seeded",
+   "logicalWidth": 90,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.47778,
+    "y": 0.53571
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.raspberry.withered": {
+   "key": "crop.raspberry.withered",
+   "atlas": "farm",
+   "frame": "crop.raspberry.withered",
+   "logicalWidth": 102,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.48039,
+    "y": 0.5625
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.rice.early": {
+   "key": "crop.rice.early",
+   "atlas": "farm",
+   "frame": "crop.rice.early",
+   "logicalWidth": 111,
+   "logicalHeight": 69,
+   "pivot": {
+    "x": 0.4955,
+    "y": 0.55072
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.rice.late": {
+   "key": "crop.rice.late",
+   "atlas": "farm",
+   "frame": "crop.rice.late",
+   "logicalWidth": 118,
+   "logicalHeight": 75,
+   "pivot": {
+    "x": 0.4661,
+    "y": 0.58667
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.rice.mid": {
+   "key": "crop.rice.mid",
+   "atlas": "farm",
+   "frame": "crop.rice.mid",
+   "logicalWidth": 114,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.48246,
+    "y": 0.56944
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.rice.ripe": {
+   "key": "crop.rice.ripe",
+   "atlas": "farm",
+   "frame": "crop.rice.ripe",
+   "logicalWidth": 121,
+   "logicalHeight": 78,
+   "pivot": {
+    "x": 0.45455,
+    "y": 0.60256
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.rice.seeded": {
+   "key": "crop.rice.seeded",
+   "atlas": "farm",
+   "frame": "crop.rice.seeded",
+   "logicalWidth": 111,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.4955,
+    "y": 0.51562
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.rice.withered": {
+   "key": "crop.rice.withered",
+   "atlas": "farm",
+   "frame": "crop.rice.withered",
+   "logicalWidth": 116,
+   "logicalHeight": 76,
+   "pivot": {
+    "x": 0.4569,
+    "y": 0.59211
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.soybean.early": {
+   "key": "crop.soybean.early",
+   "atlas": "farm",
+   "frame": "crop.soybean.early",
+   "logicalWidth": 103,
+   "logicalHeight": 63,
+   "pivot": {
+    "x": 0.47573,
+    "y": 0.53968
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.soybean.late": {
+   "key": "crop.soybean.late",
+   "atlas": "farm",
+   "frame": "crop.soybean.late",
+   "logicalWidth": 112,
+   "logicalHeight": 71,
+   "pivot": {
+    "x": 0.46429,
+    "y": 0.5493
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.soybean.mid": {
+   "key": "crop.soybean.mid",
+   "atlas": "farm",
+   "frame": "crop.soybean.mid",
+   "logicalWidth": 107,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.46729,
+    "y": 0.55224
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.soybean.ripe": {
+   "key": "crop.soybean.ripe",
+   "atlas": "farm",
+   "frame": "crop.soybean.ripe",
+   "logicalWidth": 112,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.46429,
+    "y": 0.55882
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.soybean.seeded": {
+   "key": "crop.soybean.seeded",
+   "atlas": "farm",
+   "frame": "crop.soybean.seeded",
+   "logicalWidth": 95,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.47368,
+    "y": 0.52542
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.soybean.withered": {
+   "key": "crop.soybean.withered",
+   "atlas": "farm",
+   "frame": "crop.soybean.withered",
+   "logicalWidth": 103,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.48544,
+    "y": 0.53125
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.squash.early": {
+   "key": "crop.squash.early",
+   "atlas": "farm",
+   "frame": "crop.squash.early",
+   "logicalWidth": 89,
+   "logicalHeight": 55,
+   "pivot": {
+    "x": 0.47191,
+    "y": 0.54545
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.squash.late": {
+   "key": "crop.squash.late",
+   "atlas": "farm",
+   "frame": "crop.squash.late",
+   "logicalWidth": 106,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.4717,
+    "y": 0.55224
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.squash.mid": {
+   "key": "crop.squash.mid",
+   "atlas": "farm",
+   "frame": "crop.squash.mid",
+   "logicalWidth": 103,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.46602,
+    "y": 0.54688
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.squash.ripe": {
+   "key": "crop.squash.ripe",
+   "atlas": "farm",
+   "frame": "crop.squash.ripe",
+   "logicalWidth": 104,
+   "logicalHeight": 65,
+   "pivot": {
+    "x": 0.46154,
+    "y": 0.55385
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.squash.seeded": {
+   "key": "crop.squash.seeded",
+   "atlas": "farm",
+   "frame": "crop.squash.seeded",
+   "logicalWidth": 84,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.4881,
+    "y": 0.53846
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.squash.withered": {
+   "key": "crop.squash.withered",
+   "atlas": "farm",
+   "frame": "crop.squash.withered",
+   "logicalWidth": 103,
+   "logicalHeight": 60,
+   "pivot": {
+    "x": 0.48544,
+    "y": 0.53333
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.strawberry.early": {
+   "key": "crop.strawberry.early",
+   "atlas": "farm",
+   "frame": "crop.strawberry.early",
+   "logicalWidth": 101,
+   "logicalHeight": 60,
+   "pivot": {
+    "x": 0.48515,
+    "y": 0.53333
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.strawberry.late": {
+   "key": "crop.strawberry.late",
+   "atlas": "farm",
+   "frame": "crop.strawberry.late",
+   "logicalWidth": 109,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.47706,
+    "y": 0.54545
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.strawberry.mid": {
+   "key": "crop.strawberry.mid",
+   "atlas": "farm",
+   "frame": "crop.strawberry.mid",
+   "logicalWidth": 104,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.48077,
+    "y": 0.54688
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.strawberry.ripe": {
+   "key": "crop.strawberry.ripe",
+   "atlas": "farm",
+   "frame": "crop.strawberry.ripe",
+   "logicalWidth": 111,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.4955,
+    "y": 0.5303
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.strawberry.seeded": {
+   "key": "crop.strawberry.seeded",
+   "atlas": "farm",
+   "frame": "crop.strawberry.seeded",
+   "logicalWidth": 92,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.47826,
+    "y": 0.54386
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.strawberry.withered": {
+   "key": "crop.strawberry.withered",
+   "atlas": "farm",
+   "frame": "crop.strawberry.withered",
+   "logicalWidth": 102,
+   "logicalHeight": 63,
+   "pivot": {
+    "x": 0.4902,
+    "y": 0.53968
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.sunflower.early": {
+   "key": "crop.sunflower.early",
+   "atlas": "farm",
+   "frame": "crop.sunflower.early",
+   "logicalWidth": 89,
+   "logicalHeight": 55,
+   "pivot": {
+    "x": 0.46067,
+    "y": 0.54545
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.sunflower.late": {
+   "key": "crop.sunflower.late",
+   "atlas": "farm",
+   "frame": "crop.sunflower.late",
+   "logicalWidth": 108,
+   "logicalHeight": 80,
+   "pivot": {
+    "x": 0.41667,
+    "y": 0.6375
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.sunflower.mid": {
+   "key": "crop.sunflower.mid",
+   "atlas": "farm",
+   "frame": "crop.sunflower.mid",
+   "logicalWidth": 102,
+   "logicalHeight": 73,
+   "pivot": {
+    "x": 0.43137,
+    "y": 0.63014
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.sunflower.ripe": {
+   "key": "crop.sunflower.ripe",
+   "atlas": "farm",
+   "frame": "crop.sunflower.ripe",
+   "logicalWidth": 114,
+   "logicalHeight": 86,
+   "pivot": {
+    "x": 0.40351,
+    "y": 0.66279
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.sunflower.seeded": {
+   "key": "crop.sunflower.seeded",
+   "atlas": "farm",
+   "frame": "crop.sunflower.seeded",
+   "logicalWidth": 85,
+   "logicalHeight": 54,
+   "pivot": {
+    "x": 0.47059,
+    "y": 0.53704
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.sunflower.withered": {
+   "key": "crop.sunflower.withered",
+   "atlas": "farm",
+   "frame": "crop.sunflower.withered",
+   "logicalWidth": 109,
+   "logicalHeight": 83,
+   "pivot": {
+    "x": 0.3945,
+    "y": 0.63855
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.tomato.early": {
+   "key": "crop.tomato.early",
+   "atlas": "farm",
+   "frame": "crop.tomato.early",
+   "logicalWidth": 94,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.48936,
+    "y": 0.54237
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.tomato.late": {
+   "key": "crop.tomato.late",
+   "atlas": "farm",
+   "frame": "crop.tomato.late",
+   "logicalWidth": 108,
+   "logicalHeight": 75,
+   "pivot": {
+    "x": 0.4537,
+    "y": 0.6
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.tomato.mid": {
+   "key": "crop.tomato.mid",
+   "atlas": "farm",
+   "frame": "crop.tomato.mid",
+   "logicalWidth": 106,
+   "logicalHeight": 70,
+   "pivot": {
+    "x": 0.46226,
+    "y": 0.58571
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.tomato.ripe": {
+   "key": "crop.tomato.ripe",
+   "atlas": "farm",
+   "frame": "crop.tomato.ripe",
+   "logicalWidth": 110,
+   "logicalHeight": 77,
+   "pivot": {
+    "x": 0.45455,
+    "y": 0.5974
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.tomato.seeded": {
+   "key": "crop.tomato.seeded",
+   "atlas": "farm",
+   "frame": "crop.tomato.seeded",
+   "logicalWidth": 92,
+   "logicalHeight": 57,
+   "pivot": {
+    "x": 0.47826,
+    "y": 0.54386
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.tomato.withered": {
+   "key": "crop.tomato.withered",
+   "atlas": "farm",
+   "frame": "crop.tomato.withered",
+   "logicalWidth": 101,
+   "logicalHeight": 65,
+   "pivot": {
+    "x": 0.47525,
+    "y": 0.55385
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.wheat.early": {
+   "key": "crop.wheat.early",
+   "atlas": "farm",
+   "frame": "crop.wheat.early",
+   "logicalWidth": 102,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.46078,
+    "y": 0.57576
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.wheat.late": {
+   "key": "crop.wheat.late",
+   "atlas": "farm",
+   "frame": "crop.wheat.late",
+   "logicalWidth": 115,
+   "logicalHeight": 82,
+   "pivot": {
+    "x": 0.42609,
+    "y": 0.62195
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.wheat.mid": {
+   "key": "crop.wheat.mid",
+   "atlas": "farm",
+   "frame": "crop.wheat.mid",
+   "logicalWidth": 107,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.4486,
+    "y": 0.58333
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.wheat.ripe": {
+   "key": "crop.wheat.ripe",
+   "atlas": "farm",
+   "frame": "crop.wheat.ripe",
+   "logicalWidth": 125,
+   "logicalHeight": 92,
+   "pivot": {
+    "x": 0.416,
+    "y": 0.6413
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.wheat.seeded": {
+   "key": "crop.wheat.seeded",
+   "atlas": "farm",
+   "frame": "crop.wheat.seeded",
+   "logicalWidth": 98,
+   "logicalHeight": 60,
+   "pivot": {
+    "x": 0.47959,
+    "y": 0.53333
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.wheat.withered": {
+   "key": "crop.wheat.withered",
+   "atlas": "farm",
+   "frame": "crop.wheat.withered",
+   "logicalWidth": 124,
+   "logicalHeight": 84,
+   "pivot": {
+    "x": 0.45161,
+    "y": 0.59524
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.barrel": {
+   "key": "decor.barrel",
+   "atlas": "farm",
+   "frame": "decor.barrel",
+   "logicalWidth": 34,
+   "logicalHeight": 31,
+   "pivot": {
+    "x": 0.38235,
+    "y": 0.83871
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.barrel@r1": {
+   "key": "decor.barrel@r1",
+   "atlas": "farm",
+   "frame": "decor.barrel@r1",
+   "logicalWidth": 34,
+   "logicalHeight": 31,
+   "pivot": {
+    "x": 0.38235,
+    "y": 0.83871
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.bench": {
+   "key": "decor.bench",
+   "atlas": "farm",
+   "frame": "decor.bench",
+   "logicalWidth": 48,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.54167,
+    "y": 0.85366
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.bench@r1": {
+   "key": "decor.bench@r1",
+   "atlas": "farm",
+   "frame": "decor.bench@r1",
+   "logicalWidth": 47,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.2766,
+    "y": 0.85366
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.crate": {
+   "key": "decor.crate",
+   "atlas": "farm",
+   "frame": "decor.crate",
+   "logicalWidth": 36,
+   "logicalHeight": 29,
+   "pivot": {
+    "x": 0.44444,
+    "y": 0.7931
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.crate@r1": {
+   "key": "decor.crate@r1",
+   "atlas": "farm",
+   "frame": "decor.crate@r1",
+   "logicalWidth": 36,
+   "logicalHeight": 29,
+   "pivot": {
+    "x": 0.44444,
+    "y": 0.7931
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.dirt_path": {
+   "key": "decor.dirt_path",
+   "atlas": "farm",
+   "frame": "decor.dirt_path",
+   "logicalWidth": 24,
+   "logicalHeight": 16,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "ground",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.farm_sign": {
+   "key": "decor.farm_sign",
+   "atlas": "farm",
+   "frame": "decor.farm_sign",
+   "logicalWidth": 54,
+   "logicalHeight": 50,
+   "pivot": {
+    "x": 0.48148,
+    "y": 0.88
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.farm_sign@r1": {
+   "key": "decor.farm_sign@r1",
+   "atlas": "farm",
+   "frame": "decor.farm_sign@r1",
+   "logicalWidth": 52,
+   "logicalHeight": 50,
+   "pivot": {
+    "x": 0.23077,
+    "y": 0.88
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.fence_corner.0": {
+   "key": "decor.fence_corner.0",
+   "atlas": "farm",
+   "frame": "decor.fence_corner.0",
+   "logicalWidth": 38,
+   "logicalHeight": 36,
+   "pivot": {
+    "x": 0.36842,
+    "y": 0.83333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.fence_corner.1": {
+   "key": "decor.fence_corner.1",
+   "atlas": "farm",
+   "frame": "decor.fence_corner.1",
+   "logicalWidth": 35,
+   "logicalHeight": 36,
+   "pivot": {
+    "x": 0.4,
+    "y": 0.83333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.fence_corner.2": {
+   "key": "decor.fence_corner.2",
+   "atlas": "farm",
+   "frame": "decor.fence_corner.2",
+   "logicalWidth": 38,
+   "logicalHeight": 34,
+   "pivot": {
+    "x": 0.36842,
+    "y": 0.88235
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.fence_corner.3": {
+   "key": "decor.fence_corner.3",
+   "atlas": "farm",
+   "frame": "decor.fence_corner.3",
+   "logicalWidth": 35,
+   "logicalHeight": 36,
+   "pivot": {
+    "x": 0.31429,
+    "y": 0.83333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.fence_straight.0": {
+   "key": "decor.fence_straight.0",
+   "atlas": "farm",
+   "frame": "decor.fence_straight.0",
+   "logicalWidth": 38,
+   "logicalHeight": 36,
+   "pivot": {
+    "x": 0.36842,
+    "y": 0.83333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.fence_straight.1": {
+   "key": "decor.fence_straight.1",
+   "atlas": "farm",
+   "frame": "decor.fence_straight.1",
+   "logicalWidth": 38,
+   "logicalHeight": 36,
+   "pivot": {
+    "x": 0.36842,
+    "y": 0.83333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.flower_bed": {
+   "key": "decor.flower_bed",
+   "atlas": "farm",
+   "frame": "decor.flower_bed",
+   "logicalWidth": 61,
+   "logicalHeight": 40,
+   "pivot": {
+    "x": 0.45902,
+    "y": 0.85
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.flower_bed@r1": {
+   "key": "decor.flower_bed@r1",
+   "atlas": "farm",
+   "frame": "decor.flower_bed@r1",
+   "logicalWidth": 59,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.47458,
+    "y": 0.85366
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.gate": {
+   "key": "decor.gate",
+   "atlas": "farm",
+   "frame": "decor.gate",
+   "logicalWidth": 57,
+   "logicalHeight": 51,
+   "pivot": {
+    "x": 0.47368,
+    "y": 0.84314
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.gate@r1": {
+   "key": "decor.gate@r1",
+   "atlas": "farm",
+   "frame": "decor.gate@r1",
+   "logicalWidth": 57,
+   "logicalHeight": 51,
+   "pivot": {
+    "x": 0.26316,
+    "y": 0.84314
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.hay_bale": {
+   "key": "decor.hay_bale",
+   "atlas": "farm",
+   "frame": "decor.hay_bale",
+   "logicalWidth": 37,
+   "logicalHeight": 31,
+   "pivot": {
+    "x": 0.43243,
+    "y": 0.77419
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.hay_bale@r1": {
+   "key": "decor.hay_bale@r1",
+   "atlas": "farm",
+   "frame": "decor.hay_bale@r1",
+   "logicalWidth": 37,
+   "logicalHeight": 30,
+   "pivot": {
+    "x": 0.43243,
+    "y": 0.8
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.hay_roll": {
+   "key": "decor.hay_roll",
+   "atlas": "farm",
+   "frame": "decor.hay_roll",
+   "logicalWidth": 36,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.41667,
+    "y": 0.8125
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.hay_roll@r1": {
+   "key": "decor.hay_roll@r1",
+   "atlas": "farm",
+   "frame": "decor.hay_roll@r1",
+   "logicalWidth": 36,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.41667,
+    "y": 0.8125
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.artichoke": {
+   "key": "decor.mastery_sign.artichoke",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.artichoke",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.artichoke@r1": {
+   "key": "decor.mastery_sign.artichoke@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.artichoke@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.blueberry": {
+   "key": "decor.mastery_sign.blueberry",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.blueberry",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.blueberry@r1": {
+   "key": "decor.mastery_sign.blueberry@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.blueberry@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.carrot": {
+   "key": "decor.mastery_sign.carrot",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.carrot",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.carrot@r1": {
+   "key": "decor.mastery_sign.carrot@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.carrot@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.cotton": {
+   "key": "decor.mastery_sign.cotton",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.cotton",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.cotton@r1": {
+   "key": "decor.mastery_sign.cotton@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.cotton@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.eggplant": {
+   "key": "decor.mastery_sign.eggplant",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.eggplant",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.eggplant@r1": {
+   "key": "decor.mastery_sign.eggplant@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.eggplant@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.grape": {
+   "key": "decor.mastery_sign.grape",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.grape",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.grape@r1": {
+   "key": "decor.mastery_sign.grape@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.grape@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.peas": {
+   "key": "decor.mastery_sign.peas",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.peas",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.peas@r1": {
+   "key": "decor.mastery_sign.peas@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.peas@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.pepper": {
+   "key": "decor.mastery_sign.pepper",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.pepper",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.pepper@r1": {
+   "key": "decor.mastery_sign.pepper@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.pepper@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.pumpkin": {
+   "key": "decor.mastery_sign.pumpkin",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.pumpkin",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.pumpkin@r1": {
+   "key": "decor.mastery_sign.pumpkin@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.pumpkin@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.raspberry": {
+   "key": "decor.mastery_sign.raspberry",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.raspberry",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.raspberry@r1": {
+   "key": "decor.mastery_sign.raspberry@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.raspberry@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.rice": {
+   "key": "decor.mastery_sign.rice",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.rice",
+   "logicalWidth": 36,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.36111,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.rice@r1": {
+   "key": "decor.mastery_sign.rice@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.rice@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.soybean": {
+   "key": "decor.mastery_sign.soybean",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.soybean",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.soybean@r1": {
+   "key": "decor.mastery_sign.soybean@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.soybean@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.squash": {
+   "key": "decor.mastery_sign.squash",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.squash",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.squash@r1": {
+   "key": "decor.mastery_sign.squash@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.squash@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.strawberry": {
+   "key": "decor.mastery_sign.strawberry",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.strawberry",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.strawberry@r1": {
+   "key": "decor.mastery_sign.strawberry@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.strawberry@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.sunflower": {
+   "key": "decor.mastery_sign.sunflower",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.sunflower",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.sunflower@r1": {
+   "key": "decor.mastery_sign.sunflower@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.sunflower@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.tomato": {
+   "key": "decor.mastery_sign.tomato",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.tomato",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.tomato@r1": {
+   "key": "decor.mastery_sign.tomato@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.tomato@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.wheat": {
+   "key": "decor.mastery_sign.wheat",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.wheat",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.mastery_sign.wheat@r1": {
+   "key": "decor.mastery_sign.wheat@r1",
+   "atlas": "farm",
+   "frame": "decor.mastery_sign.wheat@r1",
+   "logicalWidth": 35,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.28571,
+    "y": 0.84211
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.pond": {
+   "key": "decor.pond",
+   "atlas": "farm",
+   "frame": "decor.pond",
+   "logicalWidth": 66,
+   "logicalHeight": 43,
+   "pivot": {
+    "x": 0.5,
+    "y": 1.18605
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.pond@r1": {
+   "key": "decor.pond@r1",
+   "atlas": "farm",
+   "frame": "decor.pond@r1",
+   "logicalWidth": 64,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.51562,
+    "y": 1.19048
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.scarecrow": {
+   "key": "decor.scarecrow",
+   "atlas": "farm",
+   "frame": "decor.scarecrow",
+   "logicalWidth": 45,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.33333,
+    "y": 0.84444
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.scarecrow@r1": {
+   "key": "decor.scarecrow@r1",
+   "atlas": "farm",
+   "frame": "decor.scarecrow@r1",
+   "logicalWidth": 45,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.33333,
+    "y": 0.84444
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.silo": {
+   "key": "decor.silo",
+   "atlas": "farm",
+   "frame": "decor.silo",
+   "logicalWidth": 101,
+   "logicalHeight": 105,
+   "pivot": {
+    "x": 0.27723,
+    "y": 0.94286
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.silo@r1": {
+   "key": "decor.silo@r1",
+   "atlas": "farm",
+   "frame": "decor.silo@r1",
+   "logicalWidth": 101,
+   "logicalHeight": 104,
+   "pivot": {
+    "x": 0.27723,
+    "y": 0.95192
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.stone_path": {
+   "key": "decor.stone_path",
+   "atlas": "farm",
+   "frame": "decor.stone_path",
+   "logicalWidth": 24,
+   "logicalHeight": 15,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.53333
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "ground",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.tent": {
+   "key": "decor.tent",
+   "atlas": "farm",
+   "frame": "decor.tent",
+   "logicalWidth": 79,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.51899,
+    "y": 0.89831
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.tent@r1": {
+   "key": "decor.tent@r1",
+   "atlas": "farm",
+   "frame": "decor.tent@r1",
+   "logicalWidth": 78,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.4359,
+    "y": 0.89831
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.well": {
+   "key": "decor.well",
+   "atlas": "farm",
+   "frame": "decor.well",
+   "logicalWidth": 68,
+   "logicalHeight": 63,
+   "pivot": {
+    "x": 0.35294,
+    "y": 0.88889
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.well@r1": {
+   "key": "decor.well@r1",
+   "atlas": "farm",
+   "frame": "decor.well@r1",
+   "logicalWidth": 68,
+   "logicalHeight": 63,
+   "pivot": {
+    "x": 0.35294,
+    "y": 0.88889
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.windmill#0": {
+   "key": "decor.windmill#0",
+   "atlas": "farm",
+   "frame": "decor.windmill#0",
+   "logicalWidth": 138,
+   "logicalHeight": 140,
+   "pivot": {
+    "x": 0.36232,
+    "y": 0.97143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.windmill#1": {
+   "key": "decor.windmill#1",
+   "atlas": "farm",
+   "frame": "decor.windmill#1",
+   "logicalWidth": 135,
+   "logicalHeight": 148,
+   "pivot": {
+    "x": 0.34074,
+    "y": 0.95946
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.windmill#2": {
+   "key": "decor.windmill#2",
+   "atlas": "farm",
+   "frame": "decor.windmill#2",
+   "logicalWidth": 139,
+   "logicalHeight": 151,
+   "pivot": {
+    "x": 0.36691,
+    "y": 0.95364
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.windmill#3": {
+   "key": "decor.windmill#3",
+   "atlas": "farm",
+   "frame": "decor.windmill#3",
+   "logicalWidth": 140,
+   "logicalHeight": 149,
+   "pivot": {
+    "x": 0.37143,
+    "y": 0.95302
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.windmill@r1#0": {
+   "key": "decor.windmill@r1#0",
+   "atlas": "farm",
+   "frame": "decor.windmill@r1#0",
+   "logicalWidth": 152,
+   "logicalHeight": 151,
+   "pivot": {
+    "x": 0.24342,
+    "y": 0.9404
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.windmill@r1#1": {
+   "key": "decor.windmill@r1#1",
+   "atlas": "farm",
+   "frame": "decor.windmill@r1#1",
+   "logicalWidth": 154,
+   "logicalHeight": 147,
+   "pivot": {
+    "x": 0.24026,
+    "y": 0.95238
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.windmill@r1#2": {
+   "key": "decor.windmill@r1#2",
+   "atlas": "farm",
+   "frame": "decor.windmill@r1#2",
+   "logicalWidth": 152,
+   "logicalHeight": 142,
+   "pivot": {
+    "x": 0.24342,
+    "y": 0.9507
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.windmill@r1#3": {
+   "key": "decor.windmill@r1#3",
+   "atlas": "farm",
+   "frame": "decor.windmill@r1#3",
+   "logicalWidth": 145,
+   "logicalHeight": 148,
+   "pivot": {
+    "x": 0.25517,
+    "y": 0.94595
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.wood_fence.0": {
+   "key": "decor.wood_fence.0",
+   "atlas": "farm",
+   "frame": "decor.wood_fence.0",
+   "logicalWidth": 38,
+   "logicalHeight": 35,
+   "pivot": {
+    "x": 0.36842,
+    "y": 0.82857
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.wood_fence.1": {
+   "key": "decor.wood_fence.1",
+   "atlas": "farm",
+   "frame": "decor.wood_fence.1",
+   "logicalWidth": 38,
+   "logicalHeight": 35,
+   "pivot": {
+    "x": 0.36842,
+    "y": 0.82857
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.artichoke": {
+   "key": "icon.bushel.artichoke",
+   "atlas": "farm",
+   "frame": "icon.bushel.artichoke",
+   "logicalWidth": 70,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.61538
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.blueberry": {
+   "key": "icon.bushel.blueberry",
+   "atlas": "farm",
+   "frame": "icon.bushel.blueberry",
+   "logicalWidth": 70,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.61538
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.carrot": {
+   "key": "icon.bushel.carrot",
+   "atlas": "farm",
+   "frame": "icon.bushel.carrot",
+   "logicalWidth": 80,
+   "logicalHeight": 62,
+   "pivot": {
+    "x": 0.4,
+    "y": 0.64516
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.cotton": {
+   "key": "icon.bushel.cotton",
+   "atlas": "farm",
+   "frame": "icon.bushel.cotton",
+   "logicalWidth": 70,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.61538
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.eggplant": {
+   "key": "icon.bushel.eggplant",
+   "atlas": "farm",
+   "frame": "icon.bushel.eggplant",
+   "logicalWidth": 70,
+   "logicalHeight": 53,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.62264
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.grape": {
+   "key": "icon.bushel.grape",
+   "atlas": "farm",
+   "frame": "icon.bushel.grape",
+   "logicalWidth": 70,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.66102
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.peas": {
+   "key": "icon.bushel.peas",
+   "atlas": "farm",
+   "frame": "icon.bushel.peas",
+   "logicalWidth": 70,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.61538
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.pepper": {
+   "key": "icon.bushel.pepper",
+   "atlas": "farm",
+   "frame": "icon.bushel.pepper",
+   "logicalWidth": 70,
+   "logicalHeight": 55,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.63636
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.pumpkin": {
+   "key": "icon.bushel.pumpkin",
+   "atlas": "farm",
+   "frame": "icon.bushel.pumpkin",
+   "logicalWidth": 70,
+   "logicalHeight": 54,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.62963
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.raspberry": {
+   "key": "icon.bushel.raspberry",
+   "atlas": "farm",
+   "frame": "icon.bushel.raspberry",
+   "logicalWidth": 70,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.61538
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.rice": {
+   "key": "icon.bushel.rice",
+   "atlas": "farm",
+   "frame": "icon.bushel.rice",
+   "logicalWidth": 80,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.375,
+    "y": 0.67647
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.soybean": {
+   "key": "icon.bushel.soybean",
+   "atlas": "farm",
+   "frame": "icon.bushel.soybean",
+   "logicalWidth": 70,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.61538
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.squash": {
+   "key": "icon.bushel.squash",
+   "atlas": "farm",
+   "frame": "icon.bushel.squash",
+   "logicalWidth": 70,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.61538
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.strawberry": {
+   "key": "icon.bushel.strawberry",
+   "atlas": "farm",
+   "frame": "icon.bushel.strawberry",
+   "logicalWidth": 70,
+   "logicalHeight": 53,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.62264
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.sunflower": {
+   "key": "icon.bushel.sunflower",
+   "atlas": "farm",
+   "frame": "icon.bushel.sunflower",
+   "logicalWidth": 70,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.66102
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.tomato": {
+   "key": "icon.bushel.tomato",
+   "atlas": "farm",
+   "frame": "icon.bushel.tomato",
+   "logicalWidth": 70,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.61538
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.bushel.wheat": {
+   "key": "icon.bushel.wheat",
+   "atlas": "farm",
+   "frame": "icon.bushel.wheat",
+   "logicalWidth": 70,
+   "logicalHeight": 58,
+   "pivot": {
+    "x": 0.42857,
+    "y": 0.65517
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.barnyard.butter_churn": {
+   "key": "icon.col.barnyard.butter_churn",
+   "atlas": "farm",
+   "frame": "icon.col.barnyard.butter_churn",
+   "logicalWidth": 66,
+   "logicalHeight": 69,
+   "pivot": {
+    "x": 0.31818,
+    "y": 0.76812
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.barnyard.cowbell": {
+   "key": "icon.col.barnyard.cowbell",
+   "atlas": "farm",
+   "frame": "icon.col.barnyard.cowbell",
+   "logicalWidth": 68,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.32353,
+    "y": 0.72881
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.barnyard.egg_basket": {
+   "key": "icon.col.barnyard.egg_basket",
+   "atlas": "farm",
+   "frame": "icon.col.barnyard.egg_basket",
+   "logicalWidth": 61,
+   "logicalHeight": 55,
+   "pivot": {
+    "x": 0.40984,
+    "y": 0.69091
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.barnyard.feather": {
+   "key": "icon.col.barnyard.feather",
+   "atlas": "farm",
+   "frame": "icon.col.barnyard.feather",
+   "logicalWidth": 50,
+   "logicalHeight": 39,
+   "pivot": {
+    "x": 0.38,
+    "y": 0.51282
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.barnyard.horseshoe": {
+   "key": "icon.col.barnyard.horseshoe",
+   "atlas": "farm",
+   "frame": "icon.col.barnyard.horseshoe",
+   "logicalWidth": 56,
+   "logicalHeight": 40,
+   "pivot": {
+    "x": 0.48214,
+    "y": 0.55
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.barnyard.milk_pail": {
+   "key": "icon.col.barnyard.milk_pail",
+   "atlas": "farm",
+   "frame": "icon.col.barnyard.milk_pail",
+   "logicalWidth": 63,
+   "logicalHeight": 62,
+   "pivot": {
+    "x": 0.36508,
+    "y": 0.70968
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.garden.gloves": {
+   "key": "icon.col.garden.gloves",
+   "atlas": "farm",
+   "frame": "icon.col.garden.gloves",
+   "logicalWidth": 51,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.47059,
+    "y": 0.52381
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.garden.golden_trowel": {
+   "key": "icon.col.garden.golden_trowel",
+   "atlas": "farm",
+   "frame": "icon.col.garden.golden_trowel",
+   "logicalWidth": 63,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.47619,
+    "y": 0.57778
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.garden.rake": {
+   "key": "icon.col.garden.rake",
+   "atlas": "farm",
+   "frame": "icon.col.garden.rake",
+   "logicalWidth": 61,
+   "logicalHeight": 51,
+   "pivot": {
+    "x": 0.40984,
+    "y": 0.52941
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.garden.seed_packet": {
+   "key": "icon.col.garden.seed_packet",
+   "atlas": "farm",
+   "frame": "icon.col.garden.seed_packet",
+   "logicalWidth": 58,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.31034,
+    "y": 0.73214
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.garden.trowel": {
+   "key": "icon.col.garden.trowel",
+   "atlas": "farm",
+   "frame": "icon.col.garden.trowel",
+   "logicalWidth": 61,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.4918,
+    "y": 0.57778
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.garden.watering_can": {
+   "key": "icon.col.garden.watering_can",
+   "atlas": "farm",
+   "frame": "icon.col.garden.watering_can",
+   "logicalWidth": 69,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.28986,
+    "y": 0.61017
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.orchard.blossom": {
+   "key": "icon.col.orchard.blossom",
+   "atlas": "farm",
+   "frame": "icon.col.orchard.blossom",
+   "logicalWidth": 49,
+   "logicalHeight": 37,
+   "pivot": {
+    "x": 0.46939,
+    "y": 0.59459
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.orchard.cider_jug": {
+   "key": "icon.col.orchard.cider_jug",
+   "atlas": "farm",
+   "frame": "icon.col.orchard.cider_jug",
+   "logicalWidth": 61,
+   "logicalHeight": 62,
+   "pivot": {
+    "x": 0.36066,
+    "y": 0.72581
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.orchard.fruit_crate": {
+   "key": "icon.col.orchard.fruit_crate",
+   "atlas": "farm",
+   "frame": "icon.col.orchard.fruit_crate",
+   "logicalWidth": 66,
+   "logicalHeight": 48,
+   "pivot": {
+    "x": 0.43939,
+    "y": 0.60417
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.orchard.honey_jar": {
+   "key": "icon.col.orchard.honey_jar",
+   "atlas": "farm",
+   "frame": "icon.col.orchard.honey_jar",
+   "logicalWidth": 62,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.37097,
+    "y": 0.62712
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.orchard.ladder": {
+   "key": "icon.col.orchard.ladder",
+   "atlas": "farm",
+   "frame": "icon.col.orchard.ladder",
+   "logicalWidth": 70,
+   "logicalHeight": 70,
+   "pivot": {
+    "x": 0.21429,
+    "y": 0.81429
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.col.orchard.shears": {
+   "key": "icon.col.orchard.shears",
+   "atlas": "farm",
+   "frame": "icon.col.orchard.shears",
+   "logicalWidth": 47,
+   "logicalHeight": 34,
+   "pivot": {
+    "x": 0.70213,
+    "y": 0.70588
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.artichoke": {
+   "key": "icon.crop.artichoke",
+   "atlas": "farm",
+   "frame": "icon.crop.artichoke",
+   "logicalWidth": 54,
+   "logicalHeight": 45,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.62222
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.blueberry": {
+   "key": "icon.crop.blueberry",
+   "atlas": "farm",
+   "frame": "icon.crop.blueberry",
+   "logicalWidth": 55,
+   "logicalHeight": 43,
+   "pivot": {
+    "x": 0.49091,
+    "y": 0.60465
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.carrot": {
+   "key": "icon.crop.carrot",
+   "atlas": "farm",
+   "frame": "icon.crop.carrot",
+   "logicalWidth": 67,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.53731,
+    "y": 0.70312
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.cotton": {
+   "key": "icon.crop.cotton",
+   "atlas": "farm",
+   "frame": "icon.crop.cotton",
+   "logicalWidth": 56,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.48214,
+    "y": 0.58537
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.eggplant": {
+   "key": "icon.crop.eggplant",
+   "atlas": "farm",
+   "frame": "icon.crop.eggplant",
+   "logicalWidth": 54,
+   "logicalHeight": 48,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.64583
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.grape": {
+   "key": "icon.crop.grape",
+   "atlas": "farm",
+   "frame": "icon.crop.grape",
+   "logicalWidth": 64,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.42188,
+    "y": 0.67797
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.peas": {
+   "key": "icon.crop.peas",
+   "atlas": "farm",
+   "frame": "icon.crop.peas",
+   "logicalWidth": 54,
+   "logicalHeight": 43,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.60465
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.pepper": {
+   "key": "icon.crop.pepper",
+   "atlas": "farm",
+   "frame": "icon.crop.pepper",
+   "logicalWidth": 58,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.46552,
+    "y": 0.63043
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.pumpkin": {
+   "key": "icon.crop.pumpkin",
+   "atlas": "farm",
+   "frame": "icon.crop.pumpkin",
+   "logicalWidth": 57,
+   "logicalHeight": 47,
+   "pivot": {
+    "x": 0.47368,
+    "y": 0.6383
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.raspberry": {
+   "key": "icon.crop.raspberry",
+   "atlas": "farm",
+   "frame": "icon.crop.raspberry",
+   "logicalWidth": 54,
+   "logicalHeight": 43,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.60465
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.rice": {
+   "key": "icon.crop.rice",
+   "atlas": "farm",
+   "frame": "icon.crop.rice",
+   "logicalWidth": 71,
+   "logicalHeight": 61,
+   "pivot": {
+    "x": 0.38028,
+    "y": 0.67213
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.soybean": {
+   "key": "icon.crop.soybean",
+   "atlas": "farm",
+   "frame": "icon.crop.soybean",
+   "logicalWidth": 55,
+   "logicalHeight": 38,
+   "pivot": {
+    "x": 0.49091,
+    "y": 0.55263
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.squash": {
+   "key": "icon.crop.squash",
+   "atlas": "farm",
+   "frame": "icon.crop.squash",
+   "logicalWidth": 56,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.48214,
+    "y": 0.58537
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.strawberry": {
+   "key": "icon.crop.strawberry",
+   "atlas": "farm",
+   "frame": "icon.crop.strawberry",
+   "logicalWidth": 58,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.46552,
+    "y": 0.63043
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.sunflower": {
+   "key": "icon.crop.sunflower",
+   "atlas": "farm",
+   "frame": "icon.crop.sunflower",
+   "logicalWidth": 64,
+   "logicalHeight": 54,
+   "pivot": {
+    "x": 0.42188,
+    "y": 0.68519
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.tomato": {
+   "key": "icon.crop.tomato",
+   "atlas": "farm",
+   "frame": "icon.crop.tomato",
+   "logicalWidth": 54,
+   "logicalHeight": 43,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.60465
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.wheat": {
+   "key": "icon.crop.wheat",
+   "atlas": "farm",
+   "frame": "icon.crop.wheat",
+   "logicalWidth": 83,
+   "logicalHeight": 78,
+   "pivot": {
+    "x": 0.3253,
+    "y": 0.74359
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.good.berry_juice": {
+   "key": "icon.good.berry_juice",
+   "atlas": "farm",
+   "frame": "icon.good.berry_juice",
+   "logicalWidth": 65,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.41538,
+    "y": 0.69492
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.good.bread": {
+   "key": "icon.good.bread",
+   "atlas": "farm",
+   "frame": "icon.good.bread",
+   "logicalWidth": 57,
+   "logicalHeight": 47,
+   "pivot": {
+    "x": 0.45614,
+    "y": 0.6383
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.good.fruit_drink": {
+   "key": "icon.good.fruit_drink",
+   "atlas": "farm",
+   "frame": "icon.good.fruit_drink",
+   "logicalWidth": 60,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.33333,
+    "y": 0.66102
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.good.pumpkin_pie": {
+   "key": "icon.good.pumpkin_pie",
+   "atlas": "farm",
+   "frame": "icon.good.pumpkin_pie",
+   "logicalWidth": 69,
+   "logicalHeight": 48,
+   "pivot": {
+    "x": 0.44928,
+    "y": 0.58333
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.mat.board": {
+   "key": "icon.mat.board",
+   "atlas": "farm",
+   "frame": "icon.mat.board",
+   "logicalWidth": 69,
+   "logicalHeight": 50,
+   "pivot": {
+    "x": 0.44928,
+    "y": 0.56
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.mat.brick": {
+   "key": "icon.mat.brick",
+   "atlas": "farm",
+   "frame": "icon.mat.brick",
+   "logicalWidth": 53,
+   "logicalHeight": 43,
+   "pivot": {
+    "x": 0.45283,
+    "y": 0.62791
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.mat.nail": {
+   "key": "icon.mat.nail",
+   "atlas": "farm",
+   "frame": "icon.mat.nail",
+   "logicalWidth": 57,
+   "logicalHeight": 37,
+   "pivot": {
+    "x": 0.49123,
+    "y": 0.56757
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "plot.fallow": {
+   "key": "plot.fallow",
+   "atlas": "farm",
+   "frame": "plot.fallow",
+   "logicalWidth": 96,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "ground",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "plot.plowed": {
+   "key": "plot.plowed",
+   "atlas": "farm",
+   "frame": "plot.plowed",
+   "logicalWidth": 96,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "ground",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "plot.withered": {
+   "key": "plot.withered",
+   "atlas": "farm",
+   "frame": "plot.withered",
+   "logicalWidth": 96,
+   "logicalHeight": 52,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "ground",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.apple.growing": {
+   "key": "tree.apple.growing",
+   "atlas": "farm",
+   "frame": "tree.apple.growing",
+   "logicalWidth": 73,
+   "logicalHeight": 70,
+   "pivot": {
+    "x": 0.34247,
+    "y": 0.78571
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.apple.ready": {
+   "key": "tree.apple.ready",
+   "atlas": "farm",
+   "frame": "tree.apple.ready",
+   "logicalWidth": 78,
+   "logicalHeight": 74,
+   "pivot": {
+    "x": 0.35897,
+    "y": 0.7973
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.banana.growing": {
+   "key": "tree.banana.growing",
+   "atlas": "farm",
+   "frame": "tree.banana.growing",
+   "logicalWidth": 70,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.37143,
+    "y": 0.75
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.banana.ready": {
+   "key": "tree.banana.ready",
+   "atlas": "farm",
+   "frame": "tree.banana.ready",
+   "logicalWidth": 70,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.37143,
+    "y": 0.75
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.cherry.growing": {
+   "key": "tree.cherry.growing",
+   "atlas": "farm",
+   "frame": "tree.cherry.growing",
+   "logicalWidth": 76,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.34211,
+    "y": 0.77612
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.cherry.ready": {
+   "key": "tree.cherry.ready",
+   "atlas": "farm",
+   "frame": "tree.cherry.ready",
+   "logicalWidth": 78,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.35897,
+    "y": 0.76471
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.date.growing": {
+   "key": "tree.date.growing",
+   "atlas": "farm",
+   "frame": "tree.date.growing",
+   "logicalWidth": 80,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.35,
+    "y": 0.75758
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.date.ready": {
+   "key": "tree.date.ready",
+   "atlas": "farm",
+   "frame": "tree.date.ready",
+   "logicalWidth": 80,
+   "logicalHeight": 66,
+   "pivot": {
+    "x": 0.35,
+    "y": 0.75758
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.lemon.growing": {
+   "key": "tree.lemon.growing",
+   "atlas": "farm",
+   "frame": "tree.lemon.growing",
+   "logicalWidth": 76,
+   "logicalHeight": 69,
+   "pivot": {
+    "x": 0.35526,
+    "y": 0.78261
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.lemon.ready": {
+   "key": "tree.lemon.ready",
+   "atlas": "farm",
+   "frame": "tree.lemon.ready",
+   "logicalWidth": 76,
+   "logicalHeight": 73,
+   "pivot": {
+    "x": 0.32895,
+    "y": 0.79452
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.lime.growing": {
+   "key": "tree.lime.growing",
+   "atlas": "farm",
+   "frame": "tree.lime.growing",
+   "logicalWidth": 70,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.80597
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.lime.ready": {
+   "key": "tree.lime.ready",
+   "atlas": "farm",
+   "frame": "tree.lime.ready",
+   "logicalWidth": 74,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.32432,
+    "y": 0.79412
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.orange.growing": {
+   "key": "tree.orange.growing",
+   "atlas": "farm",
+   "frame": "tree.orange.growing",
+   "logicalWidth": 76,
+   "logicalHeight": 69,
+   "pivot": {
+    "x": 0.36842,
+    "y": 0.7971
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.orange.ready": {
+   "key": "tree.orange.ready",
+   "atlas": "farm",
+   "frame": "tree.orange.ready",
+   "logicalWidth": 72,
+   "logicalHeight": 71,
+   "pivot": {
+    "x": 0.33333,
+    "y": 0.77465
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.peach.growing": {
+   "key": "tree.peach.growing",
+   "atlas": "farm",
+   "frame": "tree.peach.growing",
+   "logicalWidth": 72,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.33333,
+    "y": 0.76562
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.peach.ready": {
+   "key": "tree.peach.ready",
+   "atlas": "farm",
+   "frame": "tree.peach.ready",
+   "logicalWidth": 70,
+   "logicalHeight": 64,
+   "pivot": {
+    "x": 0.34286,
+    "y": 0.76562
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.plum.growing": {
+   "key": "tree.plum.growing",
+   "atlas": "farm",
+   "frame": "tree.plum.growing",
+   "logicalWidth": 69,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.33333,
+    "y": 0.8209
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "tree.plum.ready": {
+   "key": "tree.plum.ready",
+   "atlas": "farm",
+   "frame": "tree.plum.ready",
+   "logicalWidth": 69,
+   "logicalHeight": 67,
+   "pivot": {
+    "x": 0.30435,
+    "y": 0.8209
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "vehicle.combine": {
+   "key": "vehicle.combine",
+   "atlas": "farm",
+   "frame": "vehicle.combine",
+   "logicalWidth": 94,
+   "logicalHeight": 80,
+   "pivot": {
+    "x": 0.46809,
+    "y": 0.9125
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 4,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "vehicle.combine@r1": {
+   "key": "vehicle.combine@r1",
+   "atlas": "farm",
+   "frame": "vehicle.combine@r1",
+   "logicalWidth": 94,
+   "logicalHeight": 77,
+   "pivot": {
+    "x": 0.34043,
+    "y": 0.96104
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 4
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "vehicle.harvester": {
+   "key": "vehicle.harvester",
+   "atlas": "farm",
+   "frame": "vehicle.harvester",
+   "logicalWidth": 78,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.5,
+    "y": 0.88889
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "vehicle.harvester@r1": {
+   "key": "vehicle.harvester@r1",
+   "atlas": "farm",
+   "frame": "vehicle.harvester@r1",
+   "logicalWidth": 78,
+   "logicalHeight": 62,
+   "pivot": {
+    "x": 0.34615,
+    "y": 0.8871
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "vehicle.seeder": {
+   "key": "vehicle.seeder",
+   "atlas": "farm",
+   "frame": "vehicle.seeder",
+   "logicalWidth": 85,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.57647,
+    "y": 0.89706
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "vehicle.seeder@r1": {
+   "key": "vehicle.seeder@r1",
+   "atlas": "farm",
+   "frame": "vehicle.seeder@r1",
+   "logicalWidth": 78,
+   "logicalHeight": 71,
+   "pivot": {
+    "x": 0.37179,
+    "y": 0.83099
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "vehicle.tractor": {
+   "key": "vehicle.tractor",
+   "atlas": "farm",
+   "frame": "vehicle.tractor",
+   "logicalWidth": 68,
+   "logicalHeight": 68,
+   "pivot": {
+    "x": 0.52941,
+    "y": 0.92647
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "vehicle.tractor@r1": {
+   "key": "vehicle.tractor@r1",
+   "atlas": "farm",
+   "frame": "vehicle.tractor@r1",
+   "logicalWidth": 69,
+   "logicalHeight": 62,
+   "pivot": {
+    "x": 0.34783,
+    "y": 0.91935
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "animal.chicken": {
+   "key": "animal.chicken",
+   "atlas": "farm",
+   "frame": "animal.chicken",
+   "logicalWidth": 35,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.37143,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.chicken#0",
+     "animal.chicken#1",
+     "animal.chicken#2",
+     "animal.chicken#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     1,
+     2,
+     1,
+     2,
+     0,
+     0,
+     3,
+     3,
+     0,
+     0,
+     0
+    ],
+    "fps": 5
+   }
+  },
+  "animal.chicken@r1": {
+   "key": "animal.chicken@r1",
+   "atlas": "farm",
+   "frame": "animal.chicken@r1",
+   "logicalWidth": 34,
+   "logicalHeight": 32,
+   "pivot": {
+    "x": 0.41176,
+    "y": 0.84375
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.chicken@r1#0",
+     "animal.chicken@r1#1",
+     "animal.chicken@r1#2",
+     "animal.chicken@r1#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     1,
+     2,
+     1,
+     2,
+     0,
+     0,
+     3,
+     3,
+     0,
+     0,
+     0
+    ],
+    "fps": 5
+   }
+  },
+  "animal.cow": {
+   "key": "animal.cow",
+   "atlas": "farm",
+   "frame": "animal.cow",
+   "logicalWidth": 59,
+   "logicalHeight": 50,
+   "pivot": {
+    "x": 0.47458,
+    "y": 0.84
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.cow#0",
+     "animal.cow#1",
+     "animal.cow#2",
+     "animal.cow#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     2,
+     3,
+     2,
+     2,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.cow@r1": {
+   "key": "animal.cow@r1",
+   "atlas": "farm",
+   "frame": "animal.cow@r1",
+   "logicalWidth": 62,
+   "logicalHeight": 50,
+   "pivot": {
+    "x": 0.30645,
+    "y": 0.84
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.cow@r1#0",
+     "animal.cow@r1#1",
+     "animal.cow@r1#2",
+     "animal.cow@r1#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     2,
+     3,
+     2,
+     2,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.duck": {
+   "key": "animal.duck",
+   "atlas": "farm",
+   "frame": "animal.duck",
+   "logicalWidth": 32,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.40625,
+    "y": 0.82143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.duck#0",
+     "animal.duck#1",
+     "animal.duck#2",
+     "animal.duck#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     2,
+     0,
+     0,
+     3,
+     1,
+     0,
+     0
+    ],
+    "fps": 5
+   }
+  },
+  "animal.duck@r1": {
+   "key": "animal.duck@r1",
+   "atlas": "farm",
+   "frame": "animal.duck@r1",
+   "logicalWidth": 34,
+   "logicalHeight": 28,
+   "pivot": {
+    "x": 0.41176,
+    "y": 0.82143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.duck@r1#0",
+     "animal.duck@r1#1",
+     "animal.duck@r1#2",
+     "animal.duck@r1#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     2,
+     0,
+     0,
+     3,
+     1,
+     0,
+     0
+    ],
+    "fps": 5
+   }
+  },
+  "animal.goat": {
+   "key": "animal.goat",
+   "atlas": "farm",
+   "frame": "animal.goat",
+   "logicalWidth": 50,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.42,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.goat#0",
+     "animal.goat#1",
+     "animal.goat#2",
+     "animal.goat#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.goat@r1": {
+   "key": "animal.goat@r1",
+   "atlas": "farm",
+   "frame": "animal.goat@r1",
+   "logicalWidth": 54,
+   "logicalHeight": 46,
+   "pivot": {
+    "x": 0.31481,
+    "y": 0.8913
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.goat@r1#0",
+     "animal.goat@r1#1",
+     "animal.goat@r1#2",
+     "animal.goat@r1#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.horse": {
+   "key": "animal.horse",
+   "atlas": "farm",
+   "frame": "animal.horse",
+   "logicalWidth": 62,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.45161,
+    "y": 0.83929
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.horse#0",
+     "animal.horse#1",
+     "animal.horse#2",
+     "animal.horse#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     2,
+     2,
+     0,
+     3,
+     3,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.horse@r1": {
+   "key": "animal.horse@r1",
+   "atlas": "farm",
+   "frame": "animal.horse@r1",
+   "logicalWidth": 69,
+   "logicalHeight": 56,
+   "pivot": {
+    "x": 0.28986,
+    "y": 0.83929
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.horse@r1#0",
+     "animal.horse@r1#1",
+     "animal.horse@r1#2",
+     "animal.horse@r1#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     2,
+     2,
+     0,
+     3,
+     3,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.pig": {
+   "key": "animal.pig",
+   "atlas": "farm",
+   "frame": "animal.pig",
+   "logicalWidth": 49,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.44898,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.pig#0",
+     "animal.pig#1",
+     "animal.pig#2",
+     "animal.pig#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.pig@r1": {
+   "key": "animal.pig@r1",
+   "atlas": "farm",
+   "frame": "animal.pig@r1",
+   "logicalWidth": 51,
+   "logicalHeight": 41,
+   "pivot": {
+    "x": 0.35294,
+    "y": 0.90244
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.pig@r1#0",
+     "animal.pig@r1#1",
+     "animal.pig@r1#2",
+     "animal.pig@r1#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.sheep": {
+   "key": "animal.sheep",
+   "atlas": "farm",
+   "frame": "animal.sheep",
+   "logicalWidth": 50,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.42,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.sheep#0",
+     "animal.sheep#1",
+     "animal.sheep#2",
+     "animal.sheep#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "animal.sheep@r1": {
+   "key": "animal.sheep@r1",
+   "atlas": "farm",
+   "frame": "animal.sheep@r1",
+   "logicalWidth": 53,
+   "logicalHeight": 42,
+   "pivot": {
+    "x": 0.37736,
+    "y": 0.90476
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "animal.sheep@r1#0",
+     "animal.sheep@r1#1",
+     "animal.sheep@r1#2",
+     "animal.sheep@r1#3"
+    ],
+    "seq": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "fps": 4
+   }
+  },
+  "decor.windmill": {
+   "key": "decor.windmill",
+   "atlas": "farm",
+   "frame": "decor.windmill",
+   "logicalWidth": 138,
+   "logicalHeight": 140,
+   "pivot": {
+    "x": 0.36232,
+    "y": 0.97143
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "decor.windmill#0",
+     "decor.windmill#1",
+     "decor.windmill#2",
+     "decor.windmill#3"
+    ],
+    "seq": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "fps": 3
+   }
+  },
+  "decor.windmill@r1": {
+   "key": "decor.windmill@r1",
+   "atlas": "farm",
+   "frame": "decor.windmill@r1",
+   "logicalWidth": 152,
+   "logicalHeight": 151,
+   "pivot": {
+    "x": 0.24342,
+    "y": 0.9404
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)",
+   "anim": {
+    "frames": [
+     "decor.windmill@r1#0",
+     "decor.windmill@r1#1",
+     "decor.windmill@r1#2",
+     "decor.windmill@r1#3"
+    ],
+    "seq": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "fps": 3
+   }
+  }
+ }
+}

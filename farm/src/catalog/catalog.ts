@@ -44,6 +44,8 @@ const crops: CropDef[] = [
   crop('sunflower', 'Sunflowers', 25, 135, 315, 23, 2),
   crop('grape', 'Grapes', 30, 85, 270, 23, 2, 'R/V'),
   crop('peas', 'Peas', 32, 190, 381, 23, 3, 'R/V'),
+  // Spec 7 lists carrots among the classic crops still to add; values are provisional (R/V).
+  crop('carrot', 'Carrots', 3, 20, 60, 12, 1, 'R/V'),
 ];
 
 /** Spec 9.2: sell for 5% of the coin price (rounded down) unless an item says otherwise. */
@@ -114,6 +116,8 @@ const objects: ObjectDef[] = [
   obj('barrel', 'Barrel', 'decoration', 3, 150, 1, 1),
   obj('stone_path', 'Stone Path', 'decoration', 3, 50, 1, 1, flat),
   obj('bench', 'Garden Bench', 'decoration', 3, 200, 2, 1),
+  obj('crate', 'Apple Crate', 'decoration', 2, 120, 1, 1),
+  obj('farm_sign', 'Farm Sign', 'decoration', 2, 400, 2, 1),
   obj('tent', 'Tent', 'decoration', 4, 1000, 3, 3),
   obj('scarecrow', 'Scarecrow', 'decoration', 5, 500, 1, 1, { blurb: 'Just for looks' }),
   obj('well', 'Well', 'decoration', 7, 2000, 2, 2),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '../../public/assets/asset-manifest.json';
+import lowpoly from '../../public/assets/lowpoly/manifest-lowpoly.json';
+import classicSet from '../../public/assets/lowpoly/manifest-classic.json';
 import saveV1 from '../fixtures/save-v1.json';
 import { classicCatalog as cat } from '../../src/catalog/catalog';
 import { applyCommand } from '../../src/application/commands';
@@ -8,7 +9,7 @@ import { makeEnvelope } from '../../src/application/store';
 import { migrateAndValidate, SCHEMA_VERSION } from '../../src/persistence/envelope';
 import { exportSave, parseImport } from '../../src/persistence/transfer';
 
-const sprites = new Set(Object.keys((manifest as { sprites: Record<string, unknown> }).sprites));
+const sets = { lowpoly, classic: classicSet } as Record<string, { sprites: Record<string, unknown> }>;
 const t0 = Date.UTC(2026, 0, 1, 12);
 
 describe('B6: no missing art', () => {
@@ -31,8 +32,10 @@ describe('B6: no missing art', () => {
     for (const r of Object.values(cat.recipes)) want.push(r.art);
     for (const c of Object.values(cat.collections)) for (const it of c.items) want.push(it.art);
     for (const p of ['plot.plowed', 'plot.fallow', 'plot.withered', 'avatar.farmer', 'fx.ready', 'fx.coin', 'fx.xp', 'fx.warn', 'fx.dust']) want.push(p);
-    const missing = want.filter((k) => !sprites.has(k));
-    expect(missing).toEqual([]);
+    for (const [name, m] of Object.entries(sets)) {
+      const missing = want.filter((k) => !(k in m.sprites));
+      expect({ name, missing }).toEqual({ name, missing: [] });
+    }
   });
 });
 

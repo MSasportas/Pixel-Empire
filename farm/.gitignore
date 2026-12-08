@@ -3,3 +3,6 @@ dist
 test-results
 *.local
 assets/source/generated-svg
+build
+__pycache__/
+*.blend1
