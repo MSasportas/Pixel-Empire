@@ -133,6 +133,9 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
 .check { display: flex; gap: 10px; align-items: center; font-weight: 800; min-height: 44px; }
 .check input { width: 22px; height: 22px; }
 .msg { font-weight: 800; color: var(--green-dark); }
+.code-box { margin: 10px 0; display: grid; gap: 8px; }
+.code-box textarea { width: 100%; font: 16px/1.35 ui-monospace, Menlo, monospace; padding: 8px; border: 2px solid var(--wood); border-radius: 10px; background: #fff; color: var(--ink); resize: vertical; -webkit-user-select: text; user-select: text; }
+.settings-body > .row + .row, .settings-body > .code-box + .row { margin-top: 10px; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {

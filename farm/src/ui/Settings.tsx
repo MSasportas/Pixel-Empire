@@ -12,21 +12,49 @@ export function Settings() {
   const file = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState<null | { text: string; run: () => Promise<void> }>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  // 'copy' shows the farm code to copy by hand; 'paste' shows a box to paste one into.
+  const [codeBox, setCodeBox] = useState<null | { mode: 'copy' | 'paste'; text: string }>(null);
   if (!ui.settingsOpen) return null;
 
-  const doExport = () => {
-    const blob = new Blob([exportSave(c.store.envelope())], { type: 'application/json' });
+  const fileName = () => `farm-${new Date().toISOString().slice(0, 10)}.json`;
+  const doExport = async () => {
+    const text = exportSave(c.store.envelope());
+    // iPhone home-screen apps can't download files, so use the Share sheet there (Save to Files, Notes, AirDrop).
+    const shareFile = typeof File !== 'undefined' ? new File([text], fileName(), { type: 'application/json' }) : null;
+    if (shareFile && navigator.canShare?.({ files: [shareFile] })) {
+      try {
+        await navigator.share({ files: [shareFile], title: 'My Sunny Acres farm' });
+        setMsg('Farm file shared. Keep it somewhere safe.');
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+        // Sharing failed: fall back to a normal download.
+      }
+    }
+    const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `farm-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = fileName();
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     setMsg('Farm saved to a file.');
   };
-  const onFile = async (f: File | undefined) => {
-    if (!f) return;
-    const r = parseImport(await f.text());
+  const doCopyCode = async () => {
+    const text = exportSave(c.store.envelope(), true);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCodeBox(null);
+      setMsg('Farm code copied. Paste it into Notes (or a message to yourself) to keep it safe.');
+    } catch {
+      // Clipboard blocked: show the code so it can be selected and copied by hand.
+      setCodeBox({ mode: 'copy', text });
+      setMsg(null);
+    }
+  };
+  const loadText = (text: string) => {
+    const r = parseImport(text);
     if (!r.ok) return setMsg(r.error);
+    setCodeBox(null);
     setConfirm({
       text: `Replace this farm with "${r.envelope.state.name}" (level ${r.envelope.state.level})? Your current farm is kept as a backup.`,
       run: async () => {
@@ -34,6 +62,10 @@ export function Settings() {
         setMsg('Farm loaded.');
       },
     });
+  };
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    loadText(await f.text());
   };
   const doReset = () =>
     setConfirm({
@@ -75,10 +107,37 @@ export function Settings() {
               <input type="checkbox" checked={c.store.state.settings.reducedMotion} disabled={readOnly} onChange={(e) => set({ reducedMotion: e.target.checked })} />
               Reduce motion
             </label>
-            <h3>Your farm file</h3>
-            <p className="small">Farms are saved in this browser only. Save a file to keep a backup or move your farm to another browser.</p>
+            <h3>Back up your farm</h3>
+            <p className="small">
+              Your farm is saved on this device only. If you delete the game&apos;s Home Screen icon, its farm is deleted too,
+              so copy your farm code first and paste it back in after.
+            </p>
             <div className="row">
-              <button className="btn" onClick={doExport}>Save farm to a file</button>
+              <button className="btn" onClick={() => void doCopyCode()}>Copy farm code</button>
+              <button className="btn" disabled={readOnly} onClick={() => { setMsg(null); setCodeBox({ mode: 'paste', text: '' }); }}>Paste farm code</button>
+            </div>
+            {codeBox && (
+              <div className="code-box">
+                <textarea
+                  aria-label={codeBox.mode === 'copy' ? 'Your farm code' : 'Paste your farm code here'}
+                  placeholder="Paste your farm code here"
+                  value={codeBox.text}
+                  readOnly={codeBox.mode === 'copy'}
+                  rows={4}
+                  onFocus={(e) => codeBox.mode === 'copy' && e.currentTarget.select()}
+                  onChange={(e) => setCodeBox({ mode: 'paste', text: e.target.value })}
+                />
+                {codeBox.mode === 'copy' && <p className="small">Select all of this code and copy it.</p>}
+                <div className="row">
+                  <button className="btn" onClick={() => setCodeBox(null)}>{codeBox.mode === 'copy' ? 'Done' : 'Cancel'}</button>
+                  {codeBox.mode === 'paste' && (
+                    <button className="btn" disabled={!codeBox.text.trim()} onClick={() => loadText(codeBox.text)}>Load this farm</button>
+                  )}
+                </div>
+              </div>
+            )}
+            <div className="row">
+              <button className="btn" onClick={() => void doExport()}>Save farm to a file</button>
               <button className="btn" disabled={readOnly} onClick={() => file.current?.click()}>Load farm from a file</button>
               <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
             </div>
