@@ -54,6 +54,19 @@ function showMemoryOnlyBanner(text = 'Saving is blocked here, so this farm reset
   document.body.appendChild(el);
 }
 
+/** Fade out the logo splash from index.html once the farm (or an error) is on screen. */
+const splashShownAt = performance.now();
+function hideSplash(): void {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  // Keep the logo up for at least a moment so it doesn't just flicker.
+  const wait = Math.max(0, 900 - (performance.now() - splashShownAt));
+  setTimeout(() => {
+    el.classList.add('hide');
+    setTimeout(() => el.remove(), 500);
+  }, wait);
+}
+
 async function boot(): Promise<void> {
   const root = createRoot(document.getElementById('root')!);
   try {
@@ -93,6 +106,7 @@ async function boot(): Promise<void> {
     store.subscribe((snap) => (sound.volume = snap.state.settings.sfxVolume));
     controller.sfx = (name) => sound.play(name);
     root.render(<App controller={controller} manifest={manifest} />);
+    hideSplash();
   } catch (err) {
     root.render(
       <div className="loading error">
@@ -100,6 +114,7 @@ async function boot(): Promise<void> {
         <p className="small">{err instanceof Error ? err.message : String(err)}</p>
       </div>,
     );
+    hideSplash();
   }
 }
 

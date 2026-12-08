@@ -5,10 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#4a9440" />
     <title>Sunny Acres</title>
-    <script type="module" crossorigin src="./assets/index-DBrv61ol.js"></script>
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="brand/favicon-64.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Sunny Acres" />
+    <style>
+      /* Splash: the logo shows while the farm loads, then fades away. */
+      #splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 14px;
+        background: #000; color: #fff; font-family: 'Nunito', 'Trebuchet MS', ui-rounded, system-ui, sans-serif; transition: opacity .45s ease; }
+      #splash img { width: min(62vw, 46vh, 260px); height: auto; aspect-ratio: 1; animation: splash-in .6s ease-out both; }
+      #splash p { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; opacity: .85; }
+      #splash.hide { opacity: 0; pointer-events: none; }
+      @keyframes splash-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { transition: none; } }
+    </style>
+    <script type="module" crossorigin src="./assets/index-CaAqzXLX.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-YDQo6a8Q.css">
   </head>
   <body>
-    <div id="root"><div class="loading">Loading your farm…</div></div>
+    <div id="splash" role="status" aria-label="Loading your farm">
+      <img src="brand/logo-480.webp" alt="" width="260" height="260" />
+      <p>Loading your farm…</p>
+    </div>
+    <div id="root"></div>
   </body>
 </html>
