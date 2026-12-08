@@ -27,3 +27,10 @@ Apache-2.0 18, ISC 11, BSD-2-Clause 6, BSD-3-Clause 2, BlueOak-1.0.0 2, CC-BY-4.
 
 No backend, database server, account service, paid API, analytics, ads or payment SDK.
 No fonts, icons, images or sounds are downloaded from third parties.
+
+## Art tools (not shipped, not npm)
+
+| Tool | Version | License | Used for |
+|---|---|---|---|
+| Blender (as the `bpy` Python module from PyPI, or Blender 4.2+ app) | 4.5.0 | GPL-3.0 (the art it renders is not covered by the GPL) | Modelling and rendering the low-poly sprites (`scripts/blender/`) |
+| Pillow | 11+ | MIT-CMU (HPND) | Downsizing, atlas packing, contact sheet (`scripts/blender/pack_atlas.py`) |

@@ -154,12 +154,12 @@ describe('catalog changes', () => {
       expect(c.harvestCoins).toBeGreaterThan(c.seedCost);
       expect(c.growSeconds % 3600).toBe(0);
     }
-    expect(Object.keys(cat.crops)).toHaveLength(16);
+    expect(Object.keys(cat.crops)).toHaveLength(17); // 16 classic + carrots (low-poly prototype, provisional values)
   });
 });
 
 describe('wither boundary for every crop', () => {
-  it('ripe from readyAt, withered from witherAt, within 2x-2.5x for all 16 crops', () => {
+  it('ripe from readyAt, withered from witherAt, within 2x-2.5x for every crop', () => {
     for (const def of Object.values(cat.crops)) {
       let s = { ...createStarterFarm('f', t0, cat), level: 70, coins: 10_000 };
       const r = applyCommand(s, { type: 'PLANT', plotId: 'e5', cropId: def.id }, cat, t0);

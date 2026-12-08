@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { classicCatalog } from './catalog/catalog';
-import { createReferenceFarm, createStarterFarm } from './application/farms';
+import { createReferenceFarm, createShowcaseFarm, createStarterFarm } from './application/farms';
 import { GameStore } from './application/store';
 import { systemClock, type Clock } from './domain/clock';
 import { IndexedDbSaveRepository, requestPersistentStorage } from './persistence/indexeddb';
@@ -8,6 +8,7 @@ import { MemorySaveRepository, type SaveRepository } from './persistence/reposit
 import { FallbackSaveRepository } from './persistence/fallback';
 import type { SpriteManifest } from './render/manifest';
 import { App } from './ui/App';
+import { setAtlasSource } from './ui/AtlasThumb';
 import { GameController } from './ui/controller';
 import { SoundBoard } from './ui/sound';
 import './ui/styles.css';
@@ -70,18 +71,26 @@ function hideSplash(): void {
 async function boot(): Promise<void> {
   const root = createRoot(document.getElementById('root')!);
   try {
-    // ?farm=reference opens the fixed art-review farm in its own save slot.
-    // (#reference works too, for hosts that drop query strings.)
-    const reference = new URLSearchParams(location.search).get('farm') === 'reference' || location.hash === '#reference';
-    const farmId = reference ? 'reference' : 'home';
-    const create = reference
+    // ?farm=reference opens the fixed art-review farm in its own save slot, ?farm=showcase the
+    // low-poly demonstration farm. ?art=classic shows the original art. Hash words work too
+    // (#showcase, #reference, #classic, combined with commas), for hosts that drop query strings.
+    const query = new URLSearchParams(location.search);
+    const words = new Set(location.hash.replace('#', '').split(/[,&+]/).filter(Boolean));
+    const farmWord = query.get('farm') ?? (words.has('showcase') ? 'showcase' : words.has('reference') ? 'reference' : null)
+      ?? (import.meta.env.VITE_DEFAULT_FARM as string | undefined) ?? 'home';
+    const farmId = farmWord === 'reference' || farmWord === 'showcase' ? farmWord : 'home';
+    const create = farmId === 'reference'
       ? (id: string, now: number) => createReferenceFarm(id, now, classicCatalog)
-      : (id: string, now: number) => createStarterFarm(id, now, classicCatalog);
+      : farmId === 'showcase'
+        ? (id: string, now: number) => createShowcaseFarm(id, now, classicCatalog)
+        : (id: string, now: number) => createStarterFarm(id, now, classicCatalog);
+    const artSet = query.get('art') === 'classic' || words.has('classic') ? 'classic' : 'lowpoly';
 
     const [writer, manifest] = await Promise.all([
       acquireWriterLock(`sunny-acres:${farmId}`),
-      fetch('assets/asset-manifest.json').then((r) => r.json() as Promise<SpriteManifest>),
+      fetch(`assets/lowpoly/manifest-${artSet}.json`).then((r) => r.json() as Promise<SpriteManifest>),
     ]);
+    if (manifest.atlas) setAtlasSource(manifest.atlas.json, manifest.atlas.path);
     const { repo, persistent } = await openRepository();
     if (persistent) void requestPersistentStorage().catch(() => false);
     else showMemoryOnlyBanner();

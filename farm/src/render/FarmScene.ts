@@ -9,7 +9,7 @@ import { producerIsReady } from '../domain/producers';
 import { pendingCoins } from '../domain/kitchen';
 import type { Entity, FarmState } from '../domain/state';
 import type { GameController, WorkKind } from '../ui/controller';
-import type { SpriteManifest } from './manifest';
+import { turnedFrame, type SpriteManifest } from './manifest';
 
 const STAGE_NAMES = ['seeded', 'early', 'mid', 'late', 'ripe', 'withered'] as const;
 const ATLAS = 'farm';
@@ -26,6 +26,8 @@ interface EntityView {
   upright?: Phaser.GameObjects.Image;
   badge?: Phaser.GameObjects.Image;
   look: string;
+  /** Idle animation of the upright picture (animals), if its art has one. */
+  anim?: { base: string; flip: boolean; fp: Rect; phase: number; shown: string };
 }
 
 export interface SceneDeps {
@@ -61,8 +63,15 @@ export class FarmScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.atlas(ATLAS, 'assets/atlas/farm.png', 'assets/atlas/farm.json');
-    this.load.image('grass', 'assets/terrain/grass.png');
+    const { atlas, grass } = this.deps.manifest;
+    if (atlas) this.load.multiatlas(ATLAS, atlas.json, atlas.path);
+    else this.load.atlas(ATLAS, 'assets/atlas/farm.png', 'assets/atlas/farm.json');
+    this.load.image('grass', grass?.url ?? 'assets/terrain/grass.png');
+  }
+
+  /** Ground texture scale: textures are drawn at `grass.scale` pixels per world pixel. */
+  private get grassTile(): number {
+    return 1 / (this.deps.manifest.grass?.scale ?? 2);
   }
 
   create(): void {
@@ -96,6 +105,8 @@ export class FarmScene extends Phaser.Scene {
     this.unsubs.push(controller.subscribe(() => this.refreshGhost()));
     this.events.once('shutdown', () => this.unsubs.forEach((u) => u()));
 
+    // Idle animations (grazing cows, pecking hens): purely visual, frame chosen from the clock.
+    this.time.addEvent({ delay: 100, loop: true, callback: () => this.animate() });
     // Growth stages are derived from timestamps; re-check them once a second.
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.syncEntities(store.state) });
     this.bindInput();
@@ -126,13 +137,13 @@ export class FarmScene extends Phaser.Scene {
     const outer = corners(40);
     const minX = outer[3]!.x, maxX = outer[1]!.x, minY = outer[0]!.y, maxY = outer[2]!.y;
     // surrounding meadow (darker, same texture)
-    const meadow = this.add.tileSprite(minX, minY, maxX - minX, maxY - minY, 'grass').setOrigin(0).setTileScale(0.5).setTint(0xb9d6a8).setDepth(DEPTH_GROUND - 3);
+    const meadow = this.add.tileSprite(minX, minY, maxX - minX, maxY - minY, 'grass').setOrigin(0).setTileScale(this.grassTile).setTint(this.deps.manifest.artSet === 'lowpoly' ? 0xc4dab4 : 0xb9d6a8).setDepth(DEPTH_GROUND - 3);
     // farm land: masked texture inside the farm diamond, with a 1-cell decorative margin
     const inner = corners(1);
     const shape = this.make.graphics({}, false);
     shape.fillStyle(0xffffff).fillPoints(inner, true);
     const ix = inner[3]!.x, ax = inner[1]!.x, iy = inner[0]!.y, ay = inner[2]!.y;
-    const land = this.add.tileSprite(ix, iy, ax - ix, ay - iy, 'grass').setOrigin(0).setTileScale(0.5).setDepth(DEPTH_GROUND - 2);
+    const land = this.add.tileSprite(ix, iy, ax - ix, ay - iy, 'grass').setOrigin(0).setTileScale(this.grassTile).setDepth(DEPTH_GROUND - 2);
     land.setMask(shape.createGeometryMask());
     const edge = this.add.graphics().setDepth(DEPTH_GROUND - 1);
     edge.lineStyle(3, 0x3f7f35, 0.55).strokePoints(inner, true);
@@ -177,7 +188,8 @@ export class FarmScene extends Phaser.Scene {
   }
 
   /** Put a picture on its footprint. Mirrored pictures keep the same front corner. */
-  private placeAt(img: Phaser.GameObjects.Image, frame: string, fp: Rect, flip = false): void {
+  private placeAt(img: Phaser.GameObjects.Image, frameIn: string, fp: Rect, flipIn = false): void {
+    const { frame, flip } = turnedFrame(this.deps.manifest, frameIn, flipIn);
     const info = this.deps.manifest.sprites[frame];
     if (!info) return;
     const at = info.pivotMode === 'center' ? gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2) : gridToWorld(fp.x + fp.w, fp.y + fp.h);
@@ -223,6 +235,10 @@ export class FarmScene extends Phaser.Scene {
         }
         this.place(v.upright, f.upright, e, !!f.flip);
         v.upright.setDepth(depth);
+        const turned = turnedFrame(this.deps.manifest, f.upright, !!f.flip);
+        v.anim = this.deps.manifest.sprites[turned.frame]?.anim
+          ? { base: f.upright, flip: !!f.flip, fp, phase: (Number(e.id.slice(1)) * 7919) % 9973, shown: turned.frame }
+          : undefined;
       } else if (v.upright) {
         v.upright.destroy();
         v.upright = undefined;
@@ -259,6 +275,26 @@ export class FarmScene extends Phaser.Scene {
       this.placeAvatar();
     }
     this.syncTutorialArrow();
+  }
+
+  private animate(): void {
+    const reduced = this.deps.store.state.settings.reducedMotion;
+    const t = this.time.now;
+    for (const v of this.views.values()) {
+      if (!v.anim || !v.upright) continue;
+      const turned = turnedFrame(this.deps.manifest, v.anim.base, v.anim.flip);
+      const a = this.deps.manifest.sprites[turned.frame]?.anim;
+      if (!a) continue;
+      const step = reduced ? 0 : Math.floor((t + v.anim.phase * 97) / (1000 / a.fps)) % a.seq.length;
+      const frame = a.frames[a.seq[step] ?? 0] ?? turned.frame;
+      if (frame === v.anim.shown) continue;
+      v.anim.shown = frame;
+      const info = this.deps.manifest.sprites[frame];
+      if (!info) continue;
+      const fp = v.anim.fp;
+      const at = info.pivotMode === 'center' ? gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2) : gridToWorld(fp.x + fp.w, fp.y + fp.h);
+      v.upright.setFrame(frame).setOrigin(info.pivot.x, info.pivot.y).setPosition(at.x, at.y);
+    }
   }
 
   // ------------------------------------------------------------------ farmer
