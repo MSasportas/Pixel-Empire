@@ -110,7 +110,7 @@ export interface Ghost {
   item?: { type: Entity['type']; defId?: string };
 }
 
-const MAX_QUEUE = 30;
+const MAX_QUEUE = 64;
 export const RIBBON_TIERS = ['Yellow', 'White', 'Red', 'Blue'] as const;
 
 /**
@@ -143,6 +143,9 @@ export class GameController {
   private nextToast = 1;
   private jobs: Job[] = [];
   private working = false;
+  private swipeTipShown = false;
+  /** The press-and-drag stroke in progress (see paint). */
+  private stroke: { warned: boolean } | null = null;
   camera: CameraControls | null = null;
   actor: Actor | null = null;
   sfx: (name: Sfx) => void = () => {};
@@ -176,6 +179,10 @@ export class GameController {
   setTool(tool: Tool): void {
     this.sfx('click');
     this.set({ tool, pendingPlotId: tool === 'multi' ? this.ui.pendingPlotId : null, placing: null });
+    if ((tool === 'plow' || tool === 'seed') && !this.swipeTipShown) {
+      this.swipeTipShown = true;
+      this.toast('Tip: press and hold on the farm, then slide your finger to do lots of plots at once.', 'info');
+    }
   }
   openMarket(tab: MarketTab = 'seeds'): void {
     this.sfx('click');
@@ -460,15 +467,92 @@ export class GameController {
   }
 
   // ------------------------------------------------------------------ work queue
-  private enqueue(job: Job): void {
-    if (this.jobs.some((j) => j.key === job.key)) return; // a second click on the same target does nothing
+  private enqueue(job: Job): boolean {
+    if (this.jobs.some((j) => j.key === job.key)) return false; // a second click on the same target does nothing
     if (this.jobs.length >= MAX_QUEUE) {
-      this.toast('Your farmer has a lot to do already! Wait a moment.', 'info');
-      return;
+      if (!this.stroke?.warned) this.toast('Your farmer has a lot to do already! Wait a moment.', 'info');
+      if (this.stroke) this.stroke.warned = true;
+      return false;
     }
     this.jobs.push(job);
     this.set({ queued: this.jobs.map((j) => j.rect) });
     void this.pump();
+    return true;
+  }
+
+  /** Coins that queued jobs will spend when they run. */
+  private queuedCost(): number {
+    const cat = this.store.catalog;
+    let c = 0;
+    for (const j of this.jobs) {
+      if (j.cmd.type === 'PLOW' || j.cmd.type === 'REPLOW') c += cat.balance.plowCost;
+      else if (j.cmd.type === 'PLANT') c += cat.crops[j.cmd.cropId]?.seedCost ?? 0;
+    }
+    return c;
+  }
+
+  // ------------------------------------------------------------------ press-and-drag farming
+  /** Whether press-and-drag farming works with the current tool. */
+  canPaint(): boolean {
+    const t = this.ui.tool;
+    return !this.ui.placing && !this.modalOpen() && (t === 'multi' || t === 'plow' || t === 'seed');
+  }
+  beginPaint(): void {
+    this.stroke = { warned: false };
+  }
+  endPaint(): void {
+    this.stroke = null;
+  }
+
+  /**
+   * One spot under the finger during a press-and-drag: queue the same work a tap would do there,
+   * but only the farming kind (plow, plant, harvest, collect). Never opens windows, and stays
+   * quiet about spots it skips so a swipe over a field is not a pile of messages.
+   * Returns true when something was queued.
+   */
+  paint(cell: Point, entityId: string | null): boolean {
+    const job = this.paintJob(cell, entityId);
+    if (!job || this.jobs.some((j) => j.key === job.key)) return false;
+    const cat = this.store.catalog;
+    const cost = job.cmd.type === 'PLANT' ? (cat.crops[job.cmd.cropId]?.seedCost ?? 0) : job.cmd.type === 'HARVEST' || job.cmd.type === 'COLLECT' ? 0 : cat.balance.plowCost;
+    if (cost > 0 && this.store.state.coins - this.queuedCost() < cost) {
+      if (this.stroke && !this.stroke.warned) {
+        this.stroke.warned = true;
+        this.sfx('error');
+        this.toast('Out of coins for more. Harvest some crops first!', 'error');
+      }
+      return false;
+    }
+    return this.enqueue(job);
+  }
+
+  private paintJob(cell: Point, entityId: string | null): Job | null {
+    const s = this.store.state;
+    const cat = this.store.catalog;
+    const now = this.store.clock.now();
+    const e = entityId ? findEntity(s, entityId) : undefined;
+    const tool = this.ui.tool;
+    if (!e) {
+      if (tool !== 'plow') return null;
+      const a = this.plotAnchor(cell);
+      const rect = { ...a, w: PLOT_SIZE, h: PLOT_SIZE };
+      if (a.x < 0 || a.y < 0 || a.x + PLOT_SIZE > s.width || a.y + PLOT_SIZE > s.height) return null;
+      if (!buildOccupancy(s, cat).isFree(rect)) return null;
+      return { key: `plow:${a.x},${a.y}`, rect, cmd: { type: 'PLOW', x: a.x, y: a.y }, kind: 'plow' };
+    }
+    const rect = footprintOf(e, cat);
+    if (e.type === 'plot') {
+      const ph = plotPhase(e, now);
+      if (ph === 'ripe') return { key: e.id, rect, cmd: { type: 'HARVEST', plotId: e.id }, kind: 'harvest' };
+      if (tool === 'plow' && (ph === 'fallow' || ph === 'withered')) return { key: e.id, rect, cmd: { type: 'REPLOW', plotId: e.id }, kind: 'plow' };
+      if (tool === 'seed' && ph === 'plowed' && this.ui.seedId) return { key: e.id, rect, cmd: { type: 'PLANT', plotId: e.id, cropId: this.ui.seedId }, kind: 'plant' };
+      return null;
+    }
+    if (e.type === 'producer' && tool === 'multi') {
+      const def = cat.producers[e.defId];
+      if (def && producerIsReady(e, def, now)) return { key: e.id, rect, cmd: { type: 'COLLECT', entityId: e.id }, kind: 'collect' };
+    }
+    return null;
   }
 
   /** Runs queued jobs in order: walk there, then the command commits and saves, then the work animation. */
@@ -692,8 +776,8 @@ export class GameController {
     if (tool === 'seed') {
       if (e?.type === 'plot') {
         const ph = plotPhase(e, now);
-        if (ph === 'plowed' && this.ui.seedId) return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'PLANT', plotId: e.id, cropId: this.ui.seedId }, kind: 'plant' });
-        if (ph === 'ripe') return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'HARVEST', plotId: e.id }, kind: 'harvest' });
+        if (ph === 'plowed' && this.ui.seedId) return void this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'PLANT', plotId: e.id, cropId: this.ui.seedId }, kind: 'plant' });
+        if (ph === 'ripe') return void this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'HARVEST', plotId: e.id }, kind: 'harvest' });
         if (ph === 'growing') return this.describe(e.id);
       }
       this.toast('Seeds go on a plowed plot. Use the plow first.', 'info');
@@ -720,17 +804,17 @@ export class GameController {
       if (e.build) return this.openBuilding(e.id);
       if (def.housing) {
         const ready = (e.occupants ?? []).some((o) => { const d = cat.producers[o.defId]; return d && producerIsReady(o, d, now); });
-        if (ready) return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'COLLECT', entityId: e.id }, kind: 'collect' });
+        if (ready) return void this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'COLLECT', entityId: e.id }, kind: 'collect' });
         return this.openBuilding(e.id);
       }
       if (def.recipes) {
-        if (e.craft && now >= e.craft.readyAt) return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'CRAFT_COLLECT', buildingId: e.id }, kind: 'collect' });
+        if (e.craft && now >= e.craft.readyAt) return void this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'CRAFT_COLLECT', buildingId: e.id }, kind: 'collect' });
         return this.openBuilding(e.id);
       }
       if (def.restaurantTier !== undefined) {
         const biz = s.farmBiz;
         if (biz && bizPlaces(s, cat).restaurant?.id === e.id && pendingCoins(biz, cat.balance.farmBiz, now) >= cat.balance.farmBiz.bubbleCoins) {
-          return this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'BIZ_COLLECT', entityId: e.id }, kind: 'collect' });
+          return void this.enqueue({ key: e.id, rect: rectOf(), cmd: { type: 'BIZ_COLLECT', entityId: e.id }, kind: 'collect' });
         }
         return this.openBuilding(e.id);
       }
