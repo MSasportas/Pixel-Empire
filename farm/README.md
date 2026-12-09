@@ -20,6 +20,7 @@ Open http://localhost:5173. Add `?farm=reference` to see the big example farm.
 - **Plow:** click grass to make a new plot (15 coins). Click an old plot to plow it again.
 - **Market:** pick seeds. You only pay when you plant.
 - Drag to move around. Scroll or pinch to zoom. Esc cancels.
+- Farm lots of plots in one go: press and hold on the farm for a moment, then slide your finger (or hold Shift and drag with a mouse). With the Plow it plows, with a seed it plants, and with the Multi-tool it harvests ripe crops and collects from animals. A quick slide still moves the camera.
 
 ## Where things are
 

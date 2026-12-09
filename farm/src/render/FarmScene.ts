@@ -37,6 +37,9 @@ export interface SceneDeps {
   dpr: number;
 }
 
+/** How long a finger rests before a drag farms instead of moving the camera. */
+const HOLD_MS = 260;
+
 export class FarmScene extends Phaser.Scene {
   private deps!: SceneDeps;
   private views = new Map<string, EntityView>();
@@ -52,6 +55,10 @@ export class FarmScene extends Phaser.Scene {
   private dragStart: { x: number; y: number; scrollX: number; scrollY: number } | null = null;
   private dragged = false;
   private pinch: { dist: number; zoom: number } | null = null;
+  /** Press-and-hold timer that turns a held finger into a farming swipe. */
+  private holdTimer: Phaser.Time.TimerEvent | null = null;
+  /** The farming swipe in progress: last screen point and cell it touched, and whether it did anything. */
+  private painting: { x: number; y: number; cell: string; did: boolean } | null = null;
   private unsubs: (() => void)[] = [];
 
   constructor() {
@@ -116,6 +123,8 @@ export class FarmScene extends Phaser.Scene {
         // Test-only: change the farm directly (e.g. give coins) through the normal save path.
         patch: (p: Partial<FarmState>) => store.replaceFarm({ ...store.state, ...p }),
         state: () => store.state,
+        // Test-only: resolves once the farmer has done every queued job.
+        idle: () => controller.idle(),
         toScreen: (gx: number, gy: number) => {
           const w = gridToWorld(gx, gy);
           const cam = this.cameras.main;
@@ -533,16 +542,72 @@ export class FarmScene extends Phaser.Scene {
     return null;
   }
 
+  private cancelHold(): void {
+    this.holdTimer?.remove(false);
+    this.holdTimer = null;
+  }
+
+  /** A held finger (or Shift+drag with a mouse) becomes a farming swipe. */
+  private startPaint(p: Phaser.Input.Pointer): void {
+    this.cancelHold();
+    if (!p.isDown || this.dragged || this.pinch || !this.deps.controller.canPaint()) return;
+    this.painting = { x: p.x, y: p.y, cell: '', did: false };
+    this.deps.controller.beginPaint();
+    try { navigator.vibrate?.(15); } catch { /* not every phone can buzz */ }
+    // a soft ring where the finger is, so you can see the swipe has started
+    const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+    const ring = this.add.circle(wp.x, wp.y, 10, 0xfff3a0, 0).setStrokeStyle(3, 0xfff3a0, 1).setDepth(DEPTH_GHOST + 2);
+    this.tweens.add({ targets: ring, scale: 3, alpha: 0, duration: 380, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+    this.paintAt(p.x, p.y);
+  }
+
+  /** Farm every spot between the last point and this one (fast swipes skip nothing). */
+  private paintTo(x: number, y: number): void {
+    const pt = this.painting;
+    if (!pt) return;
+    const step = 6 * this.deps.dpr;
+    const n = Math.max(1, Math.ceil(Math.hypot(x - pt.x, y - pt.y) / step));
+    for (let i = 1; i <= n; i++) this.paintAt(pt.x + ((x - pt.x) * i) / n, pt.y + ((y - pt.y) * i) / n);
+    pt.x = x;
+    pt.y = y;
+  }
+
+  private paintAt(sx: number, sy: number): void {
+    const pt = this.painting;
+    if (!pt) return;
+    const wp = this.cameras.main.getWorldPoint(sx, sy);
+    const cell = worldToCell(wp.x, wp.y);
+    const key = `${cell.x},${cell.y}`;
+    if (key === pt.cell) return;
+    pt.cell = key;
+    const entityId = this.groundEntityAt(cell.x, cell.y, this.deps.store.state);
+    if (this.deps.controller.paint(cell, entityId)) pt.did = true;
+  }
+
+  private endPaint(): boolean {
+    const did = !!this.painting?.did;
+    this.painting = null;
+    this.deps.controller.endPaint();
+    return did;
+  }
+
   private bindInput(): void {
     const cam = this.cameras.main;
     this.input.addPointer(1);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       this.dragStart = { x: p.x, y: p.y, scrollX: cam.scrollX, scrollY: cam.scrollY };
       this.dragged = false;
+      this.cancelHold();
+      if (this.input.pointer1.isDown && this.input.pointer2.isDown) return; // second finger: pinch, not a swipe
+      if (p.button !== 0 || !this.deps.controller.canPaint()) return;
+      if ((p.event as MouseEvent | undefined)?.shiftKey) this.startPaint(p);
+      else this.holdTimer = this.time.delayedCall(HOLD_MS, () => this.startPaint(p));
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const p1 = this.input.pointer1, p2 = this.input.pointer2;
       if (p1.isDown && p2.isDown) {
+        this.cancelHold();
+        if (this.painting) this.endPaint();
         const d = Phaser.Math.Distance.Between(p1.x, p1.y, p2.x, p2.y);
         if (!this.pinch) this.pinch = { dist: d, zoom: this.userZoom };
         else this.zoomAt(this.pinch.zoom * (d / this.pinch.dist), (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
@@ -550,9 +615,19 @@ export class FarmScene extends Phaser.Scene {
         return;
       }
       this.pinch = null;
+      if (this.painting) {
+        if (p.isDown) {
+          this.paintTo(p.x, p.y);
+          this.updateHover(p);
+        }
+        return;
+      }
       if (p.isDown && this.dragStart) {
         const dx = p.x - this.dragStart.x, dy = p.y - this.dragStart.y;
-        if (!this.dragged && Math.hypot(dx, dy) > 8 * this.deps.dpr) this.dragged = true;
+        if (!this.dragged && Math.hypot(dx, dy) > 8 * this.deps.dpr) {
+          this.dragged = true;
+          this.cancelHold(); // moved before the hold finished: it's a camera pan
+        }
         if (this.dragged) {
           cam.scrollX = this.dragStart.scrollX - dx / cam.zoom;
           cam.scrollY = this.dragStart.scrollY - dy / cam.zoom;
@@ -564,9 +639,17 @@ export class FarmScene extends Phaser.Scene {
       this.updateHover(p);
     });
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      this.cancelHold();
       const wasDrag = this.dragged;
       this.dragStart = null;
       this.dragged = false;
+      if (this.painting) {
+        // a hold that farmed something is done; a hold that did nothing still counts as a tap
+        if (this.endPaint()) {
+          this.refreshGhost();
+          return;
+        }
+      }
       if (this.pinch) {
         if (!this.input.pointer1.isDown && !this.input.pointer2.isDown) this.pinch = null;
         return;
@@ -575,6 +658,12 @@ export class FarmScene extends Phaser.Scene {
       const { cell, entityId } = this.pickAt(p);
       this.deps.controller.click(cell, entityId, p.wasTouch);
       this.refreshGhost();
+    });
+    this.input.on('pointerupoutside', () => {
+      this.cancelHold();
+      if (this.painting) this.endPaint();
+      this.dragStart = null;
+      this.dragged = false;
     });
     this.input.on('gameout', () => this.deps.controller.setHover(null));
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
