@@ -8,6 +8,7 @@ import { createStarterFarm } from '../../src/application/farms';
 import { plotPhase } from '../../src/domain/crops';
 import { producerIsReady } from '../../src/domain/producers';
 import { hash01 } from '../../src/domain/random';
+import { cropsWanted, isDone, SLOTS } from '../../src/domain/contracts';
 import { fuelNow, masteryStars, nextExpansion } from '../../src/domain/progress';
 import type { CropDef, VehicleAction } from '../../src/catalog/types';
 import type { FarmState, PlotEntity } from '../../src/domain/state';
@@ -31,6 +32,8 @@ export interface Scenario {
   decorate?: number;
   /** Uses the farm-to-table restaurant (modern twist 1): places it, collects its coins, upgrades. */
   restaurant?: boolean;
+  /** Places the County Board (level 15), plants what open orders ask for, and claims the bonuses. */
+  contracts?: boolean;
   /** Clicks a visit is worth (a real player has only so much time). A vehicle pass is one click for up to 4 plots. */
   clicks: number;
 }
@@ -43,13 +46,14 @@ export const SCENARIOS: Scenario[] = [
   { id: 'missed-20', name: '2 a day, misses 20% of visits', visits: [7, 19], miss: 0.2, clicks: 150 },
   { id: 'no-neighbours', name: 'No neighbours (2 a day; the baseline has no neighbour income at all)', visits: [8, 20], miss: 0, clicks: 150 },
   { id: 'restaurant', name: 'Restaurant (2 a day, collects the restaurant, upgrades)', visits: [7, 19], miss: 0, restaurant: true, clicks: 150 },
+  { id: 'contracts', name: 'County Contracts (2 a day, 300 clicks, plants for orders, claims bonuses)', visits: [8, 20], miss: 0, contracts: true, clicks: 300 },
   { id: 'decorator', name: 'Decorate-heavy (2 a day, spends on decorations)', visits: [7, 19], miss: 0, decorate: 0.5, clicks: 150 },
 ];
 
 export interface DayRow {
   day: number; coins: number; cash: number; xp: number; level: number; plots: number; planted: number;
   unlocked: number; witherLosses: number; expansions: number; expandEligible: boolean; assets: number;
-  helpClaims: number; ribbons: number; masteryStars: number; landPlots: number; vehicles: number; fuel: number; vehiclePasses: number;
+  helpClaims: number; ribbons: number; farmCoins: number; spent: number; contractCoins: number; contractsDone: number; contractsMissed: number; masteryStars: number; landPlots: number; vehicles: number; fuel: number; vehiclePasses: number;
 }
 
 /** The next visit time strictly after t. */
@@ -87,7 +91,8 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
     if (r.ok) s = r.state;
     return r.ok;
   };
-  let clicks = 0, vehiclePasses = 0;
+  let clicks = 0, vehiclePasses = 0, contractCoins = 0, contractsDone = 0, contractsMissed = 0;
+  const seen = new Set<string>();
   const act = (cmd: Command, now: number): boolean => {
     if (clicks <= 0) return false;
     clicks--;
@@ -118,6 +123,7 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
       if (def && producerIsReady(e, def, now)) act({ type: 'COLLECT', entityId: e.id }, now);
     }
     if (sc.restaurant) tendRestaurant(now);
+    if (sc.contracts) tendBoard(now);
     witherLosses += s.entities.filter((e) => e.type === 'plot' && plotPhase(e, now) === 'withered' && !cleared.has(`${e.id}:${e.crop?.plantedAt}`) && cleared.add(`${e.id}:${e.crop?.plantedAt}`)).length;
     work(now, 'plow', 'tractor', (p) => { const ph = plotPhase(p, now); return ph === 'withered' || ph === 'fallow'; }, (p) => ({ type: 'REPLOW', plotId: p.id }));
     // land first: expansions are the main long-term goal
@@ -145,6 +151,7 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
         for (const [x, y] of free) act({ type: 'PLOW', x, y }, now);
       }
     }
+    if (sc.contracts) plantForOrders(now);
     // plant everything that is plowed
     const d = pickCrop(s, sc, now);
     if (d) work(now, 'seed', 'seeder', (p) => plotPhase(p, now) === 'plowed' && s.coins >= d.seedCost, (p) => (s.coins >= d.seedCost ? { type: 'PLANT', plotId: p.id, cropId: d.id } : null), d.id);
@@ -163,7 +170,7 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
       planted: plots.filter((p) => p.crop && plotPhase(p, end) !== 'withered').length,
       unlocked: [...Object.values(cat.crops), ...Object.values(cat.producers), ...Object.values(cat.objects)].filter((d) => d.level !== null && d.level <= s.level).length,
       witherLosses, expansions, expandEligible: !!next && s.level >= next.level && s.coins >= next.coins,
-      assets: s.entities.filter((e) => e.type !== 'plot').length, helpClaims,
+      assets: s.entities.filter((e) => e.type !== 'plot').length, helpClaims, farmCoins: s.stats.coins_earned ?? 0, spent: s.stats.coins_spent ?? 0, contractCoins, contractsDone, contractsMissed,
       ribbons: Object.entries(s.achievements).filter(([k]) => cat.balance.ribbons.some((r) => r.id === k)).reduce((n, [, v]) => n + (v as number), 0),
       masteryStars: Object.keys(cat.crops).reduce((n, id) => n + masteryStars(s, id), 0),
       landPlots: (s.width / 4) * (s.height / 4),
@@ -190,6 +197,48 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
     const cfg = cat.balance.farmBiz;
     const next = cfg.tiers[biz.tier + 1];
     if (next && s.coins >= next.upgradeCoins + 10000) act({ type: 'BIZ_UPGRADE' }, now);
+  }
+
+  function tendBoard(now: number) {
+    for (const g of [...s.giftBox]) {
+      const d = cat.objects[g.defId];
+      if (d?.contractBoard) placeFree(now, g.id, d.footprint.w, d.footprint.h);
+    }
+    const board = s.contracts;
+    if (!board) return;
+    for (const slot of SLOTS) {
+      const o = board.slots[slot];
+      if (!o) continue;
+      seen.add(o.id);
+      if (o.items.some((it) => it.kind === 'good' && it.have < it.need)) run({ type: 'CONTRACT_DELIVER', slot }, now);
+      const fresh = s.contracts!.slots[slot]!;
+      if (isDone(fresh)) {
+        const before = s.coins;
+        if (act({ type: 'CONTRACT_CLAIM', slot }, now)) { contractCoins += s.coins - before; contractsDone++; }
+      }
+    }
+    contractsMissed = seen.size - contractsDone - SLOTS.filter((k) => s.contracts!.slots[k]).length;
+  }
+
+  /** Plant the crops open orders still need, when they will be ripe at a visit before the order ends. */
+  function plantForOrders(now: number) {
+    const wanted = cropsWanted(s, now);
+    for (const [cropId, endsAt] of wanted) {
+      const d = cat.crops[cropId];
+      if (!d || d.level > s.level) continue;
+      const pick = nextVisit(sc, now + d.growSeconds * 1000 - 1);
+      if (pick > endsAt || pick - now > d.growSeconds * 1000 * cat.balance.witherBase) continue;
+      // how many more are needed, counting what is already growing since the order posted
+      let short = 0;
+      for (const k of SLOTS) {
+        const o = s.contracts?.slots[k];
+        const it = o?.items.find((i) => i.kind === 'crop' && i.id === cropId);
+        if (o && it) short = Math.max(short, it.need - it.have - s.entities.filter((e) => e.type === 'plot' && e.crop?.cropId === cropId && e.crop.plantedAt >= o.postedAt && plotPhase(e, now) !== 'withered').length);
+      }
+      if (short <= 0) continue;
+      work(now, 'seed', 'seeder', (p) => short > 0 && plotPhase(p, now) === 'plowed' && s.coins >= d.seedCost && (short--, true),
+        (p) => (s.coins >= d.seedCost ? { type: 'PLANT', plotId: p.id, cropId: d.id } : null), d.id);
+    }
   }
 
   function buyItems(now: number, budget: number, ids: string[]) {

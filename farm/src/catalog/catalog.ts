@@ -5,7 +5,7 @@ import type { Catalog, CollectionDef, CropDef, MaterialDef, ObjectDef, ProducerD
  * (docs/reference/classic_farming_game_master_spec_free_claude.md, sections 2, 7, 8, 9, 10).
  * They are data, not rules: change them here and bump CATALOG_VERSION.
  */
-export const CATALOG_VERSION = 'sunny-1.0.0';
+export const CATALOG_VERSION = 'sunny-1.1.0';
 
 const H = 3600;
 const DAY23 = 23 * H;
@@ -155,6 +155,8 @@ const objects: ObjectDef[] = [
   // Farm-to-table (modern twist 1): given at level 10, upgraded in place with coins, never sold.
   ...([['farm_stand', 'Farm Stand', 0], ['cafe', 'Farm Café', 1], ['restaurant', 'Farm-to-Table Restaurant', 2]] as const).map(([id, name, tier]) =>
     obj(id, name, 'building', 10, 0, 5, 4, { rewardOnly: true, fixed: true, restaurantTier: tier, purchaseXp: 0, status: 'R' })),
+  // County Contracts (modern twist 2): given at level 15, never sold.
+  obj('county_board', 'County Board', 'building', 15, 0, 3, 2, { rewardOnly: true, fixed: true, contractBoard: true, purchaseXp: 0, blurb: 'Posts timed crop orders', status: 'R' }),
   // Mastery signs: given for the third mastery star of a crop, never sold in the market.
   ...crops.map((c) => obj(`mastery_sign_${c.id}`, `${c.name} Mastery Sign`, 'decoration', 1, 0, 1, 1, { rewardOnly: true, cropId: c.id, art: `decor.mastery_sign.${c.id}`, purchaseXp: 0 })),
 ];
@@ -249,6 +251,7 @@ export const classicCatalog: Catalog = {
       { id: 'trees_harvested', name: 'Orchard Keeper', describe: 'Fruit trees harvested', thresholds: [25, 100, 500, 2000], source: 'counter' },
       { id: 'animal_collections', name: 'Animal Friend', describe: 'Animal products collected', thresholds: [25, 100, 500, 2000], source: 'counter' },
       { id: 'buildings_owned', name: 'Builder', describe: 'Buildings on your farm', thresholds: [2, 5, 10, 25], source: 'owned' },
+      { id: 'contracts_done', name: 'County Contractor', describe: 'County Contracts finished', thresholds: [5, 25, 100, 500], source: 'counter' },
       { id: 'decorations_owned', name: 'Decorator', describe: 'Decorations on your farm', thresholds: [10, 30, 100, 250], source: 'owned' },
     ],
     ribbonRewardCoins: [1000, 2500, 5000, 10000],
@@ -265,6 +268,20 @@ export const classicCatalog: Catalog = {
         { defId: 'cafe', name: 'Farm Café', capacity: 25, payRate: 1.6, upgradeCoins: 20000 },
         { defId: 'restaurant', name: 'Farm-to-Table Restaurant', capacity: 50, payRate: 1.75, upgradeCoins: 75000 },
       ],
+    },
+    // Owner design 2026-12-10 (County Contracts): board at level 15, no penalty for missed orders, no skips.
+    contracts: {
+      unlockLevel: 15,
+      boardDefId: 'county_board',
+      minPlots: 40,
+      step: 5,
+      goodsNeed: 2,
+      refMinGrowHours: 12,
+      slots: {
+        rush: { hours: 8, maxGrowHours: 4, minGrowHours: 0, cooldownHours: 2, share: 0.35, bonus: 0.75, timePay: 0.6, xp: 15 },
+        daily: { hours: 24, maxGrowHours: 12, minGrowHours: 8, cooldownHours: 4, share: 0.45, bonus: 0.6, timePay: 0.6, xp: 30 },
+        big: { hours: 168, maxGrowHours: 84, minGrowHours: 12, cooldownHours: 24, share: 0.9, bonus: 1, timePay: 0.6, xp: 150, cash: 1, materials: { board: 3, nail: 3, brick: 3 } },
+      },
     },
   },
   crops: byId(crops),

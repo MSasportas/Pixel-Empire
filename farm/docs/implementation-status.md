@@ -1,6 +1,6 @@
 # Implementation status
 
-_Last updated 2026-12-07._
+_Last updated 2026-12-10._
 
 ## Where we are
 
@@ -22,6 +22,14 @@ Low-poly is the default art; `#classic` shows the old art. Gameplay unchanged.
 `npm run check` and `npm run e2e` (now with `run-e2e-lowpoly.mjs`) pass. Screenshots in
 `docs/qa/lowpoly/`. The owner approved the prototype the same day and asked to convert
 everything: every catalogue item now has low-poly art; only the small effect badges stay classic.
+
+## County Contracts (2026-12-10)
+
+Branch `claude/project-thread-hrinpb`. Timed orders on a County Board from level 15: see
+[modern/county-contracts.md](modern/county-contracts.md). Save format 6. New art: County Board (classic and
+low-poly; low-poly added on an add-on atlas page with `scripts/blender/add_sprites.py`, no full re-render).
+Checks: `npm run check` (lint, types, 106 unit tests, build), `npm run sim:economy`, `npm run e2e` with the new
+`run-e2e-contracts.mjs` (desktop and phone). Screenshots: `docs/qa/contracts/`.
 
 ## Checks run (2026-12-07, B6)
 See [baseline-release.md](baseline-release.md): `npm run check` (77 unit tests), `npm run e2e` (5 suites, desktop and phone), `npm run release:check`, `npm run sim:economy`: all pass.

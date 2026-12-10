@@ -98,7 +98,7 @@ async function run(viewport, isMobile) {
 
   // ribbons and mastery window
   await page.click('[aria-label="Ribbons and mastery"]');
-  check(`${tag}: ribbons window lists 7 ribbons`, (await page.locator('.ribbons li').count()) === 7);
+  check(`${tag}: ribbons window lists every ribbon (8 with County Contractor)`, (await page.locator('.ribbons li').count()) === 8);
   if (shots) await page.screenshot({ path: `${shots}/${tag}-ribbons.png` });
   await page.click('[aria-label="Ribbons and mastery"] .close');
 

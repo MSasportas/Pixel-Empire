@@ -4,7 +4,7 @@ import { SCENARIOS, simulate, type DayRow } from './economy';
 
 const OUT = 'docs/economy';
 
-const summary: { id: string; name: string; d30: DayRow; d90: DayRow; firstExpand: number | null; lvl10: number | null; lvl12: number | null }[] = [];
+const summary: { id: string; name: string; rows: DayRow[]; unlock: number | null; d30: DayRow; d90: DayRow; firstExpand: number | null; lvl10: number | null; lvl12: number | null }[] = [];
 for (const sc of SCENARIOS) {
   it(`${sc.name}: 90 days`, () => {
     mkdirSync(OUT, { recursive: true });
@@ -12,7 +12,7 @@ for (const sc of SCENARIOS) {
     const cols = Object.keys(rows[0]!) as (keyof DayRow)[];
     writeFileSync(`${OUT}/sim-${sc.id}.csv`, [cols.join(','), ...rows.map((r) => cols.map((c) => String(r[c])).join(','))].join('\n') + '\n');
     const first = (f: (r: DayRow) => boolean) => rows.find(f)?.day ?? null;
-    summary.push({ id: sc.id, name: sc.name, d30: rows[29]!, d90: rows[89]!, firstExpand: first((r) => r.expansions > 0), lvl10: first((r) => r.level >= 10), lvl12: first((r) => r.level >= 12) });
+    summary.push({ id: sc.id, name: sc.name, rows, unlock: first((r) => r.level >= 15), d30: rows[29]!, d90: rows[89]!, firstExpand: first((r) => r.expansions > 0), lvl10: first((r) => r.level >= 10), lvl12: first((r) => r.level >= 12) });
     // Safety: nobody gets stuck at zero, and coins never go negative.
     expect(rows.every((r) => r.coins >= 0)).toBe(true);
     expect(rows[89]!.level).toBeGreaterThan(rows[0]!.level);
@@ -31,7 +31,7 @@ afterAll(() => {
     lines.push(`| ${r.name} | ${r.d30.level} | ${r.d90.level} | ${fmt(r.d90.coins)} | ${r.d90.plots} | ${Math.sqrt(r.d90.landPlots)}×${Math.sqrt(r.d90.landPlots)} | ${r.firstExpand ?? 'not yet'} | ${r.lvl10 ?? '—'} | ${r.lvl12 ?? '—'} | ${r.d90.witherLosses} | ${r.d90.helpClaims} | ${r.d90.vehiclePasses} |`);
   }
   lines.push('');
-  const byXp = [...summary].sort((a, b) => b.d90.xp - a.d90.xp);
+  const byXp = summary.filter((r) => r.id !== 'contracts').sort((a, b) => b.d90.xp - a.d90.xp);
   const miss = summary.find((r) => r.id === 'missed-20');
   lines.push('## What it shows', '');
   lines.push(`- Highest level by day 90: **${byXp[0]!.name}** (level ${byXp[0]!.d90.level}). Lowest: **${byXp[byXp.length - 1]!.name}** (level ${byXp[byXp.length - 1]!.d90.level}).`);
@@ -42,6 +42,17 @@ afterAll(() => {
   lines.push('- Nothing produces coins or items in a loop: every coin comes from a timed crop, tree or animal, a level-up, a ribbon or a mastery star (each paid once), or the once-a-day helper.');
   const rest = summary.find((r) => r.id === 'restaurant'), twin = summary.find((r) => r.id === 'no-neighbours');
   if (rest && twin) lines.push(`- Farm-to-table (from level 10): the restaurant player ended with ${fmt(rest.d90.coins)} coins against ${fmt(twin.d90.coins)} for the same twice-a-day player without it, at about the same level. It is a steady bonus, not a shortcut: XP still only comes from farming.`);
+  const con = summary.find((r) => r.id === 'contracts');
+  if (con) {
+    const sc = SCENARIOS.find((x) => x.id === 'contracts')!;
+    const twinRows = simulate({ ...sc, contracts: false }, 90);
+    const pct = (a: number, b: number) => `${a >= b ? '+' : ''}${Math.round((a / b - 1) * 100)}%`;
+    const at = (d: number) => {
+      const x = con.rows[d - 1]!, y = twinRows[d - 1]!;
+      return `day ${d}: ${fmt(x.coins)} coins against ${fmt(y.coins)} (${pct(x.coins, y.coins)}), level ${x.level} against ${y.level}`;
+    };
+    lines.push(`- County Contracts (board from level 15, day ${con.unlock ?? '—'} for this robot). The robot plants what open orders ask for whenever the crop will be ripe at one of its visits before the deadline, and claims every filled order. It filled ${con.d90.contractsDone} orders and missed ${con.d90.contractsMissed} (Rush orders ask for berries, which a twice-a-day player can't pick in time), for ${fmt(con.d90.contractCoins)} bonus coins. Against the same robot without the board, with the same land: ${at(60)}; ${at(90)}. The order crops earn less at the market and less XP than the robot's best crop, so the bonus pays for the time those plots are tied up (60% of what the best long crop would earn there) and the difference is the gain. Target: +15 to 25%.`);
+  }
   lines.push('- Land is the long-term goal: 14×14 needs level 7 and 10,000 coins, and each bigger size needs a much higher level. Farm cash (1 per level) is the other way in.');
   writeFileSync(`${OUT}/report.md`, lines.join('\n') + '\n');
   console.log(lines.join('\n'));

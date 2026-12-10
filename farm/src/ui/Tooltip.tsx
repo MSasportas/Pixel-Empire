@@ -2,6 +2,8 @@ import { findEntity, storageCapacity } from '../application/world';
 import { cropProgress, plotPhase, witherWarning } from '../domain/crops';
 import { producerReadyAt } from '../domain/producers';
 import { formatDuration, useController, useFarm, useNow, useUi } from './hooks';
+import { isDone, isOpen, SLOTS } from '../domain/contracts';
+import type { Contract } from '../domain/state';
 import { emptyAt, pendingCoins, settleKitchen, tierOf } from '../domain/kitchen';
 
 /** Hover info: what it is, how long until ready, and what it pays. */
@@ -73,6 +75,12 @@ export function Tooltip() {
         until ? `Crops last ${formatDuration(until - now)}` : 'No crops: harvest to stock it',
         `${settleKitchen(biz, cfg, now).stock.length} / ${tierOf(biz, cfg).capacity} crops`,
       ];
+    } else if (def?.contractBoard) {
+      const open = SLOTS.map((k) => state.contracts?.slots[k]).filter((o): o is Contract => !!o);
+      const ready = open.filter(isDone).length;
+      const live = open.filter((o) => isOpen(o, now)).length;
+      tone = ready ? 'good' : '';
+      lines = [ready ? `${ready} filled: click to claim` : live ? `${live} open order${live === 1 ? '' : 's'}` : 'New orders on the way', 'Click to open'];
     } else if (def?.recipes) {
       const r = e.craft ? cat.recipes[e.craft.recipeId] : undefined;
       if (e.craft && r) {

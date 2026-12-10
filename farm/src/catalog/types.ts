@@ -77,6 +77,46 @@ export interface ObjectDef {
   restaurantTier?: number;
   /** Stays on the farm for good: can be moved but not sold or stored. */
   fixed?: boolean;
+  /** County Contracts: this is the notice board. */
+  contractBoard?: boolean;
+}
+
+/** One County Contracts slot (owner design 2026-12-10). Data, so pacing can be tuned without code changes. */
+export interface ContractSlotDef {
+  /** Time to finish an order, from when it posts. */
+  hours: number;
+  /** Longest crop grow time this slot asks for. Orders also leave room for two plantings. */
+  maxGrowHours: number;
+  /** Shortest crop grow time this slot asks for, so a once-or-twice-a-day order never asks for berries. */
+  minGrowHours: number;
+  /** Wait after an order is claimed or expires before the next one posts. */
+  cooldownHours: number;
+  /** Share of the farm's plots an order asks for (split between its crops). */
+  share: number;
+  /** Coin bonus as a share of the order's market value (the floor for every line). */
+  bonus: number;
+  /**
+   * Crop lines also pay for the time their plots are tied up: grow hours times what a plot earns per hour
+   * with the best crop of 12 hours or more the player has unlocked, times this. The larger of the two wins.
+   */
+  timePay: number;
+  xp: number;
+  cash?: number;
+  materials?: Record<string, number>;
+}
+
+export interface ContractsConfig {
+  unlockLevel: number;
+  boardDefId: string;
+  /** Orders are sized as if the farm had at least this many plots. */
+  minPlots: number;
+  /** Counts are rounded to this step. */
+  step: number;
+  /** How many goods a Big order asks for when the farm has a bakery or winery. */
+  goodsNeed: number;
+  /** Crops at least this long set the "what a plot earns per hour" reference for timePay. */
+  refMinGrowHours: number;
+  slots: { rush: ContractSlotDef; daily: ContractSlotDef; big: ContractSlotDef };
 }
 
 /** One restaurant size. Data, so pacing can be tuned without code changes. */
@@ -208,6 +248,7 @@ export interface BalanceConfig {
   /** Chances per eligible action (spec 12.3, 14.1, R). */
   drops: { bushel: number; collectible: number; material: number; bushelCap: number };
   farmBiz: FarmBizConfig;
+  contracts: ContractsConfig;
 }
 
 export interface Catalog {

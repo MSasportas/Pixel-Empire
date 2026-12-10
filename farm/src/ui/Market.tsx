@@ -4,7 +4,9 @@ import { AtlasThumb } from './AtlasThumb';
 import type { MarketTab } from './controller';
 import { CashIcon, CloseIcon, CoinIcon, FuelIcon, LockIcon, MiniStar } from './icons';
 import { masteryStars, masteryThresholds, nextExpansion } from '../domain/progress';
-import { fmt, useController, useFarm, useUi } from './hooks';
+import { fmt, useController, useFarm, useNow, useUi } from './hooks';
+import { cropsWanted } from '../domain/contracts';
+import { clockTime } from './Contracts';
 
 const TABS: [MarketTab, string][] = [
   ['seeds', 'Seeds'],
@@ -32,6 +34,18 @@ function MasteryStars({ def }: { def: CropDef }) {
   );
 }
 
+/** Tag on a seed that an open County Contract asks for: will it be ready in time? */
+function OrderTag({ def }: { def: CropDef }) {
+  const c = useController();
+  const { state } = useFarm();
+  const now = useNow(c.store.clock.now);
+  const endsAt = cropsWanted(state, now).get(def.id);
+  if (endsAt === undefined) return null;
+  const readyAt = now + def.growSeconds * 1000;
+  if (readyAt > endsAt) return <span className="seed-order slow">Order: too slow, ends {clockTime(endsAt, now)}</span>;
+  return <span className="seed-order">Order! Ready {clockTime(readyAt, now)}, ends {clockTime(endsAt, now)}</span>;
+}
+
 function SeedCard({ def, level, coins }: { def: CropDef; level: number; coins: number }) {
   const c = useController();
   const locked = def.level > level;
@@ -49,6 +63,7 @@ function SeedCard({ def, level, coins }: { def: CropDef; level: number; coins: n
         <div><dt>XP</dt><dd>+{def.seedXp}</dd></div>
       </dl>
       {!locked && <MasteryStars def={def} />}
+      {!locked && <OrderTag def={def} />}
       {locked ? (
         <div className="card-buy locked"><LockIcon /> Level {def.level}</div>
       ) : (

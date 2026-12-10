@@ -295,3 +295,40 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
 .biz-upgrade > div { flex: 1; display: grid; gap: 2px; }
 .biz-unlock { display: flex; align-items: center; gap: 10px; text-align: left; background: #fffaf0; border: 2px solid var(--gold); border-radius: 12px; padding: 6px 10px; margin: 0 0 8px; }
 .biz-unlock p { margin: 0; }
+
+/* ---------- County Contracts ---------- */
+.order-cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.order-card { display: flex; flex-direction: column; gap: 8px; background: #fffaf0; border: 2.5px solid #e0cfa8; border-radius: 14px; padding: 8px 10px 10px; }
+.order-card h3 { margin: 0; font-size: 17px; font-weight: 900; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.order-card h3 small { font-size: 13px; font-weight: 800; opacity: .75; white-space: nowrap; }
+.order-card.empty { border-style: dashed; background: transparent; opacity: .85; }
+.order-card.done { border-color: var(--green); background: #eef8e3; }
+.order-card.late { border-color: #d9473b; }
+.order-card.late h3 small { color: #b4462f; opacity: 1; }
+.order-card .row { align-items: center; }
+.order-card .row .small { flex: 1; min-width: 0; }
+.order-line { align-items: center; }
+.order-line .thing-name { display: grid; gap: 2px; min-width: 0; }
+.order-line .thing-name small { font-size: 11px; font-weight: 800; opacity: .6; text-transform: uppercase; letter-spacing: .4px; }
+.order-line.full { border-color: var(--green); }
+.order-bar { display: block; height: 8px; border-radius: 5px; background: #e6d7b6; border: 1.5px solid #c9b48a; overflow: hidden; }
+.order-bar span { display: block; height: 100%; background: linear-gradient(#a8dc84, var(--green)); transition: width .4s ease; }
+.order-reward { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; font-weight: 800; }
+.order-reward b { display: inline-flex; align-items: center; gap: 3px; }
+.order-chip {
+  position: absolute; top: 64px; left: 10px; max-width: min(340px, calc(100% - 20px)); display: flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 2px 12px 2px 4px; border-radius: 12px; border: 2.5px solid var(--wood);
+  background: linear-gradient(#fffaf0, var(--cream)); box-shadow: 0 3px 0 var(--wood-dark), 0 5px 10px rgba(0,0,0,.18);
+  font-size: 14px; font-weight: 900; text-align: left;
+}
+.order-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-chip.ready { border-color: var(--green-dark); background: linear-gradient(#e9f7dc, #c9e9ae); animation: pop .3s ease-out; }
+.order-chip.late { border-color: #b4462f; background: linear-gradient(#fff1ea, #fbd5c8); }
+.order-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-dark); }
+.seed-order { display: block; margin-top: 2px; font-size: 12px; font-weight: 900; border-radius: 8px; padding: 1px 6px; background: #e6f6d5; color: var(--green-dark); }
+.seed-order.slow { background: #fde4dc; color: #a33a26; }
+@media (max-width: 760px) {
+  /* the coin and cash pills wrap under the level on phones, so the chip sits just above the toolbar */
+  .order-chip { top: auto; bottom: calc(var(--bottom-inset) + 84px); left: 6px; font-size: 13px; min-height: 36px; }
+  .order-cards { grid-template-columns: 1fr; }
+}

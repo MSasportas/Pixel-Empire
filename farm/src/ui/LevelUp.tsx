@@ -25,6 +25,12 @@ export function LevelUp() {
             <p><b>Farm-to-table is open!</b> Your Farm Stand is waiting in <b>Storage</b>. Place it, and your harvests fill it up and earn more.</p>
           </div>
         )}
+        {level === cat.balance.contracts.unlockLevel && (
+          <div className="biz-unlock">
+            <AtlasThumb frame="building.county_board" size={84} alt="" />
+            <p><b>County Contracts are open!</b> Your County Board is waiting in <b>Storage</b>. Place it to get timed crop orders that pay a bonus.</p>
+          </div>
+        )}
         {crops.length + items.length > 0 ? (
           <>
             <p>New in the market:</p>

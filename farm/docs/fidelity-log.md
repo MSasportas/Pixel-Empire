@@ -44,6 +44,16 @@ Where this build follows the classic reference (master spec), where it differs, 
 | 2026-12-07 | Restaurant pay | Uses one crop every 20 minutes and pays the crop's market price × 1.5 (stand), 1.6 (café, 20,000 coins), 1.75 (restaurant, 75,000 coins); holds 10 / 25 / 50 crops. Coins build up continuously in a coin bubble (shown from 20 coins) and wait to be tapped; it stops earning when its crops run out | Owner set 1.5×; tier numbers R, tune in catalog |
 | 2026-12-07 | Restaurant rules | Upgrades with coins only, never real money. It cannot be sold or stored, only moved. No visitors yet | Owner |
 
+## Modern twist 2: County Contracts (owner-directed, 2026-12-10)
+
+| Date | Topic | Decision | Source |
+|---|---|---|---|
+| 2026-12-10 | County Board | Free board at level 15, placed from Storage, moved but not sold or stored. Three timed orders: Rush 8 h (crops 4 h or less), Daily 24 h (8-12 h crops), Big 7 days (12 h-3.5 day crops, plus produce and goods when owned) | Owner (level 15, name, no skip); slot lengths R |
+| 2026-12-10 | Counting | Only crops planted after an order posts count; orders count harvests and collections, which still pay as before; goods are delivered from Items | Studio design, owner reviewed |
+| 2026-12-10 | Missed orders | No penalty and no deposit; a filled order waits to be claimed | Owner |
+| 2026-12-10 | Bonus | Larger of a share of market value (75/60/100%) or 0.6 x the plot time the crops tie up at the player's best 12 h+ crop rate. Big also gives 1 farm cash and 3 boards, nails and bricks | R, tuned with sim:economy |
+| 2026-12-10 | Competing with others at your level | Not built: needs an online service, which CLAUDE.md rules out without owner approval | Owner wants it; deferred |
+
 
 - Deferred (needs more content): co-op farming, bushel market stall, rare-animal adoption and breeding, gifting collectibles, building upgrades that add housing room, the wellness workshop, seasonal/limited events, the mansion.
 - Art: the farmer has one pose (walking is a hop, work is a squash).

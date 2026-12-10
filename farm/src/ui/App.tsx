@@ -16,6 +16,7 @@ import { HelpOffer } from './HelpOffer';
 import { PlacingBar, SellDialog, StoragePanel } from './Estate';
 import { ExpandDialog, StatsWindow } from './Progress';
 import { BuildingWindow, ItemsWindow } from './Depth';
+import { OrderTracker } from './Contracts';
 
 function Banner() {
   const { saveStatus, saveError, readOnly } = useFarm();
@@ -49,6 +50,16 @@ export function App({ controller, manifest }: { controller: GameController; mani
     if (host.current) game = createGame(host.current, { store: controller.store, controller, manifest });
     return () => game?.destroy(true);
   }, [controller, manifest]);
+
+  // County Contracts: post and expire orders on time while the game is open, and on coming back to it.
+  useEffect(() => {
+    const tick = () => void controller.refreshBoard();
+    tick();
+    const t = setInterval(tick, 15_000);
+    const onVis = () => document.visibilityState === 'visible' && tick();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+  }, [controller]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -85,6 +96,7 @@ export function App({ controller, manifest }: { controller: GameController; mani
       <div className="app">
         <div className="stage" ref={host} />
         <Hud />
+        <OrderTracker />
         <Banner />
         <ZoomControls />
         <Toolbar />

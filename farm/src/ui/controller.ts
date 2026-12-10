@@ -1,4 +1,6 @@
 import { bizPlaces, housingAccepts, materialsNeeded, sellValue, turnsOf, type Command, type GameEvent } from '../application/commands';
+import { boardNeedsRefresh, isDone } from '../domain/contracts';
+import { SLOT_NAMES } from './Contracts';
 import { pendingCoins } from '../domain/kitchen';
 import type { GameStore } from '../application/store';
 import { findEntity, footprintAt, footprintOf, PLOT_SIZE, buildOccupancy, storageCapacity } from '../application/world';
@@ -596,6 +598,15 @@ export class GameController {
       } else if (ev.type === 'crafted') this.toast(`${cat0.recipes[ev.recipeId]?.name ?? 'Goods'} ready! It is in your items.`, 'good');
       else if (ev.type === 'redeemed') this.toast(`${cat0.collections[ev.collectionId]?.name ?? 'Collection'} traded in!`, 'good');
       else if (ev.type === 'bizUnlocked') this.toast('Farm-to-table! Your Farm Stand is in Storage, ready to place.', 'good');
+      else if (ev.type === 'boardUnlocked') this.toast('County Contracts! Your County Board is in Storage, ready to place.', 'good');
+      else if (ev.type === 'contractPosted') {
+        const posted = events.filter((x) => x.type === 'contractPosted');
+        if (posted[0] === ev) this.toast(posted.length > 1 ? `${posted.length} new orders on the County Board!` : `New ${SLOT_NAMES[ev.slot].toLowerCase()} on the County Board!`, 'info');
+      }
+      else if (ev.type === 'contractFilled') {
+        this.toast(`${SLOT_NAMES[ev.slot]} filled! Claim your bonus at the County Board.`, 'good');
+        this.sfx('levelUp');
+      }
     }
     for (const ev of events) {
       if (ev.type !== 'award') continue;
@@ -818,6 +829,7 @@ export class GameController {
         }
         return this.openBuilding(e.id);
       }
+      if (def.contractBoard) return this.openBuilding(e.id);
       if (def.storageSlots) this.openStorage();
     }
   }
@@ -827,6 +839,27 @@ export class GameController {
     this.sfx('click');
     this.set({ buildingId: id, tool: 'multi', placing: null });
   }
+  /** Open the County Board, wherever it stands on the farm. */
+  openBoard(): void {
+    const id = this.store.catalog.balance.contracts.boardDefId;
+    const b = this.store.state.entities.find((e) => e.type === 'object' && e.defId === id);
+    if (b) this.openBuilding(b.id);
+    else this.toast('Place your County Board first. It is in Storage.', 'info');
+  }
+  /** Post or expire orders that are due (orders also settle on every action). Quiet: no sound, no toast on failure. */
+  async refreshBoard(): Promise<void> {
+    const s = this.store.state;
+    const now = this.store.clock.now();
+    if (s.contracts && !this.store.snapshot.readOnly && boardNeedsRefresh(s, this.store.catalog, now)) await this.store.dispatch({ type: 'BOARD_REFRESH' });
+    // One reminder per order when it has under an hour left.
+    for (const o of Object.values(this.store.state.contracts?.slots ?? {})) {
+      if (o && !isDone(o) && o.endsAt > now && o.endsAt - now < 3600_000 && !this.lateWarned.has(o.id)) {
+        this.lateWarned.add(o.id);
+        this.toast(`${SLOT_NAMES[o.slot]}: less than an hour left!`, 'info');
+      }
+    }
+  }
+  private lateWarned = new Set<string>();
   openItems(): void {
     this.sfx('click');
     this.set({ itemsOpen: true, market: null, storageOpen: false, statsOpen: false });

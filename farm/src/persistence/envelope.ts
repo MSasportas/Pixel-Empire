@@ -1,6 +1,6 @@
 import type { FarmState } from '../domain/state';
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 /** One versioned save per farm. Saved whole and atomically after every successful change. */
 export interface SaveEnvelope {
@@ -74,6 +74,17 @@ function validateState(s: unknown): string | null {
     if (!isObj(b) || !isInt(b.tier) || b.tier < 0 || !isNum(b.headStartedAt) || !isNum(b.headPaid) || !isNum(b.banked)) return 'state.farmBiz is malformed';
     if (!Array.isArray(b.stock) || !b.stock.every((c) => isObj(c) && typeof c.cropId === 'string' && isInt(c.coins) && c.coins >= 0)) return 'state.farmBiz crates are malformed';
   }
+  if (s.contracts !== undefined && s.contracts !== null) {
+    const b = s.contracts;
+    if (!isObj(b) || !isObj(b.slots) || !isObj(b.nextAt)) return 'state.contracts is malformed';
+    for (const slot of ['rush', 'daily', 'big']) {
+      if (!isNum(b.nextAt[slot])) return 'state.contracts timers are malformed';
+      const c = b.slots[slot];
+      if (c === null) continue;
+      if (!isObj(c) || !isNum(c.postedAt) || !isNum(c.endsAt) || !Array.isArray(c.items) || !isObj(c.reward)) return 'a County Contracts order is malformed';
+      if (!c.items.every((it) => isObj(it) && typeof it.id === 'string' && isInt(it.need) && isInt(it.have) && it.have >= 0)) return 'a County Contracts order is malformed';
+    }
+  }
   return null;
 }
 
@@ -107,6 +118,11 @@ const migrations: Record<number, (raw: Record<string, unknown>) => Record<string
   4: (raw) => {
     const state = isObj(raw.state) ? raw.state : {};
     return { ...raw, state: { ...state, farmBiz: isObj(state.farmBiz) ? state.farmBiz : null } };
+  },
+  // 6: County Contracts (modern twist 2). Farms at level 15+ get their board on their next action.
+  5: (raw) => {
+    const state = isObj(raw.state) ? raw.state : {};
+    return { ...raw, state: { ...state, contracts: isObj(state.contracts) ? state.contracts : null } };
   },
 };
 
