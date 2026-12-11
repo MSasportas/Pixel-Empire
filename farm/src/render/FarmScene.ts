@@ -189,6 +189,12 @@ export class FarmScene extends Phaser.Scene {
       const coins = biz ? pendingCoins(biz, catalog.balance.farmBiz, now) : 0;
       return { upright: art.frame, flip: art.flip, ready: coins >= catalog.balance.farmBiz.bubbleCoins, badge: 'fx.coinbubble' };
     }
+    // County Board: a gold coin bubble when a filled order waits to be claimed.
+    if (def?.contractBoard) {
+      const slots = this.deps.store.state.contracts?.slots;
+      const ready = !!slots && Object.values(slots).some((o) => !!o && o.items.every((it) => it.have >= it.need));
+      return { upright: art.frame, flip: art.flip, ready, badge: 'fx.coinbubble' };
+    }
     // Housing with something ready, or a finished crafting job, gets the ready badge.
     const ready = !e.build && (
       (!!def?.housing && (e.occupants ?? []).some((o) => { const d = catalog.producers[o.defId]; return !!d && producerIsReady(o, d, now); }))

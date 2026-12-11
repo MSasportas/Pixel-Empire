@@ -502,7 +502,7 @@
   },
   "crop.eggplant.ripe": {
    "frame": {
-    "x": 1583,
+    "x": 1720,
     "y": 686,
     "w": 160,
     "h": 124
@@ -862,7 +862,7 @@
   },
   "crop.artichoke.ripe": {
    "frame": {
-    "x": 1255,
+    "x": 1392,
     "y": 686,
     "w": 164,
     "h": 124
@@ -1222,7 +1222,7 @@
   },
   "crop.cotton.ripe": {
    "frame": {
-    "x": 1422,
+    "x": 1559,
     "y": 686,
     "w": 158,
     "h": 124
@@ -1342,7 +1342,7 @@
   },
   "crop.pepper.ripe": {
    "frame": {
-    "x": 1746,
+    "x": 1883,
     "y": 686,
     "w": 156,
     "h": 124
@@ -1782,7 +1782,7 @@
   },
   "crop.grape.mid": {
    "frame": {
-    "x": 1092,
+    "x": 1229,
     "y": 686,
     "w": 160,
     "h": 126
@@ -4938,6 +4938,26 @@
    "sourceSize": {
     "w": 52,
     "h": 58
+   }
+  },
+  "building.county_board": {
+   "frame": {
+    "x": 1092,
+    "y": 686,
+    "w": 134,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 134,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 134,
+    "h": 126
    }
   }
  },

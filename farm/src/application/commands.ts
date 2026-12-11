@@ -4,8 +4,9 @@ import { levelForXp } from '../domain/levels';
 import { producerIsReady } from '../domain/producers';
 import { fuelNow, masteryThresholds, nextExpansion, ribbonValue, spendFuel } from '../domain/progress';
 import { hash01 } from '../domain/random';
-import type { Crate, Entity, FarmState, ObjectEntity, PlotEntity, ProducerEntity, Rotation, Settings, StorableEntity } from '../domain/state';
+import type { ContractSlot, Crate, Entity, FarmState, ObjectEntity, PlotEntity, ProducerEntity, Rotation, Settings, StorableEntity } from '../domain/state';
 import { addStock, collectKitchen, newFarmBiz, settleKitchen, stockRoom } from '../domain/kitchen';
+import { countProgress, isDone, newBoard, refreshBoard } from '../domain/contracts';
 import { buildOccupancy, findEntity, footprintAt, PLOT_SIZE, storageCapacity } from './world';
 
 /** Every change to a farm is one of these. Validation and the state change live here, never in sprite handlers. */
@@ -23,8 +24,8 @@ export type Command =
   | { type: 'SELL'; entityId: string }
   | { type: 'STORE'; entityId: string }
   | { type: 'PLACE_STORED'; storedId: string; x: number; y: number; rot: Rotation }
-  /** Make the farm bigger: the next size, paid with coins (level gate) or cash. */
-  | { type: 'EXPAND'; pay: 'coins' | 'cash' }
+  /** Make the farm bigger: the next size, paid with coins at a level gate. */
+  | { type: 'EXPAND' }
   /** One vehicle pass over the 2x2 plots whose top-left plot starts at (x, y). */
   | { type: 'VEHICLE'; action: VehicleAction; x: number; y: number; cropId?: string }
   | { type: 'BUY_FUEL'; refillId: string }
@@ -44,6 +45,10 @@ export type Command =
   /** Farm-to-table: take the restaurant's coin bubble. */
   | { type: 'BIZ_COLLECT'; entityId: string }
   | { type: 'BIZ_UPGRADE' }
+  /** County Contracts: take a filled order's reward, hand in goods, or post/expire orders that are due. */
+  | { type: 'CONTRACT_CLAIM'; slot: ContractSlot }
+  | { type: 'CONTRACT_DELIVER'; slot: ContractSlot }
+  | { type: 'BOARD_REFRESH' }
   | { type: 'SETTINGS'; patch: Partial<Settings> }
   | { type: 'TUTORIAL'; step: number; done: boolean }
   | { type: 'DAILY_HELP' };
@@ -53,8 +58,8 @@ export type GameEvent =
   | { type: 'coins'; amount: number; at: { entityId: string }; reward?: boolean }
   | { type: 'xp'; amount: number; at: { entityId: string }; reward?: boolean }
   | { type: 'levelUp'; level: number }
-  | { type: 'collected'; product: string; entityId: string; kind: 'tree' | 'animal' }
-  | { type: 'harvested'; cropId: string; entityId: string }
+  | { type: 'collected'; product: string; entityId: string; kind: 'tree' | 'animal'; defId?: string }
+  | { type: 'harvested'; cropId: string; entityId: string; plantedAt?: number }
   | { type: 'award'; kind: 'ribbon' | 'mastery'; id: string; tier: number; coins: number; xp: number }
   | { type: 'expanded'; plots: number }
   | { type: 'vehicle'; action: VehicleAction; done: string[]; skipped: number; fuelUsed: number; stoppedBy: string | null }
@@ -67,7 +72,12 @@ export type GameEvent =
   | { type: 'removed'; entityId: string; at: { x: number; y: number }; coins: number }
   /** A harvest went to the restaurant instead of the market. */
   | { type: 'stocked'; cropId: string; entityId: string }
-  | { type: 'bizUnlocked' };
+  | { type: 'bizUnlocked' }
+  | { type: 'boardUnlocked' }
+  /** County Contracts: an order filled its last count, or was claimed. */
+  | { type: 'contractFilled'; slot: ContractSlot }
+  | { type: 'contractPosted'; slot: ContractSlot }
+  | { type: 'contractClaimed'; slot: ContractSlot; coins: number };
 
 export type Rejection =
   | 'NOT_ENOUGH_COINS'
@@ -100,8 +110,14 @@ function reward(state: FarmState, catalog: Catalog, coins: number, xp: number, e
   if (xp !== 0) events.push({ type: 'xp', amount: xp, at: { entityId }, ...flag });
   const level = levelForXp(next.xp, catalog.balance.levelThresholds);
   for (let l = state.level + 1; l <= level; l++) events.push({ type: 'levelUp', level: l });
-  if (level > state.level) next.cash = state.cash + (level - state.level) * catalog.balance.cashPerLevel;
   next.level = Math.max(state.level, level);
+  // Each new level pays a few coins (replaces the classic +1 farm cash).
+  let bonus = 0;
+  for (let l = state.level + 1; l <= level; l++) bonus += l * catalog.balance.levelUpCoinsPerLevel;
+  if (bonus > 0) {
+    next.coins += bonus;
+    events.push({ type: 'coins', amount: bonus, at: { entityId }, reward: true });
+  }
   return next;
 }
 
@@ -145,7 +161,10 @@ function settle(state: FarmState, events: GameEvent[], catalog: Catalog, now: nu
   const mastery = { ...state.mastery };
   const add = (k: string, n: number) => (stats[k] = (stats[k] ?? 0) + n);
   const harvested: { cropId: string; entityId: string }[] = [];
+  const counted: { kind: 'crop' | 'product'; id: string; plantedAt?: number }[] = [];
   for (const ev of events) {
+    if (ev.type === 'harvested') counted.push({ kind: 'crop', id: ev.cropId, plantedAt: ev.plantedAt });
+    else if (ev.type === 'collected' && ev.defId) counted.push({ kind: 'product', id: ev.defId });
     if (ev.type === 'coins' && !ev.reward) add(ev.amount > 0 ? 'coins_earned' : 'coins_spent', Math.abs(ev.amount));
     else if (ev.type === 'harvested') {
       add('crops_harvested', 1);
@@ -201,6 +220,28 @@ function settle(state: FarmState, events: GameEvent[], catalog: Catalog, now: nu
     const stand: StorableEntity = { id: `e${n}`, type: 'object', defId: biz.tiers[0]!.defId, x: 0, y: 0, rot: 0 };
     s = { ...s, farmBiz: newFarmBiz(now), nextEntityNumber: n + 1, giftBox: [...s.giftBox, stand] };
     events.push({ type: 'bizUnlocked' });
+  }
+  // County Contracts unlock once: the board arrives in the rewards box. Orders post once it is placed.
+  const cc = catalog.balance.contracts;
+  if (s.level >= cc.unlockLevel && !s.contracts) {
+    const n = s.nextEntityNumber;
+    const board: StorableEntity = { id: `e${n}`, type: 'object', defId: cc.boardDefId, x: 0, y: 0, rot: 0 };
+    s = { ...s, contracts: newBoard(now), nextEntityNumber: n + 1, giftBox: [...s.giftBox, board] };
+    events.push({ type: 'boardUnlocked' });
+  }
+  if (s.contracts) {
+    // Expire first, so a harvest after a deadline never counts; then count, then post what is due.
+    const posted = s.contracts.slots;
+    s = refreshBoard(s, catalog, now);
+    const before = s.contracts!.slots;
+    for (const slot of ['rush', 'daily', 'big'] as const) {
+      if (before[slot] && before[slot] !== posted[slot] && before[slot]!.postedAt === now) events.push({ type: 'contractPosted', slot });
+    }
+    s = countProgress(s, counted, now);
+    for (const slot of ['rush', 'daily', 'big'] as const) {
+      const a = before[slot], b = s.contracts!.slots[slot];
+      if (a && b && !isDone(a) && isDone(b)) events.push({ type: 'contractFilled', slot });
+    }
   }
   return s;
 }
@@ -351,9 +392,10 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       if (phase !== 'ripe' || !plot.crop) return reject('WRONG_STATE', 'Nothing to harvest here.');
       const coins = plot.crop.harvestCoins;
       const cropId = plot.crop.cropId;
+      const plantedAt = plot.crop.plantedAt;
       let s: FarmState = { ...state, entities: withEntity(state, { ...plot, crop: null, fallow: true }) };
       s = routeHarvest(s, catalog, { cropId, coins }, plot.id, now, events);
-      events.push({ type: 'harvested', cropId, entityId: plot.id });
+      events.push({ type: 'harvested', cropId, entityId: plot.id, plantedAt });
       return { ok: true, state: s, events };
     }
 
@@ -367,7 +409,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
           const d = catalog.producers[o.defId];
           if (!d || !producerIsReady(o, d, now)) return o;
           total += d.returnCoins;
-          events.push({ type: 'collected', product: d.product, entityId: o.id, kind: d.kind });
+          events.push({ type: 'collected', product: d.product, entityId: o.id, kind: d.kind, defId: d.id });
           return { ...o, cycleStartedAt: now };
         });
         if (!total) return reject('NOT_READY', (e.occupants ?? []).length ? 'Nothing inside is ready yet.' : 'It is empty. Move animals or trees in first.');
@@ -382,7 +424,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       if (!producerIsReady(e, def, now)) return reject('NOT_READY', `The ${def.name.toLowerCase()} isn't ready yet.`);
       let s: FarmState = { ...state, entities: withEntity(state, { ...e, cycleStartedAt: now }) };
       s = reward(s, catalog, def.returnCoins, 0, e.id, events);
-      events.push({ type: 'collected', product: def.product, entityId: e.id, kind: def.kind });
+      events.push({ type: 'collected', product: def.product, entityId: e.id, kind: def.kind, defId: def.id });
       return { ok: true, state: s, events };
     }
 
@@ -415,15 +457,9 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
     case 'EXPAND': {
       const next = nextExpansion(state, catalog);
       if (!next) return reject('WRONG_STATE', 'Your farm is as big as it gets for now.');
-      let s: FarmState;
-      if (cmd.pay === 'coins') {
-        if (state.level < next.level) return reject('LOCKED', `The ${next.plots}x${next.plots} farm opens at level ${next.level}.`);
-        if (state.coins < next.coins) return reject('NOT_ENOUGH_COINS', `It costs ${next.coins.toLocaleString('en-US')} coins.`);
-        s = reward(state, catalog, -next.coins, 0, 'farm', events);
-      } else {
-        if (state.cash < next.cash) return reject('NOT_ENOUGH_COINS', `It costs ${next.cash} cash.`);
-        s = { ...state, cash: state.cash - next.cash };
-      }
+      if (state.level < next.level) return reject('LOCKED', `The ${next.plots}x${next.plots} farm opens at level ${next.level}.`);
+      if (state.coins < next.coins) return reject('NOT_ENOUGH_COINS', `It costs ${next.coins.toLocaleString('en-US')} coins.`);
+      let s: FarmState = reward(state, catalog, -next.coins, 0, 'farm', events);
       // New land is added on the far sides, so nothing already placed moves (spec 10.3).
       s = { ...s, width: next.plots * 4, height: next.plots * 4 };
       events.push({ type: 'expanded', plots: next.plots });
@@ -433,8 +469,9 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
     case 'BUY_FUEL': {
       const can = bal.fuelRefills.find((f) => f.id === cmd.refillId);
       if (!can) return reject('UNKNOWN_ITEM', 'Unknown item.');
-      if (state.cash < can.cash) return reject('NOT_ENOUGH_COINS', `${can.name} costs ${can.cash} cash.`);
-      return { ok: true, state: { ...state, cash: state.cash - can.cash, inventory: { ...state.inventory, [can.id]: (state.inventory[can.id] ?? 0) + 1 } }, events };
+      if (state.coins < can.coins) return reject('NOT_ENOUGH_COINS', `${can.name} costs ${can.coins.toLocaleString('en-US')} coins.`);
+      const paid = reward(state, catalog, -can.coins, 0, 'farm', events);
+      return { ok: true, state: { ...paid, inventory: { ...state.inventory, [can.id]: (state.inventory[can.id] ?? 0) + 1 } }, events };
     }
 
     case 'USE_FUEL': {
@@ -600,6 +637,51 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const entities = withEntity(state, { ...restaurant, defId: next.defId });
       events.push({ type: 'placed', entityId: restaurant.id });
       const s = reward({ ...state, entities, farmBiz: { ...settled, tier: biz.tier + 1 } }, catalog, -next.upgradeCoins, 0, restaurant.id, events);
+      return { ok: true, state: s, events };
+    }
+
+    case 'BOARD_REFRESH':
+      // The board's post/expire work happens when every command settles; this one just gives it a turn.
+      if (!state.contracts) return reject('LOCKED', `County Contracts open at level ${bal.contracts.unlockLevel}.`);
+      return { ok: true, state, events };
+
+    case 'CONTRACT_DELIVER': {
+      const c = state.contracts?.slots[cmd.slot];
+      if (!c) return reject('NOT_FOUND', 'That order is gone.');
+      if (now > c.endsAt) return reject('WRONG_STATE', 'That order has run out of time.');
+      let inv = state.inventory;
+      let given = 0;
+      const items = c.items.map((it) => {
+        if (it.kind !== 'good' || it.have >= it.need) return it;
+        const use = Math.min(it.need - it.have, inv[`good:${it.id}`] ?? 0);
+        if (use <= 0) return it;
+        inv = addInv(inv, `good:${it.id}`, -use);
+        given += use;
+        return { ...it, have: it.have + use };
+      });
+      if (!given) return reject('NOT_FOUND', 'You have none of the goods it asks for. Make some at your bakery or winery.');
+      const next = { ...c, items };
+      if (isDone(next)) events.push({ type: 'contractFilled', slot: cmd.slot });
+      return { ok: true, state: { ...state, inventory: inv, contracts: { ...state.contracts!, slots: { ...state.contracts!.slots, [cmd.slot]: next } } }, events };
+    }
+
+    case 'CONTRACT_CLAIM': {
+      const board = state.contracts;
+      const c = board?.slots[cmd.slot];
+      if (!board || !c) return reject('NOT_FOUND', 'That order is gone.');
+      if (!isDone(c)) return reject('NOT_READY', 'Fill the whole order first.');
+      let inv = state.inventory;
+      for (const [m, n] of Object.entries(c.reward.materials)) if (n > 0) inv = addInv(inv, `mat:${m}`, n);
+      const nextAt = { ...board.nextAt, [cmd.slot]: now + bal.contracts.slots[cmd.slot].cooldownHours * 3600 * 1000 };
+      let s: FarmState = {
+        ...state,
+        inventory: inv,
+        stats: { ...state.stats, contracts_done: (state.stats.contracts_done ?? 0) + 1 },
+        contracts: { ...board, slots: { ...board.slots, [cmd.slot]: null }, nextAt },
+      };
+      events.push({ type: 'contractClaimed', slot: cmd.slot, coins: c.reward.coins });
+      const board_ = s.entities.find((e) => e.type === 'object' && e.defId === bal.contracts.boardDefId);
+      s = reward(s, catalog, c.reward.coins, c.reward.xp, board_?.id ?? 'farm', events, true);
       return { ok: true, state: s, events };
     }
 

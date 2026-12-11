@@ -1,4 +1,4 @@
-import { CashIcon, CloseIcon, CoinIcon, FuelIcon, MiniStar, RibbonIcon, TractorIcon } from './icons';
+import { CloseIcon, CoinIcon, FuelIcon, MiniStar, RibbonIcon, TractorIcon } from './icons';
 import { fmt, useController, useFarm, useNow, useUi } from './hooks';
 import { fuelNow, masteryStars, masteryThresholds, nextExpansion, nextFuelAt, ribbonValue } from '../domain/progress';
 import { formatDuration } from './format';
@@ -82,7 +82,7 @@ export function ExpandDialog() {
           <p>New land is added along the far edges. Nothing on your farm moves.</p>
           <div className="row">
             <button className="btn go" autoFocus onClick={() => void c.expand()}>
-              Pay {ui.confirmExpand === 'coins' ? <><CoinIcon size={16} /> {fmt(next.coins)}</> : <><CashIcon size={18} /> {next.cash}</>}
+              Pay <CoinIcon size={16} /> {fmt(next.coins)}
             </button>
             <button className="btn ghost" onClick={() => c.closeModals()}>Not now</button>
           </div>

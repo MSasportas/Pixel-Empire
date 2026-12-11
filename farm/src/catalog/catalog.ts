@@ -5,7 +5,7 @@ import type { Catalog, CollectionDef, CropDef, MaterialDef, ObjectDef, ProducerD
  * (docs/reference/classic_farming_game_master_spec_free_claude.md, sections 2, 7, 8, 9, 10).
  * They are data, not rules: change them here and bump CATALOG_VERSION.
  */
-export const CATALOG_VERSION = 'sunny-1.0.0';
+export const CATALOG_VERSION = 'sunny-1.1.0';
 
 const H = 3600;
 const DAY23 = 23 * H;
@@ -155,6 +155,8 @@ const objects: ObjectDef[] = [
   // Farm-to-table (modern twist 1): given at level 10, upgraded in place with coins, never sold.
   ...([['farm_stand', 'Farm Stand', 0], ['cafe', 'Farm Café', 1], ['restaurant', 'Farm-to-Table Restaurant', 2]] as const).map(([id, name, tier]) =>
     obj(id, name, 'building', 10, 0, 5, 4, { rewardOnly: true, fixed: true, restaurantTier: tier, purchaseXp: 0, status: 'R' })),
+  // County Contracts (modern twist 2): given at level 15, never sold.
+  obj('county_board', 'County Board', 'building', 15, 0, 3, 2, { rewardOnly: true, fixed: true, contractBoard: true, purchaseXp: 0, blurb: 'Posts timed crop orders', status: 'R' }),
   // Mastery signs: given for the third mastery star of a crop, never sold in the market.
   ...crops.map((c) => obj(`mastery_sign_${c.id}`, `${c.name} Mastery Sign`, 'decoration', 1, 0, 1, 1, { rewardOnly: true, cropId: c.id, art: `decor.mastery_sign.${c.id}`, purchaseXp: 0 })),
 ];
@@ -206,7 +208,6 @@ export const classicCatalog: Catalog = {
   version: CATALOG_VERSION,
   balance: {
     startingCoins: 200,
-    startingCash: 5,
     plowCost: 15,
     plowXp: 1,
     witherBase: 2,
@@ -214,21 +215,21 @@ export const classicCatalog: Catalog = {
     stageThresholds: [0.15, 0.4, 0.75],
     dailyHelpCoins: 100,
     levelThresholds: levelThresholds(),
-    cashPerLevel: 1,
-    // Spec 10.3. Coin prices from the spec; level gates (R) replace the neighbour counts (CLAUDE.md).
+    levelUpCoinsPerLevel: 50,
+    // Spec 10.3. Coin prices from the spec; level gates (R) replace the neighbour counts (CLAUDE.md). Coins only (owner).
     expansions: [
-      { plots: 14, coins: 10000, level: 7, cash: 20 },
-      { plots: 16, coins: 25000, level: 14, cash: 20 },
-      { plots: 18, coins: 50000, level: 20, cash: 20 },
-      { plots: 20, coins: 75000, level: 26, cash: 20 },
-      { plots: 22, coins: 250000, level: 32, cash: 20 },
-      { plots: 24, coins: 500000, level: 38, cash: 20 },
+      { plots: 14, coins: 10000, level: 7 },
+      { plots: 16, coins: 25000, level: 14 },
+      { plots: 18, coins: 50000, level: 20 },
+      { plots: 20, coins: 75000, level: 26 },
+      { plots: 22, coins: 250000, level: 32 },
+      { plots: 24, coins: 500000, level: 38 },
     ],
     fuel: { capacity: 150, rechargeSeconds: 300, firstFill: 150 },
     fuelRefills: [
-      { id: 'fuel_25', name: 'Small Fuel Can', fuel: 25, cash: 1 },
-      { id: 'fuel_50', name: 'Fuel Can', fuel: 50, cash: 2 },
-      { id: 'fuel_150', name: 'Fuel Barrel', fuel: 150, cash: 5 },
+      { id: 'fuel_25', name: 'Small Fuel Can', fuel: 25, coins: 500 },
+      { id: 'fuel_50', name: 'Fuel Can', fuel: 50, coins: 900 },
+      { id: 'fuel_150', name: 'Fuel Barrel', fuel: 150, coins: 2500 },
     ],
     mastery: {
       unlockLevel: 10,
@@ -249,6 +250,7 @@ export const classicCatalog: Catalog = {
       { id: 'trees_harvested', name: 'Orchard Keeper', describe: 'Fruit trees harvested', thresholds: [25, 100, 500, 2000], source: 'counter' },
       { id: 'animal_collections', name: 'Animal Friend', describe: 'Animal products collected', thresholds: [25, 100, 500, 2000], source: 'counter' },
       { id: 'buildings_owned', name: 'Builder', describe: 'Buildings on your farm', thresholds: [2, 5, 10, 25], source: 'owned' },
+      { id: 'contracts_done', name: 'County Contractor', describe: 'County Contracts finished', thresholds: [5, 25, 100, 500], source: 'counter' },
       { id: 'decorations_owned', name: 'Decorator', describe: 'Decorations on your farm', thresholds: [10, 30, 100, 250], source: 'owned' },
     ],
     ribbonRewardCoins: [1000, 2500, 5000, 10000],
@@ -265,6 +267,20 @@ export const classicCatalog: Catalog = {
         { defId: 'cafe', name: 'Farm Café', capacity: 25, payRate: 1.6, upgradeCoins: 20000 },
         { defId: 'restaurant', name: 'Farm-to-Table Restaurant', capacity: 50, payRate: 1.75, upgradeCoins: 75000 },
       ],
+    },
+    // Owner design 2026-12-10 (County Contracts): board at level 15, no penalty for missed orders, no skips.
+    contracts: {
+      unlockLevel: 15,
+      boardDefId: 'county_board',
+      minPlots: 40,
+      step: 5,
+      goodsNeed: 2,
+      refMinGrowHours: 12,
+      slots: {
+        rush: { hours: 8, maxGrowHours: 4, minGrowHours: 0, cooldownHours: 2, share: 0.35, bonus: 0.25, timePay: 1, xp: 15 },
+        daily: { hours: 24, maxGrowHours: 12, minGrowHours: 8, cooldownHours: 4, share: 0.45, bonus: 0.2, timePay: 1, xp: 30 },
+        big: { hours: 168, maxGrowHours: 84, minGrowHours: 12, cooldownHours: 24, share: 0.9, bonus: 0.35, timePay: 1, xp: 150, extraCoins: 500, materials: { board: 3, nail: 3, brick: 3 } },
+      },
     },
   },
   crops: byId(crops),

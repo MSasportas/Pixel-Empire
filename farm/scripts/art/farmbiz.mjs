@@ -172,4 +172,32 @@ export function coinBubble() {
   return { key: 'fx.coinbubble', footprint: { w: 1, h: 1 }, pivot: 'raw', layer: 'fx', svg: out.join('') };
 }
 
-export const FARMBIZ_ASSETS = () => [farmStand(), cafe(), restaurant(), coinBubble()];
+/** County Contracts notice board: posts on a little shingled roof, orders pinned to the front. */
+export function countyBoard() {
+  const out = [shadow(1.6, 1.2, 30, 12, 0.2)];
+  out.push(poly([P(0.2, 0.5), P(2.9, 0.5), P(2.9, 1.8), P(0.2, 1.8)], '#C9A36B', '#a9844f', 0.4, 'opacity="0.5"'));
+  for (const x of [0.45, 2.45]) out.push(box(x, 0.95, 0, 0.16, 0.16, 2.25, WOOD, { stroke: WOOD_D, sw: 0.3 }));
+  // the board itself, facing front (+y)
+  out.push(box(0.3, 1.0, 0.75, 2.5, 0.14, 1.3, '#9C6B3E', { stroke: WOOD_D, sw: 0.5 }));
+  for (let k = 1; k < 4; k++) out.push(line(P(0.3, 1.14, 0.75 + k * 0.325), P(2.8, 1.14, 0.75 + k * 0.325), WOOD_D, 0.35, 'opacity="0.45"'));
+  const note = (x0, z0, w, h, col, tilt = 0) => {
+    out.push(poly([P(x0, 1.15, z0 + tilt), P(x0 + w, 1.15, z0), P(x0 + w, 1.15, z0 + h), P(x0, 1.15, z0 + h + tilt)], col, '#7a6a50', 0.35));
+    const [px, py] = P(x0 + w / 2, 1.15, z0 + h - 0.08);
+    out.push(circle(px, py, 0.9, RED, '#7a2018', 0.2));
+    for (let k = 1; k <= 3; k++) out.push(line(P(x0 + 0.08, 1.15, z0 + h - 0.12 - k * 0.17), P(x0 + w - 0.1, 1.15, z0 + h - 0.12 - k * 0.17), '#8a8070', 0.35));
+  };
+  note(0.45, 0.95, 0.6, 0.85, '#FFFDF4', 0.05);
+  note(1.2, 0.9, 0.7, 0.95, '#F6E7C1');
+  note(2.05, 1.0, 0.6, 0.8, '#FFF3B0', -0.05);
+  // roof
+  out.push(poly([P(0.1, 0.75, 2.3), P(3.0, 0.75, 2.3), P(3.0, 1.12, 2.62), P(0.1, 1.12, 2.62)], '#A6402F', '#5a1d14', 0.5));
+  out.push(poly([P(0.1, 1.12, 2.62), P(3.0, 1.12, 2.62), P(3.0, 1.5, 2.25), P(0.1, 1.5, 2.25)], '#C9533D', '#5a1d14', 0.5));
+  for (let k = 1; k < 7; k++) out.push(line(P(0.1 + k * 0.41, 1.12, 2.62), P(0.1 + k * 0.41, 1.5, 2.25), '#5a1d14', 0.35, 'opacity="0.6"'));
+  // a crate of produce and a pumpkin waiting for the order
+  crate(out, 2.55, 1.45, 0, ORANGE, 0.45);
+  const [px, py] = P(0.45, 1.6, 0.2);
+  out.push(ellipse(px, py, 3.2, 2.3, ORANGE, '#8a4a10', 0.5), line([px, py - 2.3], [px + 0.6, py - 3.6], '#4f7a2a', 0.9));
+  return asset('building.county_board', 3, 2, out);
+}
+
+export const FARMBIZ_ASSETS = () => [farmStand(), cafe(), restaurant(), coinBubble(), countyBoard()];

@@ -7634,6 +7634,44 @@
     ],
     "fps": 3
    }
+  },
+  "building.county_board": {
+   "key": "building.county_board",
+   "atlas": "farm",
+   "frame": "building.county_board",
+   "logicalWidth": 89,
+   "logicalHeight": 75,
+   "pivot": {
+    "x": 0.44944,
+    "y": 0.89333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "building.county_board@r1": {
+   "key": "building.county_board@r1",
+   "atlas": "farm",
+   "frame": "building.county_board@r1",
+   "logicalWidth": 89,
+   "logicalHeight": 75,
+   "pivot": {
+    "x": 0.30337,
+    "y": 0.89333
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 2,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   }
  }
 }

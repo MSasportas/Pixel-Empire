@@ -44,6 +44,24 @@ Where this build follows the classic reference (master spec), where it differs, 
 | 2026-12-07 | Restaurant pay | Uses one crop every 20 minutes and pays the crop's market price × 1.5 (stand), 1.6 (café, 20,000 coins), 1.75 (restaurant, 75,000 coins); holds 10 / 25 / 50 crops. Coins build up continuously in a coin bubble (shown from 20 coins) and wait to be tapped; it stops earning when its crops run out | Owner set 1.5×; tier numbers R, tune in catalog |
 | 2026-12-07 | Restaurant rules | Upgrades with coins only, never real money. It cannot be sold or stored, only moved. No visitors yet | Owner |
 
+## Modern twist 2: County Contracts (owner-directed, 2026-12-10)
+
+| Date | Topic | Decision | Source |
+|---|---|---|---|
+| 2026-12-10 | County Board | Free board at level 15, placed from Storage, moved but not sold or stored. Three timed orders: Rush 8 h (crops 4 h or less), Daily 24 h (8-12 h crops), Big 7 days (12 h-3.5 day crops, plus produce and goods when owned) | Owner (level 15, name, no skip); slot lengths R |
+| 2026-12-10 | Counting | Only crops planted after an order posts count; orders count harvests and collections, which still pay as before; goods are delivered from Items | Studio design, owner reviewed |
+| 2026-12-10 | Missed orders | No penalty and no deposit; a filled order waits to be claimed | Owner |
+| 2026-12-10 | Bonus | Share of market value (Rush 25%, Daily 20%, Big 35%) plus, for crops, the gap to the player's best 12 h+ crop over the grow time. Big also gives 500 coins and 3 boards, nails and bricks | R, tuned with sim:economy |
+
+## Coins only (owner-directed, 2026-12-11)
+
+| Date | Topic | Decision | Source |
+|---|---|---|---|
+| 2026-12-11 | Farm cash removed | No second currency: everything costs coins. Land is bought with coins at its level gate only (the 20-cash path is gone). Fuel cans cost 500 / 900 / 2,500 coins (25 / 50 / 150 fuel) | Owner ("everything is coins, even the fuel") |
+| 2026-12-11 | Level-up reward | Each new level pays 50 coins times the level (level 15 = 750), shown in the level-up window, instead of +1 farm cash | R, replaces spec 10.1 cash |
+| 2026-12-11 | Old saves | Save format 7: each farm cash left becomes 500 coins; a waiting order's cash reward becomes 500 coins | R |
+| 2026-12-10 | Competing with others at your level | Not built: needs an online service, which CLAUDE.md rules out without owner approval | Owner wants it; deferred |
+
 
 - Deferred (needs more content): co-op farming, bushel market stall, rare-animal adoption and breeding, gifting collectibles, building upgrades that add housing room, the wellness workshop, seasonal/limited events, the mansion.
 - Art: the farmer has one pose (walking is a hop, work is a squash).

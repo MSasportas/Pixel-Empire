@@ -11,7 +11,6 @@ function baseFarm(farmId: string, now: number, catalog: Catalog, size: number): 
     width: size,
     height: size,
     coins: catalog.balance.startingCoins,
-    cash: catalog.balance.startingCash,
     xp: 0,
     level: 1,
     entities: [],
@@ -27,6 +26,7 @@ function baseFarm(farmId: string, now: number, catalog: Catalog, size: number): 
     awards: [],
     vehicle: null,
     farmBiz: null,
+    contracts: null,
     tutorial: { step: 0, done: false },
     settings: { ...DEFAULT_SETTINGS },
   };
@@ -91,7 +91,6 @@ export function createReferenceFarm(farmId: string, now: number, catalog: Catalo
   const b = new Builder(baseFarm(farmId, now, catalog, size), catalog, now);
   b.s.name = 'Sunny Acres';
   b.s.coins = 12480;
-  b.s.cash = 25;
   b.s.xp = 1560;
   b.s.level = 9;
 
@@ -163,7 +162,6 @@ export function createShowcaseFarm(farmId: string, now: number, catalog: Catalog
   const b = new Builder(baseFarm(farmId, now, catalog, 52), catalog, now);
   b.s.name = 'Sunny Acres';
   b.s.coins = 25000;
-  b.s.cash = 20;
   b.s.xp = 1560;
   b.s.level = 9;
 

@@ -77,6 +77,47 @@ export interface ObjectDef {
   restaurantTier?: number;
   /** Stays on the farm for good: can be moved but not sold or stored. */
   fixed?: boolean;
+  /** County Contracts: this is the notice board. */
+  contractBoard?: boolean;
+}
+
+/** One County Contracts slot (owner design 2026-12-10). Data, so pacing can be tuned without code changes. */
+export interface ContractSlotDef {
+  /** Time to finish an order, from when it posts. */
+  hours: number;
+  /** Longest crop grow time this slot asks for. Orders also leave room for two plantings. */
+  maxGrowHours: number;
+  /** Shortest crop grow time this slot asks for, so a once-or-twice-a-day order never asks for berries. */
+  minGrowHours: number;
+  /** Wait after an order is claimed or expires before the next one posts. */
+  cooldownHours: number;
+  /** Share of the farm's plots an order asks for (split between its crops). */
+  share: number;
+  /** Coin bonus as a share of the order's market value. */
+  bonus: number;
+  /**
+   * Crop lines also make up the gap to the player's best crop of 12 hours or more: (best profit per hour minus
+   * this crop's) times grow hours, times this. 1 = the plots earn exactly what the best crop would have.
+   */
+  timePay: number;
+  xp: number;
+  /** Flat coins added to every order of this slot. */
+  extraCoins?: number;
+  materials?: Record<string, number>;
+}
+
+export interface ContractsConfig {
+  unlockLevel: number;
+  boardDefId: string;
+  /** Orders are sized as if the farm had at least this many plots. */
+  minPlots: number;
+  /** Counts are rounded to this step. */
+  step: number;
+  /** How many goods a Big order asks for when the farm has a bakery or winery. */
+  goodsNeed: number;
+  /** Crops at least this long set the "what a plot earns per hour" reference for timePay. */
+  refMinGrowHours: number;
+  slots: { rush: ContractSlotDef; daily: ContractSlotDef; big: ContractSlotDef };
 }
 
 /** One restaurant size. Data, so pacing can be tuned without code changes. */
@@ -153,15 +194,14 @@ export interface ExpansionDef {
   coins: number;
   /** Level needed to pay with coins (CLAUDE.md: level gates replace the classic neighbour counts). */
   level: number;
-  /** Alternative price in cash, any level (spec 10.3). */
-  cash: number;
 }
 
 export interface FuelRefillDef {
   id: string;
   name: string;
   fuel: number;
-  cash: number;
+  /** Price in coins (owner 2026-12-11: everything costs coins, no farm cash). */
+  coins: number;
 }
 
 export interface RibbonDef {
@@ -176,7 +216,6 @@ export interface RibbonDef {
 
 export interface BalanceConfig {
   startingCoins: number;
-  startingCash: number;
   plowCost: number;
   plowXp: number;
   /** Wither window: witherAt = plantedAt + grow * (witherBase + jitter), jitter in [0, witherJitter]. */
@@ -188,8 +227,8 @@ export interface BalanceConfig {
   dailyHelpCoins: number;
   /** Cumulative XP for levels 1..N (index 0 = level 1). */
   levelThresholds: number[];
-  /** Cash given for each new level (spec 10.1, R/V). */
-  cashPerLevel: number;
+  /** Coins given on reaching a level: this times the new level (replaces the classic +1 farm cash). */
+  levelUpCoinsPerLevel: number;
   expansions: ExpansionDef[];
   fuel: { capacity: number; rechargeSeconds: number; firstFill: number };
   fuelRefills: FuelRefillDef[];
@@ -208,6 +247,7 @@ export interface BalanceConfig {
   /** Chances per eligible action (spec 12.3, 14.1, R). */
   drops: { bushel: number; collectible: number; material: number; bushelCap: number };
   farmBiz: FarmBizConfig;
+  contracts: ContractsConfig;
 }
 
 export interface Catalog {

@@ -74,7 +74,6 @@ export interface FarmState {
   width: number;
   height: number;
   coins: number;
-  cash: number;
   xp: number;
   level: number;
   entities: Entity[];
@@ -99,6 +98,8 @@ export interface FarmState {
   tutorial: { step: number; done: boolean };
   /** Farm-to-table restaurant. Null until unlocked (level 10). */
   farmBiz: FarmBiz | null;
+  /** County Contracts board. Null until unlocked (level 15). Optional: older saves lack it. */
+  contracts?: ContractBoard | null;
   /** UTC day (YYYY-MM-DD) the out-of-coins helper grant was last claimed. Optional: older saves lack it. */
   helpClaimedDay?: string | null;
   settings: Settings;
@@ -125,6 +126,35 @@ export interface FarmBiz {
   headPaid: number;
   /** Coins earned from finished crates, waiting in the coin bubble. */
   banked: number;
+}
+
+export type ContractSlot = 'rush' | 'daily' | 'big';
+
+/** One thing an order asks for: crops harvested, animal/tree products collected, or goods delivered. */
+export interface ContractItem {
+  kind: 'crop' | 'product' | 'good';
+  /** Crop id, producer id or recipe id. */
+  id: string;
+  need: number;
+  have: number;
+}
+
+/** A timed County Contracts order. */
+export interface Contract {
+  id: string;
+  slot: ContractSlot;
+  postedAt: number;
+  endsAt: number;
+  items: ContractItem[];
+  reward: { coins: number; xp: number; materials: Record<string, number> };
+}
+
+export interface ContractBoard {
+  slots: Record<ContractSlot, Contract | null>;
+  /** When each empty slot may post its next order. */
+  nextAt: Record<ContractSlot, number>;
+  /** Orders posted so far; makes every order different. */
+  serial?: number;
 }
 
 export interface Award {
