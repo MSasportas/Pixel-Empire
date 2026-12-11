@@ -4,7 +4,7 @@ import { isDone, isOpen, SLOTS, urgentContract } from '../domain/contracts';
 import type { Contract, ContractItem, ContractSlot, ObjectEntity } from '../domain/state';
 import type { ModalT } from './FarmBiz';
 import { AtlasThumb } from './AtlasThumb';
-import { CashIcon, CoinIcon } from './icons';
+import { CoinIcon } from './icons';
 import { fmt, formatDuration, useController, useFarm, useNow } from './hooks';
 
 export const SLOT_NAMES: Record<ContractSlot, string> = { rush: 'Rush order', daily: 'Daily order', big: 'Big order' };
@@ -59,7 +59,6 @@ function Reward({ r }: { r: Contract['reward'] }) {
       <span>Bonus:</span>
       <b><CoinIcon size={16} /> {fmt(r.coins)}</b>
       <b>+{r.xp} XP</b>
-      {r.cash > 0 && <b><CashIcon size={16} /> {r.cash}</b>}
       {mats.map(([m, n]) => <b key={m}><AtlasThumb frame={c.store.catalog.materials[m]?.art ?? 'icon.mat.board'} size={20} alt="" /> {n} {c.store.catalog.materials[m]?.name.toLowerCase() ?? m}</b>)}
     </div>
   );

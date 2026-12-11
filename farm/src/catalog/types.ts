@@ -93,15 +93,16 @@ export interface ContractSlotDef {
   cooldownHours: number;
   /** Share of the farm's plots an order asks for (split between its crops). */
   share: number;
-  /** Coin bonus as a share of the order's market value (the floor for every line). */
+  /** Coin bonus as a share of the order's market value. */
   bonus: number;
   /**
-   * Crop lines also pay for the time their plots are tied up: grow hours times what a plot earns per hour
-   * with the best crop of 12 hours or more the player has unlocked, times this. The larger of the two wins.
+   * Crop lines also make up the gap to the player's best crop of 12 hours or more: (best profit per hour minus
+   * this crop's) times grow hours, times this. 1 = the plots earn exactly what the best crop would have.
    */
   timePay: number;
   xp: number;
-  cash?: number;
+  /** Flat coins added to every order of this slot. */
+  extraCoins?: number;
   materials?: Record<string, number>;
 }
 
@@ -193,15 +194,14 @@ export interface ExpansionDef {
   coins: number;
   /** Level needed to pay with coins (CLAUDE.md: level gates replace the classic neighbour counts). */
   level: number;
-  /** Alternative price in cash, any level (spec 10.3). */
-  cash: number;
 }
 
 export interface FuelRefillDef {
   id: string;
   name: string;
   fuel: number;
-  cash: number;
+  /** Price in coins (owner 2026-12-11: everything costs coins, no farm cash). */
+  coins: number;
 }
 
 export interface RibbonDef {
@@ -216,7 +216,6 @@ export interface RibbonDef {
 
 export interface BalanceConfig {
   startingCoins: number;
-  startingCash: number;
   plowCost: number;
   plowXp: number;
   /** Wither window: witherAt = plantedAt + grow * (witherBase + jitter), jitter in [0, witherJitter]. */
@@ -228,8 +227,8 @@ export interface BalanceConfig {
   dailyHelpCoins: number;
   /** Cumulative XP for levels 1..N (index 0 = level 1). */
   levelThresholds: number[];
-  /** Cash given for each new level (spec 10.1, R/V). */
-  cashPerLevel: number;
+  /** Coins given on reaching a level: this times the new level (replaces the classic +1 farm cash). */
+  levelUpCoinsPerLevel: number;
   expansions: ExpansionDef[];
   fuel: { capacity: number; rechargeSeconds: number; firstFill: number };
   fuelRefills: FuelRefillDef[];

@@ -13,7 +13,7 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`);
   if (!ok) failures++;
 };
-const coins = async (page) => Number((await page.textContent('.pill.money:not(.cash) b')).replace(/,/g, ''));
+const coins = async (page) => Number((await page.textContent('.pill.money b')).replace(/,/g, ''));
 const xp = async (page) => Number((await page.getAttribute('[aria-label="Experience"]', 'aria-label')) && (await page.textContent('[aria-label="Experience"]')).split('/')[0].replace(/[^0-9]/g, ''));
 const plotCenter = (page, x, y) => page.evaluate(([x, y]) => window.__farmTest.toScreen(x + 2, y + 2), [x, y]);
 

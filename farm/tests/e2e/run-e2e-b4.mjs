@@ -41,7 +41,7 @@ async function run(viewport, isMobile) {
   if (await page.locator('button:has-text("Skip tips")').count()) { await page.click('button:has-text("Skip tips")'); await page.waitForTimeout(400); }
   // Every ribbon already won, so award pop-ups stay out of the way of these checks.
   const ribbons = Object.fromEntries(['crops_harvested', 'coins_earned', 'coins_spent', 'trees_harvested', 'animal_collections', 'buildings_owned', 'decorations_owned'].map((id) => [id, 4]));
-  await page.evaluate((a) => window.__farmTest.patch({ coins: 60000, cash: 30, level: 12, xp: 2900, achievements: a }), ribbons);
+  await page.evaluate((a) => window.__farmTest.patch({ coins: 60000, level: 12, xp: 2900, achievements: a }), ribbons);
   await page.waitForTimeout(300);
   for (let k = 0; k < 6; k++) await page.click('[aria-label="Zoom out"]');
   await page.waitForTimeout(300);
@@ -86,7 +86,7 @@ async function run(viewport, isMobile) {
   // buy land
   await page.click('button:has-text("Market")');
   await page.click('.tabs button:has-text("Farm Aides")');
-  await page.click('.card:has-text("Expand to 14") .card-buy:not(.cash)');
+  await page.click('.card:has-text("Expand to 14") .card-buy');
   check(`${tag}: buying land asks first`, (await page.locator('[aria-label="Expand your farm"]').count()) === 1);
   if (shots) await page.screenshot({ path: `${shots}/${tag}-expand-ask.png` });
   await page.click('[aria-label="Expand your farm"] button:has-text("Pay")');

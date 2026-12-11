@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import type { CropDef } from '../catalog/types';
 import { AtlasThumb } from './AtlasThumb';
 import type { MarketTab } from './controller';
-import { CashIcon, CloseIcon, CoinIcon, FuelIcon, LockIcon, MiniStar } from './icons';
+import { CloseIcon, CoinIcon, FuelIcon, LockIcon, MiniStar } from './icons';
 import { masteryStars, masteryThresholds, nextExpansion } from '../domain/progress';
 import { fmt, useController, useFarm, useNow, useUi } from './hooks';
 import { cropsWanted } from '../domain/contracts';
@@ -132,9 +132,6 @@ function AidesTab() {
             <button className="card-buy" disabled={state.level < next.level || state.coins < next.coins} onClick={() => c.askExpand('coins')}>
               {state.level < next.level ? <><LockIcon /> Level {next.level}</> : <><CoinIcon size={18} /> {fmt(next.coins)}</>}
             </button>
-            <button className="card-buy cash" disabled={state.cash < next.cash} onClick={() => c.askExpand('cash')}>
-              <CashIcon size={20} /> {next.cash}
-            </button>
           </div>
         </li>
       ) : (
@@ -159,7 +156,7 @@ function AidesTab() {
               <div><dt>You have</dt><dd>{owned}</dd></div>
             </dl>
             <div className="row tight">
-              <button className="card-buy cash" disabled={state.cash < f.cash} onClick={() => void c.buyFuel(f.id)}><CashIcon size={18} /> {f.cash}</button>
+              <button className="card-buy" disabled={state.coins < f.coins} title={state.coins < f.coins ? 'Not enough coins' : `Buy ${f.name}`} onClick={() => void c.buyFuel(f.id)}><CoinIcon size={18} /> {fmt(f.coins)}</button>
               {owned > 0 && <button className="card-buy" disabled={!state.vehicle} onClick={() => void c.useFuel(f.id)}>Use</button>}
             </div>
           </li>

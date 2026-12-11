@@ -332,3 +332,4 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
   .order-chip { top: auto; bottom: calc(var(--bottom-inset) + 84px); left: 6px; font-size: 13px; min-height: 36px; }
   .order-cards { grid-template-columns: 1fr; }
 }
+.levelup .lv-coins { display: inline-flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 900; margin: 0; }

@@ -17,7 +17,7 @@ describe('starter farm', () => {
   const s = createStarterFarm('f', t0, cat);
   it('matches spec section 6', () => {
     expect(s.coins).toBe(200);
-    expect(s.cash).toBe(5);
+    expect('cash' in s).toBe(false);
     expect(s.level).toBe(1);
     expect(s.width).toBe(48);
     const plots = s.entities as PlotEntity[];
@@ -67,12 +67,14 @@ describe('farming commands', () => {
     s = { ...s, width: 40, height: 40 };
     for (let i = 0; i < 100; i++) s = ok(s, { type: 'PLOW', x: (i % 10) * 4, y: Math.floor(i / 10) * 4 }, t0);
     for (const e of s.entities) s = ok(s, { type: 'PLANT', plotId: e.id, cropId: 'strawberry' }, t0);
-    expect(s.coins).toBe(0);
+    // level-ups pay 50 x the new level on top (owner: coins instead of farm cash); kept out of the crop sums
+    const lv = (f: FarmState) => Array.from({ length: f.level - 1 }, (_, i) => (i + 2) * cat.balance.levelUpCoinsPerLevel).reduce((a, b) => a + b, 0);
+    expect(s.coins).toBe(lv(s));
     expect(s.xp).toBe(200);
     const all = s;
     let full = all;
     for (const e of all.entities) full = ok(full, { type: 'HARVEST', plotId: e.id }, t0 + 4 * H);
-    expect(full.coins).toBe(3500);
+    expect(full.coins - lv(full)).toBe(3500);
     // 20 left until they wither
     let partial = all;
     all.entities.forEach((e, i) => {
@@ -82,7 +84,7 @@ describe('farming commands', () => {
     for (const e of all.entities.slice(0, 20)) {
       expect(applyCommand(partial, { type: 'HARVEST', plotId: e.id }, cat, late).ok).toBe(false);
     }
-    expect(partial.coins).toBe(2800);
+    expect(partial.coins - lv(partial)).toBe(2800);
   });
 
   it('trees and animals collect once and stay ready without stockpiling', () => {

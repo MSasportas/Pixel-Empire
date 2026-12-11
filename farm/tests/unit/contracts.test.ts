@@ -3,7 +3,7 @@ import { classicCatalog as cat } from '../../src/catalog/catalog';
 import { applyCommand, type Command, type GameEvent } from '../../src/application/commands';
 import { createStarterFarm } from '../../src/application/farms';
 import { makeEnvelope } from '../../src/application/store';
-import { migrateAndValidate } from '../../src/persistence/envelope';
+import { CASH_TO_COINS, migrateAndValidate } from '../../src/persistence/envelope';
 import { boardNeedsRefresh, cropsWanted, isDone, makeContract, plotRate, SLOTS, unitPay, unitValue, urgentContract } from '../../src/domain/contracts';
 import { plantCrop } from '../../src/domain/crops';
 import type { Contract, FarmState, PlotEntity } from '../../src/domain/state';
@@ -45,7 +45,7 @@ function planted(s: FarmState, k: number, cropId: string, at: number): FarmState
 /** Force a slot to hold a simple one-crop order (keeps tests independent of the generator's choices). */
 function withOrder(s: FarmState, slot: Contract['slot'], cropId: string, need: number, postedAt: number): FarmState {
   const def = cc.slots[slot];
-  const c: Contract = { id: `${slot}-t`, slot, postedAt, endsAt: postedAt + def.hours * HOUR, items: [{ kind: 'crop', id: cropId, need, have: 0 }], reward: { coins: 500, xp: def.xp, cash: def.cash ?? 0, materials: { ...(def.materials ?? {}) } } };
+  const c: Contract = { id: `${slot}-t`, slot, postedAt, endsAt: postedAt + def.hours * HOUR, items: [{ kind: 'crop', id: cropId, need, have: 0 }], reward: { coins: 500, xp: def.xp, materials: { ...(def.materials ?? {}) } } };
   return { ...s, contracts: { ...s.contracts!, slots: { ...s.contracts!.slots, [slot]: c } } };
 }
 
@@ -89,18 +89,23 @@ describe('County Contracts: unlock and posting', () => {
     }
   });
 
-  it('pays at least the market share, and for crops the time their plots are tied up', () => {
+  it('pays a share of market value, plus the gap to the best long crop for cheap crops', () => {
     const s = boardFarm(100);
     const rate = plotRate(s, cat);
     // level 15: the best crop of 12 hours or more is rice, (96 - 45) / 12 coins an hour
     expect(rate).toBeCloseTo(51 / 12, 5);
+    const big = cc.slots.big;
+    // wheat: 69 h, (115 - 35) / 69 an hour, so the order makes up the rest of rice's rate over 69 hours
+    const wheat = cat.crops.wheat!;
+    const hours = wheat.growSeconds / 3600;
+    expect(unitPay({ kind: 'crop', id: 'wheat' }, cat, big, rate)).toBeCloseTo(115 * big.bonus + (rate - 80 / hours) * hours, 5);
+    // rice itself has no gap: just the market share
+    expect(unitPay({ kind: 'crop', id: 'rice' }, cat, cc.slots.daily, rate)).toBeCloseTo(96 * cc.slots.daily.bonus, 5);
     for (const slot of SLOTS) {
       const c = makeContract(s, cat, slot, t0, 7)!;
-      const floor = c.items.reduce((n, it) => n + it.need * unitValue(it, cat) * cc.slots[slot].bonus, 0);
-      const time = c.items.filter((i) => i.kind === 'crop').reduce((n, it) => n + it.need * (cat.crops[it.id]!.growSeconds / 3600) * rate * cc.slots[slot].timePay, 0);
-      expect(c.reward.coins).toBeGreaterThanOrEqual(Math.floor(floor / 10) * 10 - 10);
-      expect(c.reward.coins).toBeGreaterThanOrEqual(Math.floor(time / 10) * 10 - 10);
-      expect(unitPay({ kind: 'crop', id: 'wheat' }, cat, cc.slots[slot], rate)).toBeGreaterThan(cat.crops.wheat!.harvestCoins * cc.slots[slot].bonus - 1);
+      const pay = c.items.reduce((n, it) => n + it.need * unitPay(it, cat, cc.slots[slot], rate), 0);
+      expect(c.reward.coins).toBe(Math.max(10, Math.round(pay / 10) * 10) + (cc.slots[slot].extraCoins ?? 0));
+      expect(c.reward.coins).toBeGreaterThanOrEqual(c.items.reduce((n, it) => n + it.need * unitValue(it, cat) * cc.slots[slot].bonus, 0) - 10);
     }
   });
 
@@ -171,14 +176,14 @@ describe('County Contracts: counting', () => {
     expect(next.contracts!.slots.daily).toBeTruthy();
   });
 
-  it('pays Big order materials and cash', () => {
+  it('pays Big order materials and coins', () => {
     let s = boardFarm(10);
     s = withOrder(s, 'big', 'strawberry', 1, t0);
     s = planted(s, 0, 'strawberry', t0 + 1);
     s = run(s, { type: 'HARVEST', plotId: 'p0' }, t0 + 5 * HOUR).s;
-    const cash = s.cash;
+    const coins = s.coins;
     s = run(s, { type: 'CONTRACT_CLAIM', slot: 'big' }, t0 + 5 * HOUR).s;
-    expect(s.cash).toBe(cash + 1);
+    expect(s.coins).toBe(coins + 500);
     expect(s.inventory['mat:board']).toBe(3);
     expect(s.inventory['mat:nail']).toBe(3);
     expect(s.inventory['mat:brick']).toBe(3);
@@ -189,7 +194,7 @@ describe('County Contracts: counting', () => {
     const c: Contract = {
       id: 'big-x', slot: 'big', postedAt: t0, endsAt: t0 + 168 * HOUR,
       items: [{ kind: 'product', id: 'cow', need: 1, have: 0 }, { kind: 'good', id: 'bread', need: 2, have: 0 }],
-      reward: { coins: 100, xp: 1, cash: 0, materials: {} },
+      reward: { coins: 100, xp: 1, materials: {} },
     };
     s = { ...s, contracts: { ...s.contracts!, slots: { ...s.contracts!.slots, big: c } } };
     s = { ...s, entities: [...s.entities, { id: 'cow1', type: 'producer', defId: 'cow', x: 60, y: 0, cycleStartedAt: t0, facing: 0 }] };
@@ -234,6 +239,21 @@ describe('County Contracts: saves', () => {
     const back = migrateAndValidate(JSON.parse(JSON.stringify(makeEnvelope(s, cat.version, 2, t0))));
     expect(back.ok).toBe(true);
     if (back.ok) expect(back.envelope.state.contracts).toEqual(s.contracts);
+  });
+
+  it('format 7 trades leftover farm cash for coins, in the farm and in waiting orders', () => {
+    const s = boardFarm(20);
+    const old = JSON.parse(JSON.stringify(makeEnvelope(s, cat.version, 2, t0)));
+    old.schemaVersion = 6;
+    old.state.cash = 12;
+    old.state.contracts.slots.big.reward.cash = 1;
+    const bigCoins = s.contracts!.slots.big!.reward.coins;
+    const r = migrateAndValidate(old);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.envelope.state.coins).toBe(s.coins + 12 * CASH_TO_COINS);
+    expect('cash' in r.envelope.state).toBe(false);
+    expect(r.envelope.state.contracts!.slots.big!.reward).toEqual({ ...s.contracts!.slots.big!.reward, coins: bigCoins + CASH_TO_COINS });
   });
 
   it('rejects a damaged board', () => {

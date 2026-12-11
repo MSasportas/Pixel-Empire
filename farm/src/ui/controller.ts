@@ -73,7 +73,7 @@ export interface UiState {
   /** Seed choice for the seeder/combine is open. */
   pickingVehicleSeed: boolean;
   /** Expansion waiting for confirmation, and how it is paid. */
-  confirmExpand: 'coins' | 'cash' | null;
+  confirmExpand: 'coins' | null;
   statsOpen: boolean;
   /** Item waiting for the sell / store / remove confirmation. */
   confirmId: string | null;
@@ -232,7 +232,7 @@ export class GameController {
     const pay = this.ui.confirmExpand;
     if (!pay) return;
     this.set({ confirmExpand: null, market: null });
-    const r = await this.store.dispatch({ type: 'EXPAND', pay });
+    const r = await this.store.dispatch({ type: 'EXPAND' });
     if (r.ok) {
       this.sfx('levelUp');
       this.toast(`Your farm is now ${this.store.state.width / 4}x${this.store.state.height / 4} plots!`, 'good');
@@ -241,7 +241,7 @@ export class GameController {
       this.toast(r.message, 'error');
     }
   }
-  askExpand(pay: 'coins' | 'cash'): void {
+  askExpand(pay: 'coins' = 'coins'): void {
     this.sfx('click');
     this.set({ confirmExpand: pay });
   }

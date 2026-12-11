@@ -12,7 +12,7 @@ Timed orders that reward planning what to plant and when.
 |---|---|---|---|---|---|
 | Rush order | 8 hours | 4 hours or less (berries) | 35% | 15 XP | 2 hours |
 | Daily order | 24 hours | 8 to 12 hours | 45% (one or two crops) | 30 XP | 4 hours |
-| Big order | 7 days | 12 hours to 3.5 days, plus a slow crop when unlocked; adds animal or tree produce if you own some, and 2 goods if you have a bakery or winery | 90% (two crops) | 150 XP, 1 farm cash, 3 boards, 3 nails, 3 bricks | 24 hours |
+| Big order | 7 days | 12 hours to 3.5 days, plus a slow crop when unlocked; adds animal or tree produce if you own some, and 2 goods if you have a bakery or winery | 90% (two crops) | 150 XP, 500 coins, 3 boards, 3 nails, 3 bricks | 24 hours |
 
 - **Only crops planted after an order posts count.** That is the planning part: you choose to plant for the order.
 - Orders count **harvests and collections**. Harvests still sell or go to the restaurant exactly as before; the order pays a bonus on top. Goods are delivered from Items with the Deliver goods button.
@@ -22,11 +22,15 @@ Timed orders that reward planning what to plant and when.
 
 ## The bonus
 
-Each line pays the larger of:
-- a share of its market value (Rush 75%, Daily 60%, Big 100%), or
-- for crops, the time its plots are tied up: grow hours × what a plot earns per hour with the best crop of 12 hours or more the player has unlocked × 0.6.
+Each line pays a share of its market value (Rush 25%, Daily 20%, Big 35%). Crop lines also make up the gap to the
+player's best crop of 12 hours or more: if that crop earns more per hour than the ordered one, the order pays the
+difference for the ordered crop's grow time. So an order for a cheap old crop (wheat, eggplant) never leaves the
+player worse off than planting their best crop.
 
-The second rule was added after the economy robots showed that orders for cheap old crops (wheat, eggplant) cost a player more than a market-value bonus paid back. With it, the robot that plants for every order it can make ends up +23% on coins at day 60 and +15% at day 90 against the same robot without the board (`docs/economy/report.md`). Target was +15 to 25%.
+Tuned with the economy robots (`docs/economy/report.md`). A plain market-value bonus made chasing orders lose coins.
+With the gap rule, the robot that plants for every order it can make ends +68% on coins at day 40, +53% at day 60
+and +24% at day 90 against the same robot without the board. The lead is biggest in the first weeks after the
+board unlocks; the target was +15 to 25%.
 
 ## Where things are
 

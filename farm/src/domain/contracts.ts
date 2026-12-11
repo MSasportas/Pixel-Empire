@@ -80,11 +80,17 @@ export function plotRate(state: FarmState, catalog: Catalog): number {
   return long.length ? rate(long) : rate(unlocked);
 }
 
-/** Bonus coins one counted unit pays: a share of its market value, or for crops the time its plot is tied up. */
+/**
+ * Bonus coins one counted unit pays: a share of its market value, plus for crops whatever the plot would have earned
+ * more with the player's best long crop in the same time. So an order for a cheap crop never leaves you worse off.
+ */
 export function unitPay(item: Pick<ContractItem, 'kind' | 'id'>, catalog: Catalog, def: ContractSlotDef, rate: number): number {
   const value = unitValue(item, catalog) * def.bonus;
   const crop = item.kind === 'crop' ? catalog.crops[item.id] : undefined;
-  return crop ? Math.max(value, (crop.growSeconds / 3600) * rate * def.timePay) : value;
+  if (!crop) return value;
+  const hours = crop.growSeconds / 3600;
+  const own = (crop.harvestCoins - crop.seedCost) / hours;
+  return value + Math.max(0, rate - own) * hours * def.timePay;
 }
 
 /** Crops this slot may ask for: unlocked, and leaving time for at least two plantings. */
@@ -138,7 +144,7 @@ export function makeContract(state: FarmState, catalog: Catalog, slot: ContractS
     postedAt: now,
     endsAt: now + def.hours * H,
     items,
-    reward: { coins: Math.max(10, Math.round(pay / 10) * 10), xp: def.xp, cash: def.cash ?? 0, materials: { ...(def.materials ?? {}) } },
+    reward: { coins: Math.max(10, Math.round(pay / 10) * 10) + (def.extraCoins ?? 0), xp: def.xp, materials: { ...(def.materials ?? {}) } },
   };
 }
 

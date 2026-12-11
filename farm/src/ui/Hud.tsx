@@ -1,5 +1,5 @@
 import { levelProgress } from '../domain/levels';
-import { CashIcon, CoinIcon, GearIcon, RibbonIcon, BagIcon, StarIcon } from './icons';
+import { CoinIcon, GearIcon, RibbonIcon, BagIcon, StarIcon } from './icons';
 import { FuelPill } from './Progress';
 import { fmt, useController, useFarm } from './hooks';
 
@@ -30,10 +30,6 @@ export function Hud() {
         <div className="pill money" aria-label={`${fmt(state.coins)} coins`}>
           <CoinIcon size={30} />
           <b>{fmt(state.coins)}</b>
-        </div>
-        <div className="pill money cash" aria-label={`${fmt(state.cash)} farm cash`}>
-          <CashIcon size={30} />
-          <b>{fmt(state.cash)}</b>
         </div>
         <FuelPill />
       </div>

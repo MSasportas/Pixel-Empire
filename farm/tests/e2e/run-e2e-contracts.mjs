@@ -80,7 +80,7 @@ async function run(viewport, isMobile) {
   const now = Date.now();
   const posted = now - 60e3;
   s = await state();
-  const order = { id: 'daily-e2e', slot: 'daily', postedAt: posted, endsAt: posted + 24 * 3600e3, items: [{ kind: 'crop', id: 'rice', need: 2, have: 0 }], reward: { coins: 1230, xp: 30, cash: 0, materials: {} } };
+  const order = { id: 'daily-e2e', slot: 'daily', postedAt: posted, endsAt: posted + 24 * 3600e3, items: [{ kind: 'crop', id: 'rice', need: 2, have: 0 }], reward: { coins: 1230, xp: 30, materials: {} } };
   const plots = s.entities.filter((e) => e.type === 'plot').slice(0, 3);
   const rice = (plantedAt) => ({ cropId: 'rice', catalogVersion: 'sunny-1.1.0', plantedAt, readyAt: now - 5000, witherAt: now + 12 * 3600e3, harvestCoins: 96 });
   await patch({

@@ -24,8 +24,8 @@ export type Command =
   | { type: 'SELL'; entityId: string }
   | { type: 'STORE'; entityId: string }
   | { type: 'PLACE_STORED'; storedId: string; x: number; y: number; rot: Rotation }
-  /** Make the farm bigger: the next size, paid with coins (level gate) or cash. */
-  | { type: 'EXPAND'; pay: 'coins' | 'cash' }
+  /** Make the farm bigger: the next size, paid with coins at a level gate. */
+  | { type: 'EXPAND' }
   /** One vehicle pass over the 2x2 plots whose top-left plot starts at (x, y). */
   | { type: 'VEHICLE'; action: VehicleAction; x: number; y: number; cropId?: string }
   | { type: 'BUY_FUEL'; refillId: string }
@@ -110,8 +110,14 @@ function reward(state: FarmState, catalog: Catalog, coins: number, xp: number, e
   if (xp !== 0) events.push({ type: 'xp', amount: xp, at: { entityId }, ...flag });
   const level = levelForXp(next.xp, catalog.balance.levelThresholds);
   for (let l = state.level + 1; l <= level; l++) events.push({ type: 'levelUp', level: l });
-  if (level > state.level) next.cash = state.cash + (level - state.level) * catalog.balance.cashPerLevel;
   next.level = Math.max(state.level, level);
+  // Each new level pays a few coins (replaces the classic +1 farm cash).
+  let bonus = 0;
+  for (let l = state.level + 1; l <= level; l++) bonus += l * catalog.balance.levelUpCoinsPerLevel;
+  if (bonus > 0) {
+    next.coins += bonus;
+    events.push({ type: 'coins', amount: bonus, at: { entityId }, reward: true });
+  }
   return next;
 }
 
@@ -451,15 +457,9 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
     case 'EXPAND': {
       const next = nextExpansion(state, catalog);
       if (!next) return reject('WRONG_STATE', 'Your farm is as big as it gets for now.');
-      let s: FarmState;
-      if (cmd.pay === 'coins') {
-        if (state.level < next.level) return reject('LOCKED', `The ${next.plots}x${next.plots} farm opens at level ${next.level}.`);
-        if (state.coins < next.coins) return reject('NOT_ENOUGH_COINS', `It costs ${next.coins.toLocaleString('en-US')} coins.`);
-        s = reward(state, catalog, -next.coins, 0, 'farm', events);
-      } else {
-        if (state.cash < next.cash) return reject('NOT_ENOUGH_COINS', `It costs ${next.cash} cash.`);
-        s = { ...state, cash: state.cash - next.cash };
-      }
+      if (state.level < next.level) return reject('LOCKED', `The ${next.plots}x${next.plots} farm opens at level ${next.level}.`);
+      if (state.coins < next.coins) return reject('NOT_ENOUGH_COINS', `It costs ${next.coins.toLocaleString('en-US')} coins.`);
+      let s: FarmState = reward(state, catalog, -next.coins, 0, 'farm', events);
       // New land is added on the far sides, so nothing already placed moves (spec 10.3).
       s = { ...s, width: next.plots * 4, height: next.plots * 4 };
       events.push({ type: 'expanded', plots: next.plots });
@@ -469,8 +469,9 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
     case 'BUY_FUEL': {
       const can = bal.fuelRefills.find((f) => f.id === cmd.refillId);
       if (!can) return reject('UNKNOWN_ITEM', 'Unknown item.');
-      if (state.cash < can.cash) return reject('NOT_ENOUGH_COINS', `${can.name} costs ${can.cash} cash.`);
-      return { ok: true, state: { ...state, cash: state.cash - can.cash, inventory: { ...state.inventory, [can.id]: (state.inventory[can.id] ?? 0) + 1 } }, events };
+      if (state.coins < can.coins) return reject('NOT_ENOUGH_COINS', `${can.name} costs ${can.coins.toLocaleString('en-US')} coins.`);
+      const paid = reward(state, catalog, -can.coins, 0, 'farm', events);
+      return { ok: true, state: { ...paid, inventory: { ...state.inventory, [can.id]: (state.inventory[can.id] ?? 0) + 1 } }, events };
     }
 
     case 'USE_FUEL': {
@@ -675,7 +676,6 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       let s: FarmState = {
         ...state,
         inventory: inv,
-        cash: state.cash + c.reward.cash,
         stats: { ...state.stats, contracts_done: (state.stats.contracts_done ?? 0) + 1 },
         contracts: { ...board, slots: { ...board.slots, [cmd.slot]: null }, nextAt },
       };

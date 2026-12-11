@@ -208,7 +208,6 @@ export const classicCatalog: Catalog = {
   version: CATALOG_VERSION,
   balance: {
     startingCoins: 200,
-    startingCash: 5,
     plowCost: 15,
     plowXp: 1,
     witherBase: 2,
@@ -216,21 +215,21 @@ export const classicCatalog: Catalog = {
     stageThresholds: [0.15, 0.4, 0.75],
     dailyHelpCoins: 100,
     levelThresholds: levelThresholds(),
-    cashPerLevel: 1,
-    // Spec 10.3. Coin prices from the spec; level gates (R) replace the neighbour counts (CLAUDE.md).
+    levelUpCoinsPerLevel: 50,
+    // Spec 10.3. Coin prices from the spec; level gates (R) replace the neighbour counts (CLAUDE.md). Coins only (owner).
     expansions: [
-      { plots: 14, coins: 10000, level: 7, cash: 20 },
-      { plots: 16, coins: 25000, level: 14, cash: 20 },
-      { plots: 18, coins: 50000, level: 20, cash: 20 },
-      { plots: 20, coins: 75000, level: 26, cash: 20 },
-      { plots: 22, coins: 250000, level: 32, cash: 20 },
-      { plots: 24, coins: 500000, level: 38, cash: 20 },
+      { plots: 14, coins: 10000, level: 7 },
+      { plots: 16, coins: 25000, level: 14 },
+      { plots: 18, coins: 50000, level: 20 },
+      { plots: 20, coins: 75000, level: 26 },
+      { plots: 22, coins: 250000, level: 32 },
+      { plots: 24, coins: 500000, level: 38 },
     ],
     fuel: { capacity: 150, rechargeSeconds: 300, firstFill: 150 },
     fuelRefills: [
-      { id: 'fuel_25', name: 'Small Fuel Can', fuel: 25, cash: 1 },
-      { id: 'fuel_50', name: 'Fuel Can', fuel: 50, cash: 2 },
-      { id: 'fuel_150', name: 'Fuel Barrel', fuel: 150, cash: 5 },
+      { id: 'fuel_25', name: 'Small Fuel Can', fuel: 25, coins: 500 },
+      { id: 'fuel_50', name: 'Fuel Can', fuel: 50, coins: 900 },
+      { id: 'fuel_150', name: 'Fuel Barrel', fuel: 150, coins: 2500 },
     ],
     mastery: {
       unlockLevel: 10,
@@ -278,9 +277,9 @@ export const classicCatalog: Catalog = {
       goodsNeed: 2,
       refMinGrowHours: 12,
       slots: {
-        rush: { hours: 8, maxGrowHours: 4, minGrowHours: 0, cooldownHours: 2, share: 0.35, bonus: 0.75, timePay: 0.6, xp: 15 },
-        daily: { hours: 24, maxGrowHours: 12, minGrowHours: 8, cooldownHours: 4, share: 0.45, bonus: 0.6, timePay: 0.6, xp: 30 },
-        big: { hours: 168, maxGrowHours: 84, minGrowHours: 12, cooldownHours: 24, share: 0.9, bonus: 1, timePay: 0.6, xp: 150, cash: 1, materials: { board: 3, nail: 3, brick: 3 } },
+        rush: { hours: 8, maxGrowHours: 4, minGrowHours: 0, cooldownHours: 2, share: 0.35, bonus: 0.25, timePay: 1, xp: 15 },
+        daily: { hours: 24, maxGrowHours: 12, minGrowHours: 8, cooldownHours: 4, share: 0.45, bonus: 0.2, timePay: 1, xp: 30 },
+        big: { hours: 168, maxGrowHours: 84, minGrowHours: 12, cooldownHours: 24, share: 0.9, bonus: 0.35, timePay: 1, xp: 150, extraCoins: 500, materials: { board: 3, nail: 3, brick: 3 } },
       },
     },
   },

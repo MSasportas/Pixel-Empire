@@ -1,6 +1,6 @@
 import type { FarmState } from '../domain/state';
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /** One versioned save per farm. Saved whole and atomically after every successful change. */
 export interface SaveEnvelope {
@@ -23,10 +23,10 @@ const isCounts = (v: unknown): boolean => isObj(v) && Object.values(v).every((n)
 function validateState(s: unknown): string | null {
   if (!isObj(s)) return 'state is missing';
   if (typeof s.farmId !== 'string' || !s.farmId) return 'state.farmId is missing';
-  for (const k of ['width', 'height', 'coins', 'cash', 'xp', 'level', 'nextEntityNumber', 'createdAt'] as const) {
+  for (const k of ['width', 'height', 'coins', 'xp', 'level', 'nextEntityNumber', 'createdAt'] as const) {
     if (!isInt(s[k])) return `state.${k} must be a whole number`;
   }
-  if ((s.coins as number) < 0 || (s.cash as number) < 0 || (s.xp as number) < 0) return 'balances cannot be negative';
+  if ((s.coins as number) < 0 || (s.xp as number) < 0) return 'balances cannot be negative';
   if (!Array.isArray(s.entities)) return 'state.entities must be a list';
   const ids = new Set<string>();
   for (const e of s.entities as unknown[]) {
@@ -124,7 +124,30 @@ const migrations: Record<number, (raw: Record<string, unknown>) => Record<string
     const state = isObj(raw.state) ? raw.state : {};
     return { ...raw, state: { ...state, contracts: isObj(state.contracts) ? state.contracts : null } };
   },
+  // 7: coins only (owner, 2026-12-11). Farm cash is gone: each cash left becomes CASH_TO_COINS coins, and an order
+  // that would have paid cash pays those coins instead.
+  6: (raw) => {
+    const state = isObj(raw.state) ? raw.state : {};
+    const { cash, ...rest } = state;
+    const left = isInt(cash) && cash > 0 ? cash : 0;
+    const coins = (isInt(rest.coins) ? rest.coins : 0) + left * CASH_TO_COINS;
+    let contracts = rest.contracts;
+    if (isObj(contracts) && isObj(contracts.slots)) {
+      const slots: Record<string, unknown> = {};
+      for (const [k, c] of Object.entries(contracts.slots)) {
+        if (isObj(c) && isObj(c.reward)) {
+          const { cash: rc, ...r } = c.reward;
+          slots[k] = { ...c, reward: { ...r, coins: (isInt(r.coins) ? r.coins : 0) + (isInt(rc) && rc > 0 ? rc * CASH_TO_COINS : 0) } };
+        } else slots[k] = c;
+      }
+      contracts = { ...contracts, slots };
+    }
+    return { ...raw, state: { ...rest, coins, contracts } };
+  },
 };
+
+/** Coins given for each farm cash an older save still held (save format 7). */
+export const CASH_TO_COINS = 500;
 
 export function migrateAndValidate(raw: unknown): ValidationResult {
   if (!isObj(raw)) return { ok: false, error: 'This is not a farm save.' };

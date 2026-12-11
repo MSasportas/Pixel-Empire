@@ -1,6 +1,6 @@
 import { AtlasThumb } from './AtlasThumb';
-import { StarIcon } from './icons';
-import { useController, useUi } from './hooks';
+import { CoinIcon, StarIcon } from './icons';
+import { fmt, useController, useUi } from './hooks';
 
 /** Celebration window for a new level, listing what it unlocks. */
 export function LevelUp() {
@@ -19,6 +19,7 @@ export function LevelUp() {
       <div className="modal levelup" role="dialog" aria-modal="true" aria-label={`Level ${level}`}>
         <div className="lv-star"><StarIcon size={110} /><b>{level}</b></div>
         <h2>Level {level}!</h2>
+        <p className="lv-coins"><CoinIcon size={20} /> +{fmt(level * cat.balance.levelUpCoinsPerLevel)} coins</p>
         {level === cat.balance.farmBiz.unlockLevel && (
           <div className="biz-unlock">
             <AtlasThumb frame="building.farm_stand" size={84} alt="" />

@@ -33,32 +33,42 @@ const allRibbons = Object.fromEntries(cat.balance.ribbons.map((r) => [r.id, 4]))
 const empty = (): FarmState => ({ ...createStarterFarm('home', t0, cat), entities: [], achievements: { ...allRibbons } });
 
 describe('B4: expansions', () => {
-  it('buys the next size in order, with coins at the level gate or with cash', () => {
+  it('buys the next size in order, with coins at the level gate', () => {
     let s = at(empty(), 30000, 6);
-    expect(fail(s, { type: 'EXPAND', pay: 'coins' })).toBe('LOCKED');
+    expect(fail(s, { type: 'EXPAND' })).toBe('LOCKED');
     s = at(s, 30000, 7);
-    s = run(s, { type: 'EXPAND', pay: 'coins' });
+    s = run(s, { type: 'EXPAND' });
     expect([s.width, s.height, s.coins]).toEqual([56, 56, 20000]);
-    expect(fail(s, { type: 'EXPAND', pay: 'coins' })).toBe('LOCKED'); // 16x16 needs level 14
-    expect(fail(s, { type: 'EXPAND', pay: 'cash' })).toBe('NOT_ENOUGH_COINS'); // 5 cash
-    s = run({ ...s, cash: 25 }, { type: 'EXPAND', pay: 'cash' });
-    expect([s.width, s.cash]).toEqual([64, 5]);
+    expect(fail(s, { type: 'EXPAND' })).toBe('LOCKED'); // 16x16 needs level 14
+    s = at(s, 20000, 14);
+    expect(fail(s, { type: 'EXPAND' })).toBe('NOT_ENOUGH_COINS'); // 25,000 coins
+    s = run(at(s, 26000, 14), { type: 'EXPAND' });
+    expect([s.width, s.coins]).toEqual([64, 1000]);
   });
 
   it('keeps everything where it was and lets new land be used', () => {
     let s = at({ ...createStarterFarm('home', t0, cat), achievements: { ...allRibbons } }, 20000, 7);
     const before = s.entities.map((e) => [e.id, e.x, e.y]);
     expect(fail(s, { type: 'PLOW', x: 48, y: 0 })).toBe('OUT_OF_BOUNDS');
-    s = run(s, { type: 'EXPAND', pay: 'coins' });
+    s = run(s, { type: 'EXPAND' });
     expect(s.entities.map((e) => [e.id, e.x, e.y])).toEqual(before);
     expect(fail(s, { type: 'PLOW', x: 48, y: 0 })).toBeNull();
   });
 
-  it('gives one cash per level gained', () => {
+  it('pays coins for each level gained (50 x the new level), and there is no farm cash', () => {
     const s = at(empty(), 1000, 1);
     const r = run({ ...s, xp: xpFor(2) - 1 }, { type: 'PLOW', x: 0, y: 0 });
     expect(r.level).toBe(2);
-    expect(r.cash).toBe(6);
+    expect(r.coins).toBe(1000 - cat.balance.plowCost + 100);
+    expect('cash' in r).toBe(false);
+  });
+
+  it('sells fuel cans for coins', () => {
+    const s = at(empty(), 1000, 12);
+    const r = run(s, { type: 'BUY_FUEL', refillId: 'fuel_25' });
+    expect(r.coins).toBe(500);
+    expect(r.inventory.fuel_25).toBe(1);
+    expect(fail(at(empty(), 400, 12), { type: 'BUY_FUEL', refillId: 'fuel_25' })).toBe('NOT_ENOUGH_COINS');
   });
 });
 

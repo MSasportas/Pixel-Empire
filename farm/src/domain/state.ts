@@ -74,7 +74,6 @@ export interface FarmState {
   width: number;
   height: number;
   coins: number;
-  cash: number;
   xp: number;
   level: number;
   entities: Entity[];
@@ -147,7 +146,7 @@ export interface Contract {
   postedAt: number;
   endsAt: number;
   items: ContractItem[];
-  reward: { coins: number; xp: number; cash: number; materials: Record<string, number> };
+  reward: { coins: number; xp: number; materials: Record<string, number> };
 }
 
 export interface ContractBoard {

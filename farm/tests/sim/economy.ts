@@ -51,7 +51,7 @@ export const SCENARIOS: Scenario[] = [
 ];
 
 export interface DayRow {
-  day: number; coins: number; cash: number; xp: number; level: number; plots: number; planted: number;
+  day: number; coins: number; xp: number; level: number; plots: number; planted: number;
   unlocked: number; witherLosses: number; expansions: number; expandEligible: boolean; assets: number;
   helpClaims: number; ribbons: number; farmCoins: number; spent: number; contractCoins: number; contractsDone: number; contractsMissed: number; masteryStars: number; landPlots: number; vehicles: number; fuel: number; vehiclePasses: number;
 }
@@ -128,7 +128,7 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
     work(now, 'plow', 'tractor', (p) => { const ph = plotPhase(p, now); return ph === 'withered' || ph === 'fallow'; }, (p) => ({ type: 'REPLOW', plotId: p.id }));
     // land first: expansions are the main long-term goal
     const next = nextExpansion(s, cat);
-    if (next && s.level >= next.level && s.coins >= next.coins + 2000 && act({ type: 'EXPAND', pay: 'coins' }, now)) expansions++;
+    if (next && s.level >= next.level && s.coins >= next.coins + 2000 && act({ type: 'EXPAND' }, now)) expansions++;
     // vehicles once they unlock (one each, when the coins are spare)
     for (const v of ['tractor', 'seeder', 'harvester']) {
       const d = cat.objects[v]!;
@@ -166,7 +166,7 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
     const plots = s.entities.filter((e): e is PlotEntity => e.type === 'plot');
     const next = nextExpansion(s, cat);
     rows.push({
-      day: day + 1, coins: s.coins, cash: s.cash, xp: s.xp, level: s.level, plots: plots.length,
+      day: day + 1, coins: s.coins, xp: s.xp, level: s.level, plots: plots.length,
       planted: plots.filter((p) => p.crop && plotPhase(p, end) !== 'withered').length,
       unlocked: [...Object.values(cat.crops), ...Object.values(cat.producers), ...Object.values(cat.objects)].filter((d) => d.level !== null && d.level <= s.level).length,
       witherLosses, expansions, expandEligible: !!next && s.level >= next.level && s.coins >= next.coins,
