@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { classicCatalog } from './catalog/catalog';
+import { raidCatalog } from './catalog/catalog';
 import { createReferenceFarm, createShowcaseFarm, createStarterFarm } from './application/farms';
 import { GameStore } from './application/store';
 import { systemClock, type Clock } from './domain/clock';
@@ -80,10 +80,10 @@ async function boot(): Promise<void> {
       ?? (import.meta.env.VITE_DEFAULT_FARM as string | undefined) ?? 'home';
     const farmId = farmWord === 'reference' || farmWord === 'showcase' ? farmWord : 'home';
     const create = farmId === 'reference'
-      ? (id: string, now: number) => createReferenceFarm(id, now, classicCatalog)
+      ? (id: string, now: number) => createReferenceFarm(id, now, raidCatalog)
       : farmId === 'showcase'
-        ? (id: string, now: number) => createShowcaseFarm(id, now, classicCatalog)
-        : (id: string, now: number) => createStarterFarm(id, now, classicCatalog);
+        ? (id: string, now: number) => createShowcaseFarm(id, now, raidCatalog)
+        : (id: string, now: number) => createStarterFarm(id, now, raidCatalog);
     const artSet = query.get('art') === 'classic' || words.has('classic') ? 'classic' : 'lowpoly';
 
     const [writer, manifest] = await Promise.all([
@@ -98,7 +98,7 @@ async function boot(): Promise<void> {
     const clock: Clock = import.meta.env.MODE === 'e2e'
       ? { now: () => Date.now() + ((window as unknown as { __clockOffset?: number }).__clockOffset ?? 0) }
       : systemClock;
-    const store = await GameStore.open(repo, classicCatalog, clock, farmId, create, !writer);
+    const store = await GameStore.open(repo, raidCatalog, clock, farmId, create, !writer);
 
     let channel: BroadcastChannel | null = null;
     try {

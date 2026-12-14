@@ -1,19 +1,18 @@
-import type { PlotPhase } from '../domain/crops';
+/** What a tutorial step points at: one of the raid loop's own buildings. */
+export type TutorialTarget = 'silo' | 'barn' | 'haystack';
 
 export interface TutorialStep {
   title: string;
   text: string;
-  /** Which plot the arrow points at. */
-  target?: PlotPhase;
-  /** What finishes the step: a command type, looking at a growing crop, or the Next button. */
-  doneBy: 'HARVEST' | 'REPLOW' | 'PLANT' | 'INSPECT' | 'NEXT';
+  target?: TutorialTarget;
+  /** What finishes the step: opening that building's window, opening Edit farm, or the Next button. */
+  doneBy: 'OPEN_SILO' | 'OPEN_BARN' | 'OPEN_STACK' | 'EDIT' | 'NEXT';
 }
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
-  { title: 'Welcome to your farm!', text: 'Some strawberries are ripe. Click a ripe plot to harvest it.', target: 'ripe', doneBy: 'HARVEST' },
-  { title: 'Plow the land', text: 'Pick the Plow from the tools, then click the empty plot to plow it again. Plowing costs 15 coins.', target: 'fallow', doneBy: 'REPLOW' },
-  { title: 'Plant seeds', text: 'Click a plowed plot, then choose Strawberries in the market. You pay when the seeds go in.', target: 'plowed', doneBy: 'PLANT' },
-  { title: 'Real time', text: 'Crops grow in real time, even when the game is closed. Point at (or tap) a growing crop to see how long is left.', target: 'growing', doneBy: 'INSPECT' },
-  { title: 'Your farm strip', text: 'Down here is your farm card. Visiting neighbours will come in a later version.', doneBy: 'NEXT' },
-  { title: "You're a farmer now!", text: 'Harvest before crops wither, plant more, and earn coins to grow your farm. Have fun!', doneBy: 'NEXT' },
+  { title: 'Welcome to your farm!', text: 'Your fields grow food every minute, even when the game is closed. It all goes into the Feed Silo. Tap the silo to look inside.', target: 'silo', doneBy: 'OPEN_SILO' },
+  { title: 'Your animal army', text: 'Your animals live in the Red Barn and eat from the silo. Each animal eats its own crop, and hungry animals can’t raid. Tap the barn.', target: 'barn', doneBy: 'OPEN_BARN' },
+  { title: 'Hide your needles', text: 'Raiders will hunt for the needles hidden in your haystacks. Hay fields make the stacks bigger. Tap a haystack.', target: 'haystack', doneBy: 'OPEN_STACK' },
+  { title: 'Make it yours', text: 'Press Edit farm, then drag anything to a new spot. Press Save when you like it.', doneBy: 'EDIT' },
+  { title: 'Raids are coming!', text: 'Raiding other farms comes next. For now: grow fields, fill your barn and build up your haystacks. Have fun!', doneBy: 'NEXT' },
 ];

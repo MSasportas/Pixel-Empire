@@ -2,16 +2,13 @@ import Phaser from 'phaser';
 import type { GameEvent } from '../application/commands';
 import type { GameStore } from '../application/store';
 import { footprintOf } from '../application/world';
-import { cropStage, plotPhase, witherWarning } from '../domain/crops';
+import { fedCount } from '../domain/economy';
 import type { Rect } from '../domain/footprint';
 import { depthOf, gridToWorld, worldToCell } from '../domain/iso';
-import { producerIsReady } from '../domain/producers';
-import { pendingCoins } from '../domain/kitchen';
 import type { Entity, FarmState } from '../domain/state';
-import type { GameController, WorkKind } from '../ui/controller';
+import { BUBBLE_COINS, type GameController, type WorkKind } from '../ui/controller';
 import { turnedFrame, type SpriteManifest } from './manifest';
 
-const STAGE_NAMES = ['seeded', 'early', 'mid', 'late', 'ripe', 'withered'] as const;
 const ATLAS = 'farm';
 const MIN_ZOOM = 0.35;
 const MAX_ZOOM = 2;
@@ -37,9 +34,6 @@ export interface SceneDeps {
   dpr: number;
 }
 
-/** How long a finger rests before a drag farms instead of moving the camera. */
-const HOLD_MS = 260;
-
 export class FarmScene extends Phaser.Scene {
   private deps!: SceneDeps;
   private views = new Map<string, EntityView>();
@@ -55,11 +49,10 @@ export class FarmScene extends Phaser.Scene {
   private dragStart: { x: number; y: number; scrollX: number; scrollY: number } | null = null;
   private dragged = false;
   private pinch: { dist: number; zoom: number } | null = null;
-  /** Press-and-hold timer that turns a held finger into a farming swipe. */
-  private holdTimer: Phaser.Time.TimerEvent | null = null;
-  /** The farming swipe in progress: last screen point and cell it touched, and whether it did anything. */
-  private painting: { x: number; y: number; cell: string; did: boolean } | null = null;
+  /** Edit farm: the finger came down on this item, so a drag moves it instead of the camera. */
+  private grabbing = false;
   private unsubs: (() => void)[] = [];
+  private wasEditing = false;
 
   constructor() {
     super('farm');
@@ -89,7 +82,7 @@ export class FarmScene extends Phaser.Scene {
     this.queuedGfx = this.add.graphics().setDepth(DEPTH_GHOST + 1);
     this.avatarPos = { x: store.state.avatar.x + 0.5, y: store.state.avatar.y + 0.5 };
     controller.actor = { walkTo: (r) => this.walkTo(r), work: (k, r) => this.work(k, r) };
-    this.syncEntities(store.state);
+    this.syncEntities();
     this.fit();
 
     controller.camera = {
@@ -106,16 +99,20 @@ export class FarmScene extends Phaser.Scene {
     this.unsubs.push(store.subscribe((snap) => {
       // Buying land makes the farm bigger: redraw the ground and let the camera reach the new edges.
       if (`${snap.state.width}x${snap.state.height}` !== this.groundSize) { this.drawGround(snap.state); this.clampCamera(); }
-      this.syncEntities(snap.state);
+      this.syncEntities();
     }));
     this.unsubs.push(store.onEvents((events) => this.playEvents(events)));
-    this.unsubs.push(controller.subscribe(() => this.refreshGhost()));
+    this.unsubs.push(controller.subscribe(() => {
+      if (controller.state.edit || this.wasEditing) this.syncEntities();
+      this.wasEditing = !!controller.state.edit;
+      this.refreshGhost();
+    }));
     this.events.once('shutdown', () => this.unsubs.forEach((u) => u()));
 
     // Idle animations (grazing cows, pecking hens): purely visual, frame chosen from the clock.
     this.time.addEvent({ delay: 100, loop: true, callback: () => this.animate() });
-    // Growth stages are derived from timestamps; re-check them once a second.
-    this.time.addEvent({ delay: 1000, loop: true, callback: () => this.syncEntities(store.state) });
+    // Haystacks grow and the silo's coin bubble fills from timestamps; re-check them once a second.
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => this.syncEntities() });
     this.bindInput();
     if (import.meta.env.MODE === 'e2e') {
       // Test-only hook: where a grid point is on screen, in CSS pixels.
@@ -123,8 +120,9 @@ export class FarmScene extends Phaser.Scene {
         // Test-only: change the farm directly (e.g. give coins) through the normal save path.
         patch: (p: Partial<FarmState>) => store.replaceFarm({ ...store.state, ...p }),
         state: () => store.state,
-        // Test-only: resolves once the farmer has done every queued job.
-        idle: () => controller.idle(),
+        // Test-only: the farm as it is this second (fields and silo worked out).
+        live: () => controller.live(),
+        idle: () => Promise.resolve(),
         toScreen: (gx: number, gy: number) => {
           const w = gridToWorld(gx, gy);
           const cam = this.cameras.main;
@@ -161,45 +159,25 @@ export class FarmScene extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ entities
-  private frameFor(e: Entity, now: number): { ground?: string; upright?: string; ready?: boolean; flip?: boolean; warn?: boolean; badge?: string } {
+  private frameFor(e: Entity, s: FarmState): { ground?: string; upright?: string; ready?: boolean; flip?: boolean; warn?: boolean; badge?: string } {
     const { catalog } = this.deps.store;
-    if (e.type === 'plot') {
-      const ph = plotPhase(e, now);
-      const ground = ph === 'withered' ? 'plot.withered' : ph === 'fallow' ? 'plot.fallow' : 'plot.plowed';
-      if (!e.crop) return { ground };
-      const def = catalog.crops[e.crop.cropId];
-      const stage = cropStage(e.crop, now, catalog.balance.stageThresholds);
-      const art = def ? def.art : `crop.${e.crop.cropId}`;
-      return { ground, upright: `${art}.${STAGE_NAMES[stage]}`, warn: ph === 'ripe' && witherWarning(e.crop, now) };
-    }
-    if (e.type === 'producer') {
-      const def = catalog.producers[e.defId];
-      const ready = !!def && producerIsReady(e, def, now);
-      if (def?.kind === 'tree') return { upright: `${def.art}.${ready ? 'ready' : 'growing'}`, ready };
-      return { upright: def?.art ?? 'animal.cow', ready, flip: e.facing === 1 };
+    const c = this.deps.controller;
+    if (e.type === 'field') {
+      const def = catalog.fields[e.cropId];
+      const frame = def ? `${def.art}.ripe` : 'crop.wheat.ripe';
+      return { ground: 'plot.plowed', upright: this.deps.manifest.sprites[frame] ? frame : 'crop.wheat.ripe' };
     }
     const def = catalog.objects[e.defId];
-    const art = this.deps.controller.artFor(e, e.rot) ?? { frame: 'decor.hay_bale', flip: false };
+    const art = c.artFor(e, e.rot) ?? { frame: 'decor.hay_bale', flip: false };
     if (def?.layer === 'ground') return { ground: art.frame, flip: art.flip };
-    // Unfinished buildings show their building site (spec 9.4).
-    if (e.build && def && this.deps.manifest.sprites[`${def.art}.foundation`]) return { upright: `${def.art}.foundation`, flip: art.flip };
-    // Restaurant: a gold coin bubble once it has coins to collect.
-    if (def?.restaurantTier !== undefined) {
-      const biz = this.deps.store.state.farmBiz;
-      const coins = biz ? pendingCoins(biz, catalog.balance.farmBiz, now) : 0;
-      return { upright: art.frame, flip: art.flip, ready: coins >= catalog.balance.farmBiz.bubbleCoins, badge: 'fx.coinbubble' };
+    // Feed Silo: a gold coin bubble once spilled-over crops have earned coins.
+    if (def?.role === 'silo') return { upright: art.frame, flip: art.flip, ready: s.silo.bank >= BUBBLE_COINS, badge: 'fx.coinbubble' };
+    // Red Barn: a warning sign when some animals are going hungry.
+    if (def?.role === 'barn') {
+      const hungry = Object.entries(s.army).some(([id, n]) => n > 0 && fedCount(s, catalog, id) < n);
+      return { upright: art.frame, flip: art.flip, warn: hungry };
     }
-    // County Board: a gold coin bubble when a filled order waits to be claimed.
-    if (def?.contractBoard) {
-      const slots = this.deps.store.state.contracts?.slots;
-      const ready = !!slots && Object.values(slots).some((o) => !!o && o.items.every((it) => it.have >= it.need));
-      return { upright: art.frame, flip: art.flip, ready, badge: 'fx.coinbubble' };
-    }
-    // Housing with something ready, or a finished crafting job, gets the ready badge.
-    const ready = !e.build && (
-      (!!def?.housing && (e.occupants ?? []).some((o) => { const d = catalog.producers[o.defId]; return !!d && producerIsReady(o, d, now); }))
-      || (!!e.craft && now >= e.craft.readyAt));
-    return { upright: art.frame, flip: art.flip, ready };
+    return { upright: art.frame, flip: art.flip };
   }
 
   /** Put a picture on its footprint. Mirrored pictures keep the same front corner. */
@@ -215,13 +193,17 @@ export class FarmScene extends Phaser.Scene {
     this.placeAt(img, frame, footprintOf(e, this.deps.store.catalog), flip);
   }
 
-  private syncEntities(s: FarmState): void {
-    const now = this.deps.store.clock.now();
+  private syncEntities(): void {
+    const s = this.deps.controller.displayState();
+    const editing = !!this.deps.controller.state.edit;
+    const problems = editing ? this.deps.controller.editProblems() : new Set<string>();
     const seen = new Set<string>();
     for (const e of s.entities) {
       seen.add(e.id);
-      const f = this.frameFor(e, now);
-      const look = `${f.ground}|${f.upright}|${f.ready}|${f.flip}|${f.warn}`;
+      const f = this.frameFor(e, s);
+      const bad = problems.has(e.id);
+      const rot = e.type === 'object' ? e.rot : 0;
+      const look = `${f.ground}|${f.upright}|${f.ready}|${f.flip}|${f.warn}|${e.x},${e.y},${rot}|${bad}`;
       let v = this.views.get(e.id);
       if (v && v.look === look) continue;
       if (!v) {
@@ -237,6 +219,8 @@ export class FarmScene extends Phaser.Scene {
           if (e.type === 'object') v.ground.setData('entityId', e.id);
         }
         this.place(v.ground, f.ground, e, !!f.flip && !f.upright);
+        if (bad) v.ground.setTint(0xff8a7a);
+        else v.ground.clearTint();
         v.ground.setDepth(DEPTH_GROUND + depthOf(fp.x, fp.y, fp.w, fp.h) * 1e-4);
       } else if (v.ground) {
         v.ground.destroy();
@@ -245,11 +229,13 @@ export class FarmScene extends Phaser.Scene {
       if (f.upright) {
         if (!v.upright) {
           v.upright = this.add.image(0, 0, ATLAS, f.upright);
-          if (e.type !== 'plot') v.upright.setInteractive({ pixelPerfect: true, alphaTolerance: 40, useHandCursor: false });
+          if (e.type !== 'field') v.upright.setInteractive({ pixelPerfect: true, alphaTolerance: 40, useHandCursor: false });
           v.upright.setData('entityId', e.id);
         }
         this.place(v.upright, f.upright, e, !!f.flip);
         v.upright.setDepth(depth);
+        if (bad) v.upright.setTint(0xff8a7a);
+        else v.upright.clearTint();
         const turned = turnedFrame(this.deps.manifest, f.upright, !!f.flip);
         v.anim = this.deps.manifest.sprites[turned.frame]?.anim
           ? { base: f.upright, flip: !!f.flip, fp, phase: (Number(e.id.slice(1)) * 7919) % 9973, shown: turned.frame }
@@ -258,16 +244,21 @@ export class FarmScene extends Phaser.Scene {
         v.upright.destroy();
         v.upright = undefined;
       }
-      if ((f.ready || f.warn) && v.upright) {
-        const top = f.warn ? { x: gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2).x, y: gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2).y - 16 } : v.upright.getTopCenter();
+      if ((f.ready || f.warn) && v.upright && !editing) {
+        const top = v.upright.getTopCenter();
         const badgeFrame = f.warn ? 'fx.warn' : (f.badge ?? 'fx.ready');
+        if (v.badge && (v.badge.getData('at') as string | undefined) !== `${top.x},${top.y}`) {
+          (v.badge.getData('tween') as Phaser.Tweens.Tween | undefined)?.remove();
+          v.badge.destroy();
+          v.badge = undefined;
+        }
         if (v.badge && v.badge.frame.name !== badgeFrame) {
           (v.badge.getData('tween') as Phaser.Tweens.Tween | undefined)?.remove();
           v.badge.destroy();
           v.badge = undefined;
         }
         v.badge ??= this.add.image(0, 0, ATLAS, badgeFrame).setScale(f.warn ? 0.45 : f.badge ? 0.5 : 0.36).setAlpha(0.95).setDepth(DEPTH_FX - 1);
-        v.badge.setPosition(top.x ?? 0, (top.y ?? 0) + 2);
+        v.badge.setPosition(top.x ?? 0, (top.y ?? 0) + 2).setData('at', `${top.x},${top.y}`);
         if (!this.deps.store.state.settings.reducedMotion && !v.badge.getData('tween')) {
           v.badge.setData('tween', this.tweens.add({ targets: v.badge, y: (top.y ?? 0) - 2, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' }));
         }
@@ -397,7 +388,6 @@ export class FarmScene extends Phaser.Scene {
   private playEvents(events: GameEvent[]): void {
     let offset = 0;
     for (const ev of events) {
-      if (ev.type === 'vehicle') { this.driveVehicle(ev); continue; }
       if (ev.type === 'removed' || ev.type === 'placed') {
         const at = ev.type === 'removed' ? ev.at : (() => {
           const e = this.deps.store.state.entities.find((x) => x.id === ev.entityId);
@@ -411,18 +401,9 @@ export class FarmScene extends Phaser.Scene {
         if (ev.type === 'removed' && ev.coins > 0) this.floatLabel(p.x, p.y - 18, 'fx.coin', `+${ev.coins}`, '#ffe27a');
         continue;
       }
-      if (ev.type === 'stocked') {
-        // A crate of the crop floats up with where it went.
-        const plot = this.deps.store.state.entities.find((x) => x.id === ev.entityId);
-        if (!plot) continue;
-        const fp = footprintOf(plot, this.deps.store.catalog);
-        const p = gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2);
-        this.floatLabel(p.x, p.y - 18 - offset, `icon.bushel.${ev.cropId}`, 'Restaurant', '#ffe27a', 0.22);
-        offset += 12;
-        continue;
-      }
       if (ev.type !== 'coins' && ev.type !== 'xp') continue;
-      const e = this.deps.store.state.entities.find((x) => x.id === ev.at.entityId);
+      const id = ev.at.entityId;
+      const e = id === 'barn' || id === 'silo' ? this.deps.controller.roleEntity(id) : this.deps.store.state.entities.find((x) => x.id === id);
       if (!e) continue;
       const fp = footprintOf(e, this.deps.store.catalog);
       const p = gridToWorld(fp.x + fp.w / 2, fp.y + fp.h / 2);
@@ -436,25 +417,6 @@ export class FarmScene extends Phaser.Scene {
       const rm = this.deps.store.state.settings.reducedMotion;
       this.tweens.add({ targets: c, y: c.y - (rm ? 0 : 22), alpha: { from: 1, to: 0 }, duration: 900, delay: 150, ease: 'Cubic.out', onComplete: () => c.destroy() });
     }
-  }
-
-  /** A vehicle drives over the plots it just worked, leaving dust behind. */
-  private driveVehicle(ev: Extract<GameEvent, { type: 'vehicle' }>): void {
-    const s = this.deps.store.state;
-    const cat = this.deps.store.catalog;
-    const def = Object.values(cat.objects).find((o) => o.vehicleAction === ev.action);
-    const stops = ev.done
-      .map((id) => s.entities.find((e) => e.id === id))
-      .filter((e): e is Entity => !!e)
-      .map((e) => { const r = footprintOf(e, cat); return gridToWorld(r.x + r.w / 2, r.y + r.h / 2); });
-    if (!def || !stops.length) return;
-    const rm = s.settings.reducedMotion;
-    const first = stops[0]!;
-    const img = this.add.image(first.x, first.y, ATLAS, `vehicle.${def.id}`).setOrigin(0.5, 0.8).setScale(0.8).setDepth(DEPTH_FX - 1);
-    if (rm) { this.tweens.add({ targets: img, alpha: 0, delay: 500, duration: 300, onComplete: () => img.destroy() }); return; }
-    const chain = stops.slice(1).map((p) => ({ x: p.x, y: p.y, duration: 260, ease: 'Sine.inOut', onStart: () => img.setFlipX(p.x < img.x), onComplete: () => this.puff(p.x, p.y) }));
-    this.puff(first.x, first.y);
-    this.tweens.chain({ targets: img, tweens: [...chain, { alpha: 0, duration: 250, delay: 150 }], onComplete: () => img.destroy() });
   }
 
   private puff(x: number, y: number): void {
@@ -525,11 +487,8 @@ export class FarmScene extends Phaser.Scene {
   private pickAt(pointer: Phaser.Input.Pointer): { cell: { x: number; y: number }; entityId: string | null } {
     const wp = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const cell = worldToCell(wp.x, wp.y);
-    const s = this.deps.store.state;
-    // Ground targets first when planting or plowing (spec 4.3); tall sprites first otherwise.
-    const preferGround = this.deps.controller.state.tool !== 'multi';
+    const s = this.deps.controller.displayState();
     const groundId = this.groundEntityAt(cell.x, cell.y, s);
-    if (preferGround && groundId) return { cell, entityId: groundId };
     const hits = this.input.hitTestPointer(pointer) as Phaser.GameObjects.GameObject[];
     const top = hits
       .filter((g) => g.getData('entityId'))
@@ -548,72 +507,28 @@ export class FarmScene extends Phaser.Scene {
     return null;
   }
 
-  private cancelHold(): void {
-    this.holdTimer?.remove(false);
-    this.holdTimer = null;
-  }
-
-  /** A held finger (or Shift+drag with a mouse) becomes a farming swipe. */
-  private startPaint(p: Phaser.Input.Pointer): void {
-    this.cancelHold();
-    if (!p.isDown || this.dragged || this.pinch || !this.deps.controller.canPaint()) return;
-    this.painting = { x: p.x, y: p.y, cell: '', did: false };
-    this.deps.controller.beginPaint();
-    try { navigator.vibrate?.(15); } catch { /* not every phone can buzz */ }
-    // a soft ring where the finger is, so you can see the swipe has started
-    const wp = this.cameras.main.getWorldPoint(p.x, p.y);
-    const ring = this.add.circle(wp.x, wp.y, 10, 0xfff3a0, 0).setStrokeStyle(3, 0xfff3a0, 1).setDepth(DEPTH_GHOST + 2);
-    this.tweens.add({ targets: ring, scale: 3, alpha: 0, duration: 380, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
-    this.paintAt(p.x, p.y);
-  }
-
-  /** Farm every spot between the last point and this one (fast swipes skip nothing). */
-  private paintTo(x: number, y: number): void {
-    const pt = this.painting;
-    if (!pt) return;
-    const step = 6 * this.deps.dpr;
-    const n = Math.max(1, Math.ceil(Math.hypot(x - pt.x, y - pt.y) / step));
-    for (let i = 1; i <= n; i++) this.paintAt(pt.x + ((x - pt.x) * i) / n, pt.y + ((y - pt.y) * i) / n);
-    pt.x = x;
-    pt.y = y;
-  }
-
-  private paintAt(sx: number, sy: number): void {
-    const pt = this.painting;
-    if (!pt) return;
-    const wp = this.cameras.main.getWorldPoint(sx, sy);
-    const cell = worldToCell(wp.x, wp.y);
-    const key = `${cell.x},${cell.y}`;
-    if (key === pt.cell) return;
-    pt.cell = key;
-    const entityId = this.groundEntityAt(cell.x, cell.y, this.deps.store.state);
-    if (this.deps.controller.paint(cell, entityId)) pt.did = true;
-  }
-
-  private endPaint(): boolean {
-    const did = !!this.painting?.did;
-    this.painting = null;
-    this.deps.controller.endPaint();
-    return did;
-  }
-
   private bindInput(): void {
     const cam = this.cameras.main;
+    const c = this.deps.controller;
     this.input.addPointer(1);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       this.dragStart = { x: p.x, y: p.y, scrollX: cam.scrollX, scrollY: cam.scrollY };
       this.dragged = false;
-      this.cancelHold();
-      if (this.input.pointer1.isDown && this.input.pointer2.isDown) return; // second finger: pinch, not a swipe
-      if (p.button !== 0 || !this.deps.controller.canPaint()) return;
-      if ((p.event as MouseEvent | undefined)?.shiftKey) this.startPaint(p);
-      else this.holdTimer = this.time.delayedCall(HOLD_MS, () => this.startPaint(p));
+      this.grabbing = false;
+      if (this.input.pointer1.isDown && this.input.pointer2.isDown) return; // second finger: pinch
+      // Edit farm: a finger on an item picks it up; a finger on the grass still moves the camera.
+      if (c.state.edit && !c.modalOpen() && p.button === 0) {
+        const { cell, entityId } = this.pickAt(p);
+        if (entityId) {
+          c.editGrab(entityId, cell);
+          this.grabbing = true;
+        }
+      }
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const p1 = this.input.pointer1, p2 = this.input.pointer2;
       if (p1.isDown && p2.isDown) {
-        this.cancelHold();
-        if (this.painting) this.endPaint();
+        if (this.grabbing) { c.editDrop(); this.grabbing = false; }
         const d = Phaser.Math.Distance.Between(p1.x, p1.y, p2.x, p2.y);
         if (!this.pinch) this.pinch = { dist: d, zoom: this.userZoom };
         else this.zoomAt(this.pinch.zoom * (d / this.pinch.dist), (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
@@ -621,40 +536,33 @@ export class FarmScene extends Phaser.Scene {
         return;
       }
       this.pinch = null;
-      if (this.painting) {
-        if (p.isDown) {
-          this.paintTo(p.x, p.y);
-          this.updateHover(p);
-        }
-        return;
-      }
       if (p.isDown && this.dragStart) {
         const dx = p.x - this.dragStart.x, dy = p.y - this.dragStart.y;
-        if (!this.dragged && Math.hypot(dx, dy) > 8 * this.deps.dpr) {
-          this.dragged = true;
-          this.cancelHold(); // moved before the hold finished: it's a camera pan
+        if (!this.dragged && Math.hypot(dx, dy) > 8 * this.deps.dpr) this.dragged = true;
+        if (this.dragged && this.grabbing) {
+          const wp = cam.getWorldPoint(p.x, p.y);
+          c.editDragTo(worldToCell(wp.x, wp.y));
+          return;
         }
         if (this.dragged) {
           cam.scrollX = this.dragStart.scrollX - dx / cam.zoom;
           cam.scrollY = this.dragStart.scrollY - dy / cam.zoom;
           this.clampCamera();
-          this.deps.controller.setHover(null);
+          c.setHover(null);
           return;
         }
       }
       this.updateHover(p);
     });
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
-      this.cancelHold();
       const wasDrag = this.dragged;
+      const wasGrab = this.grabbing;
       this.dragStart = null;
       this.dragged = false;
-      if (this.painting) {
-        // a hold that farmed something is done; a hold that did nothing still counts as a tap
-        if (this.endPaint()) {
-          this.refreshGhost();
-          return;
-        }
+      if (wasGrab) {
+        this.grabbing = false;
+        c.editDrop();
+        if (wasDrag) return;
       }
       if (this.pinch) {
         if (!this.input.pointer1.isDown && !this.input.pointer2.isDown) this.pinch = null;
@@ -662,16 +570,16 @@ export class FarmScene extends Phaser.Scene {
       }
       if (wasDrag || p.button !== 0) return;
       const { cell, entityId } = this.pickAt(p);
-      this.deps.controller.click(cell, entityId, p.wasTouch);
+      c.click(cell, entityId, p.wasTouch);
       this.refreshGhost();
     });
     this.input.on('pointerupoutside', () => {
-      this.cancelHold();
-      if (this.painting) this.endPaint();
+      if (this.grabbing) c.editDrop();
+      this.grabbing = false;
       this.dragStart = null;
       this.dragged = false;
     });
-    this.input.on('gameout', () => this.deps.controller.setHover(null));
+    this.input.on('gameout', () => c.setHover(null));
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
       this.zoomAt(this.userZoom * Math.pow(1.0015, -dy), p.x, p.y);
     });
@@ -686,20 +594,28 @@ export class FarmScene extends Phaser.Scene {
   private refreshGhost(): void {
     const q = this.queuedGfx;
     q.clear();
-    for (const r of this.deps.controller.state.queued) {
-      const pts = [gridToWorld(r.x, r.y), gridToWorld(r.x + r.w, r.y), gridToWorld(r.x + r.w, r.y + r.h), gridToWorld(r.x, r.y + r.h)];
-      q.lineStyle(2, 0xffffff, 0.9).strokePoints(pts, true);
+    // Edit farm: outline whatever is in the way, so it is easy to spot.
+    if (this.deps.controller.state.edit) {
+      const s = this.deps.controller.displayState();
+      for (const id of this.deps.controller.editProblems()) {
+        const e = s.entities.find((x) => x.id === id);
+        if (!e) continue;
+        const r = footprintOf(e, this.deps.store.catalog);
+        const pts = [gridToWorld(r.x, r.y), gridToWorld(r.x + r.w, r.y), gridToWorld(r.x + r.w, r.y + r.h), gridToWorld(r.x, r.y + r.h)];
+        q.fillStyle(0xff5a4a, 0.22).fillPoints(pts, true);
+        q.lineStyle(2, 0xff5a4a, 0.95).strokePoints(pts, true);
+      }
     }
     this.syncTutorialArrow();
     const g = this.ghost;
     g.clear();
     const ui = this.deps.controller.state;
-    // the item being moved fades while its new spot is chosen
-    const movingId = ui.placing?.kind === 'move' ? ui.placing.entityId : null;
+    // the item being dragged in Edit farm fades a little so you can see under it
+    const movingId = this.deps.controller.dragging;
     if (movingId !== this.fadedId) {
       for (const id of [this.fadedId, movingId]) {
         const v = id ? this.views.get(id) : undefined;
-        const a = id === movingId ? 0.4 : 1;
+        const a = id === movingId ? 0.75 : 1;
         v?.upright?.setAlpha(a);
         v?.ground?.setAlpha(a);
       }
@@ -708,8 +624,9 @@ export class FarmScene extends Phaser.Scene {
     this.ghostImg?.setVisible(false);
     const h = ui.hover;
     const cell = ui.placing?.at ?? h?.cell;
-    if (!cell || ui.market || ui.storageOpen || ui.confirmId) return;
-    const ghost = this.deps.controller.ghostFor(cell, ui.placing ? null : (h?.entityId ?? null));
+    if (ui.market || ui.storageOpen || ui.confirmId || ui.window) return;
+    if (!cell && !ui.edit) return;
+    const ghost = this.deps.controller.ghostFor(cell ?? { x: 0, y: 0 }, ui.placing ? null : (h?.entityId ?? null));
     if (!ghost) return;
     const pts = [gridToWorld(ghost.x, ghost.y), gridToWorld(ghost.x + ghost.w, ghost.y), gridToWorld(ghost.x + ghost.w, ghost.y + ghost.h), gridToWorld(ghost.x, ghost.y + ghost.h)];
     if (ghost.mode === 'target') {

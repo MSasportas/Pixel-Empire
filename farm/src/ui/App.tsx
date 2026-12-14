@@ -14,9 +14,8 @@ import { Tutorial } from './Tutorial';
 import { LevelUp } from './LevelUp';
 import { HelpOffer } from './HelpOffer';
 import { PlacingBar, SellDialog, StoragePanel } from './Estate';
-import { ExpandDialog, StatsWindow } from './Progress';
-import { BuildingWindow, ItemsWindow } from './Depth';
-import { OrderTracker } from './Contracts';
+import { ExpandDialog } from './Progress';
+import { FarmWindows } from './Raids';
 
 function Banner() {
   const { saveStatus, saveError, readOnly } = useFarm();
@@ -51,16 +50,6 @@ export function App({ controller, manifest }: { controller: GameController; mani
     return () => game?.destroy(true);
   }, [controller, manifest]);
 
-  // County Contracts: post and expire orders on time while the game is open, and on coming back to it.
-  useEffect(() => {
-    const tick = () => void controller.refreshBoard();
-    tick();
-    const t = setInterval(tick, 15_000);
-    const onVis = () => document.visibilityState === 'visible' && tick();
-    document.addEventListener('visibilitychange', onVis);
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
-  }, [controller]);
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea')) return;
@@ -71,15 +60,12 @@ export function App({ controller, manifest }: { controller: GameController; mani
       else if (k === '-' || k === '_') cam?.zoomBy(0.8);
       else if (controller.modalOpen()) return;
       else if (k === 'r' || k === 'R') controller.rotatePlacing();
-      else if (k === '1') controller.setTool('multi');
-      else if (k === '2') controller.setTool('plow');
-      else if (k === '3' && controller.state.seedId) controller.setTool('seed');
-      else if (k === 'v' || k === 'V') { const a = controller.vehicleActions(); if (a.length) controller.chooseVehicle(controller.state.vehicleAction && a.includes(controller.state.vehicleAction) ? controller.state.vehicleAction : a[0]!); }
-      else if (k === '4') controller.setTool('move');
-      else if (k === '5') controller.setTool('sell');
+      else if (k === 'z' && (e.ctrlKey || e.metaKey) && controller.state.edit) controller.editUndo();
+      else if (k === '1') controller.cancel();
+      else if ((k === 'e' || k === 'E') && !controller.state.edit) controller.editStart();
+      else if (controller.state.edit) return;
       else if (k === 'b' || k === 'B') controller.openStorage();
-      else if (k === 'i' || k === 'I') controller.openItems();
-      else if (k === 'm' || k === 'M') controller.openMarket('seeds');
+      else if (k === 'm' || k === 'M') controller.openMarket('fields');
       else if (k === 'ArrowLeft' || k === 'a') cam?.pan(-60, 0);
       else if (k === 'ArrowRight' || k === 'd') cam?.pan(60, 0);
       else if (k === 'ArrowUp' || k === 'w') cam?.pan(0, -60);
@@ -96,7 +82,6 @@ export function App({ controller, manifest }: { controller: GameController; mani
       <div className="app">
         <div className="stage" ref={host} />
         <Hud />
-        <OrderTracker />
         <Banner />
         <ZoomControls />
         <Toolbar />
@@ -109,9 +94,7 @@ export function App({ controller, manifest }: { controller: GameController; mani
         <SellDialog />
         <StoragePanel />
         <ExpandDialog />
-        <StatsWindow />
-        <BuildingWindow />
-        <ItemsWindow />
+        <FarmWindows />
         <Settings />
         <LevelUp />
         <FocusReturn controller={controller} />

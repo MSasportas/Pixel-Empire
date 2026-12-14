@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { classicCatalog as cat } from '../../src/catalog/catalog';
+import { raidCatalog as cat } from '../../src/catalog/catalog';
 import { createStarterFarm } from '../../src/application/farms';
 import { GameStore, makeEnvelope } from '../../src/application/store';
 import { ManualClock } from '../../src/domain/clock';
@@ -41,40 +41,52 @@ describe('IndexedDB repository', () => {
 });
 
 describe('game store', () => {
-  it('a double click harvests once', async () => {
+  // The starter farm has a 300-coin chicken to buy and 1,500 coins.
+  const buy = { type: 'BUY_ANIMAL', animalId: 'chicken', count: 5 } as const;
+
+  it('a double click buys once', async () => {
     const repo = new MemorySaveRepository();
     const clock = new ManualClock(t0);
     const store = await GameStore.open(repo, cat, clock, 'f', (id, now) => createStarterFarm(id, now, cat));
-    const [a, b] = await Promise.all([
-      store.dispatch({ type: 'HARVEST', plotId: 'e1' }),
-      store.dispatch({ type: 'HARVEST', plotId: 'e1' }),
-    ]);
+    const [a, b] = await Promise.all([store.dispatch(buy), store.dispatch(buy)]);
     expect(a.ok).toBe(true);
     expect(b.ok).toBe(false);
-    expect(store.state.coins).toBe(235);
-    expect((await repo.load('f'))?.state.coins).toBe(235);
+    expect(store.state.coins).toBe(0);
+    expect((await repo.load('f'))?.state.army.chicken).toBe(9);
   });
 
   it('a failed save does not change the farm', async () => {
     const repo = new MemorySaveRepository();
     const store = await GameStore.open(repo, cat, new ManualClock(t0), 'f', (id, now) => createStarterFarm(id, now, cat));
     repo.failNext = true;
-    const r = await store.dispatch({ type: 'HARVEST', plotId: 'e1' });
+    const r = await store.dispatch(buy);
     expect(r.ok).toBe(false);
-    expect(store.state.coins).toBe(200);
+    expect(store.state.coins).toBe(1500);
     expect(store.snapshot.saveStatus).toBe('error');
   });
 
-  it('offline growth: reopening later shows crops ripe from stored timestamps', async () => {
+  it('offline: reopening later settles the fields from the saved time', async () => {
     const repo = new MemorySaveRepository();
     const clock = new ManualClock(t0);
-    let store = await GameStore.open(repo, cat, clock, 'f', (id, now) => createStarterFarm(id, now, cat));
-    await store.dispatch({ type: 'PLANT', plotId: 'e5', cropId: 'strawberry' });
+    await GameStore.open(repo, cat, clock, 'f', (id, now) => createStarterFarm(id, now, cat));
     clock.advance(4 * H);
-    store = await GameStore.open(repo, cat, clock, 'f', () => {
+    const store = await GameStore.open(repo, cat, clock, 'f', () => {
       throw new Error('should load, not create');
     });
-    expect((await store.dispatch({ type: 'HARVEST', plotId: 'e5' })).ok).toBe(true);
+    expect((await store.dispatch({ type: 'SETTINGS', patch: { sfxVolume: 0.5 } })).ok).toBe(true);
+    expect(store.state.silo.stock.wheat).toBeCloseTo(120 + 4 * 40, 5);
+  });
+
+  it('an old plant-and-harvest save starts over as a fresh farm', async () => {
+    const repo = new MemorySaveRepository();
+    const old = { ...makeEnvelope(createStarterFarm('f', t0, cat), cat.version, 7, t0), schemaVersion: 7 };
+    await repo.replace(old);
+    const store = await GameStore.open(repo, cat, new ManualClock(t0 + H), 'f', (id, now) => createStarterFarm(id, now, cat));
+    expect(store.state.createdAt).toBe(t0 + H);
+    expect(store.snapshot.revision).toBe(8);
+    expect((await repo.load('f'))?.schemaVersion).toBe(SCHEMA_VERSION);
+    const imp = migrateAndValidate(old);
+    expect(!imp.ok && imp.outdated).toBe(true);
   });
 
   it('a second tab writing an old revision becomes stale instead of overwriting', async () => {
@@ -83,10 +95,10 @@ describe('game store', () => {
     const create = (id: string, now: number) => createStarterFarm(id, now, cat);
     const tabA = await GameStore.open(repo, cat, clock, 'f', create);
     const tabB = await GameStore.open(repo, cat, clock, 'f', create);
-    expect((await tabA.dispatch({ type: 'HARVEST', plotId: 'e1' })).ok).toBe(true);
-    const r = await tabB.dispatch({ type: 'HARVEST', plotId: 'e2' });
+    expect((await tabA.dispatch(buy)).ok).toBe(true);
+    const r = await tabB.dispatch({ type: 'BUY_ANIMAL', animalId: 'chicken', count: 1 });
     expect(r.ok).toBe(false);
     expect(tabB.snapshot.saveStatus).toBe('stale');
-    expect((await repo.load('f'))?.state.coins).toBe(235);
+    expect((await repo.load('f'))?.state.coins).toBe(0);
   });
 });

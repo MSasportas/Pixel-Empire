@@ -7672,6 +7672,101 @@
    "layer": "upright",
    "scale": 3,
    "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "crop.hay.ripe": {
+   "key": "crop.hay.ripe",
+   "atlas": "farm",
+   "frame": "crop.hay.ripe",
+   "logicalWidth": 115,
+   "logicalHeight": 81,
+   "pivot": {
+    "x": 0.44348,
+    "y": 0.61728
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 4,
+    "h": 4
+   },
+   "layer": "crop",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.haystack.l": {
+   "key": "decor.haystack.l",
+   "atlas": "farm",
+   "frame": "decor.haystack.l",
+   "logicalWidth": 86,
+   "logicalHeight": 73,
+   "pivot": {
+    "x": 0.44186,
+    "y": 0.93151
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.haystack.m": {
+   "key": "decor.haystack.m",
+   "atlas": "farm",
+   "frame": "decor.haystack.m",
+   "logicalWidth": 75,
+   "logicalHeight": 59,
+   "pivot": {
+    "x": 0.46667,
+    "y": 0.9661
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "decor.haystack.s": {
+   "key": "decor.haystack.s",
+   "atlas": "farm",
+   "frame": "decor.haystack.s",
+   "logicalWidth": 63,
+   "logicalHeight": 48,
+   "pivot": {
+    "x": 0.46032,
+    "y": 0.97917
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "layer": "upright",
+   "scale": 3,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
+  },
+  "icon.crop.hay": {
+   "key": "icon.crop.hay",
+   "atlas": "farm",
+   "frame": "icon.crop.hay",
+   "logicalWidth": 71,
+   "logicalHeight": 72,
+   "pivot": {
+    "x": 0.26761,
+    "y": 0.75
+   },
+   "pivotMode": "center",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "layer": "icon",
+   "scale": 2,
+   "provenance": "original: procedural Blender model by scripts/blender (asset register ART-003)"
   }
  }
 }

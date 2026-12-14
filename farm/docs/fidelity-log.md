@@ -69,3 +69,12 @@ Where this build follows the classic reference (master spec), where it differs, 
 | 2026-12-08 | Low-poly prototype: carrots | Carrots added as a crop so the prototype has the three crops the art brief asks for. Values (3 coin seed, 12 h, 60 coins, 12 XP) are provisional | R/V, owner to confirm |
 | 2026-12-08 | Low-poly prototype: decor | Apple Crate (120 coins) and Farm Sign (400 coins) added as decorations for the art brief | R/V |
 | 2026-12-08 | Low-poly prototype: art only | No gameplay, timer or economy changes. `#classic` shows the old art. Owner approved the prototype and the full conversion on 2026-12-08; only the effect badges stay classic | Owner brief, owner decision |
+
+## Haystack Raids farm rework (owner-directed, 2026-12-11 to 2026-12-14)
+
+The owner turned the game into a Clash of Clans style raid game with the farm as the base. This replaces the
+classic loop on purpose: fields produce every minute instead of plow/plant/harvest/wither; crops feed an animal
+army through a Feed Silo; haystacks hide needles for raids. Removed: restaurant, County Contracts, trees, animal
+produce, vehicles and fuel, mastery, crafting, collections, materials, housing, achievement ribbons. Old saves
+start fresh (owner: "Just restart"). Field limit per level and XP for collecting the coin bubble are design
+team calls to keep the economy from snowballing until raids exist. See modern/haystack-raids-farm.md.

@@ -141,3 +141,20 @@ export const BagIcon = ({ size = 28 }: P) =>
     <path d="M11 12V9a5 5 0 0 1 10 0v3" fill="none" stroke="#5e4127" strokeWidth="2.4" strokeLinecap="round" />
     <circle cx="16" cy="20" r="3" fill="#F2C94C" stroke="#7a5a10" strokeWidth="1.2" />
   </>);
+export const BarnIcon = ({ size = 34 }: P) =>
+  svg(size, <g strokeLinejoin="round">
+    <path d="M4 14l12-9 12 9v14H4z" fill="#C8463A" stroke="#6a1f19" strokeWidth="1.5" />
+    <path d="M11 28v-9h10v9" fill="#F4EEE2" stroke="#6a1f19" strokeWidth="1.4" />
+    <path d="M11 19l10 9M21 19l-10 9" stroke="#6a1f19" strokeWidth="1.3" />
+    <path d="M13 12h6" stroke="#F4EEE2" strokeWidth="2.2" strokeLinecap="round" />
+  </g>);
+export const UndoIcon = ({ size = 22 }: P) =>
+  svg(size, <g fill="none" stroke="#4a3320" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 12h11a7 7 0 010 14h-6" /><path d="M13 6l-6 6 6 6" />
+  </g>);
+export const NeedleIcon = ({ size = 22 }: P) =>
+  svg(size, <g strokeLinecap="round">
+    <path d="M7 26L25 6" stroke="#6f7680" strokeWidth="3.2" />
+    <path d="M7 26L25 6" stroke="#d9dde2" strokeWidth="1.4" />
+    <ellipse cx="23.5" cy="7.8" rx="1.2" ry="2.6" transform="rotate(42 23.5 7.8)" fill="none" stroke="#3e444b" strokeWidth="1.3" />
+  </g>);

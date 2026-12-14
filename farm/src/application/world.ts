@@ -5,14 +5,14 @@ import type { Entity, FarmState } from '../domain/state';
 export const PLOT_SIZE = 4;
 
 export function footprintOf(e: Entity, catalog: Catalog): Rect {
-  if (e.type === 'plot') return { x: e.x, y: e.y, w: PLOT_SIZE, h: PLOT_SIZE };
+  if (e.type === 'field') return { x: e.x, y: e.y, w: PLOT_SIZE, h: PLOT_SIZE };
   return footprintAt(e, e.x, e.y, e.type === 'object' ? e.rot : 0, catalog);
 }
 
 /** The footprint an item would have at (x, y) turned to `rot`. */
 export function footprintAt(e: { type: Entity['type']; defId?: string }, x: number, y: number, rot: number, catalog: Catalog): Rect {
-  if (e.type === 'plot') return { x, y, w: PLOT_SIZE, h: PLOT_SIZE };
-  const def = e.type === 'producer' ? catalog.producers[e.defId!] : catalog.objects[e.defId!];
+  if (e.type === 'field') return { x, y, w: PLOT_SIZE, h: PLOT_SIZE };
+  const def = catalog.objects[e.defId!];
   const fp = def?.footprint ?? { w: 1, h: 1 };
   const swapped = rot % 2 === 1;
   return { x, y, w: swapped ? fp.h : fp.w, h: swapped ? fp.w : fp.h };

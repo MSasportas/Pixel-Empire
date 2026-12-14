@@ -1,7 +1,7 @@
 """Every sprite the pipeline knows how to make. Add a module's ASSETS list here."""
 import importlib
 
-MODULES = ['terrain', 'crops', 'crops2', 'trees', 'buildings', 'animals', 'animals2', 'buildings2', 'decor', 'decor2', 'icons', 'characters']
+MODULES = ['terrain', 'crops', 'crops2', 'trees', 'buildings', 'animals', 'animals2', 'buildings2', 'decor', 'decor2', 'icons', 'characters', 'raids']
 
 
 def all_assets():

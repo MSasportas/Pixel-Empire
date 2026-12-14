@@ -1,9 +1,6 @@
 import type { ReactElement } from 'react';
-import { BoxIcon, HandIcon, MarketIcon, MoveIcon, PlowIcon, SellIcon, PlusIcon, MinusIcon, FitIcon } from './icons';
-import type { Tool } from './controller';
-import { useController, useUi } from './hooks';
-import { AtlasThumb } from './AtlasThumb';
-import { VehicleTool } from './Progress';
+import { BarnIcon, BoxIcon, CloseIcon, FitIcon, HandIcon, MarketIcon, MinusIcon, MoveIcon, PlusIcon, SellIcon, TurnIcon, UndoIcon } from './icons';
+import { useController, useFarm, useUi } from './hooks';
 
 function ToolButton(props: { label: string; active?: boolean; disabled?: boolean; note?: string; onClick?: () => void; children: ReactElement; keyHint?: string }) {
   return (
@@ -24,22 +21,39 @@ function ToolButton(props: { label: string; active?: boolean; disabled?: boolean
 export function Toolbar() {
   const c = useController();
   const ui = useUi();
-  const seed = ui.seedId ? c.store.catalog.crops[ui.seedId] : null;
-  const pick = (t: Tool) => () => c.setTool(t);
+  if (ui.edit) return <EditBar />;
   return (
-    <nav className="toolbar" aria-label="Farming tools">
-      <ToolButton label="Multi-tool" keyHint="1" active={ui.tool === 'multi'} onClick={pick('multi')}><HandIcon /></ToolButton>
-      <ToolButton label="Plow" keyHint="2" active={ui.tool === 'plow'} onClick={pick('plow')}><PlowIcon /></ToolButton>
-      {seed && (
-        <ToolButton label={seed.name} keyHint="3" active={ui.tool === 'seed'} onClick={pick('seed')}>
-          <AtlasThumb frame={`icon.${seed.art}`} size={36} alt="" />
-        </ToolButton>
-      )}
-      <VehicleTool />
-      <ToolButton label="Move" keyHint="4" active={ui.tool === 'move'} onClick={pick('move')}><MoveIcon /></ToolButton>
-      <ToolButton label="Sell" keyHint="5" active={ui.tool === 'sell'} onClick={pick('sell')}><SellIcon /></ToolButton>
+    <nav className="toolbar" aria-label="Farm tools">
+      <ToolButton label="Hand" keyHint="1" active={ui.tool === 'multi' && !ui.placing} onClick={() => c.cancel()}><HandIcon /></ToolButton>
+      <ToolButton label="Edit farm" keyHint="E" onClick={() => c.editStart()}><MoveIcon /></ToolButton>
+      <ToolButton label="Barn" keyHint="A" active={ui.window?.kind === 'barn'} onClick={() => c.openBarn()}><BarnIcon /></ToolButton>
       <ToolButton label="Storage" keyHint="B" active={ui.storageOpen} onClick={() => c.openStorage()}><BoxIcon /></ToolButton>
-      <ToolButton label="Market" keyHint="M" active={!!ui.market} onClick={() => c.openMarket('seeds')}><MarketIcon /></ToolButton>
+      <ToolButton label="Market" keyHint="M" active={!!ui.market} onClick={() => c.openMarket('fields')}><MarketIcon /></ToolButton>
+    </nav>
+  );
+}
+
+/** Edit farm: drag things around, then Save (or Cancel to put everything back). */
+function EditBar() {
+  const c = useController();
+  const ui = useUi();
+  useFarm();
+  const ed = ui.edit!;
+  const problems = c.editProblems().size;
+  const changes = c.editChanges();
+  const sel = ed.selected ? c.confirmTargetFor(ed.selected) : null;
+  return (
+    <nav className="toolbar edit-bar" aria-label="Edit farm">
+      <div className="edit-hint" role="status">
+        {problems ? <b className="bad">{problems} {problems === 1 ? 'thing is' : 'things are'} in the way (red)</b>
+          : changes ? <b>{changes} moved. Press Save when you like it.</b>
+          : <b>Drag anything to move it.</b>}
+      </div>
+      <ToolButton label="Undo" disabled={!ed.undo.length} onClick={() => c.editUndo()}><UndoIcon size={30} /></ToolButton>
+      <ToolButton label="Turn" keyHint="R" disabled={!c.editCanTurn()} onClick={() => c.editTurn()}><TurnIcon size={30} /></ToolButton>
+      <ToolButton label="Sell" disabled={!sel || sel.fixed} note={sel?.fixed ? 'This stays on your farm' : 'Sell or store the picked item'} onClick={() => ed.selected && c.askSell(ed.selected)}><SellIcon /></ToolButton>
+      <ToolButton label="Cancel" keyHint="Esc" onClick={() => c.editCancel()}><CloseIcon size={26} /></ToolButton>
+      <button className="btn go edit-save" disabled={problems > 0} onClick={() => void c.editSave()}>Save</button>
     </nav>
   );
 }

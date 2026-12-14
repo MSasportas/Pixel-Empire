@@ -333,3 +333,36 @@ button:focus-visible, [role=tab]:focus-visible { outline: 3px solid #fff; outlin
   .order-cards { grid-template-columns: 1fr; }
 }
 .levelup .lv-coins { display: inline-flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 900; margin: 0; }
+
+/* ---------------------------------------------------------------- Haystack Raids windows */
+.raid-body { display: flex; flex-direction: column; gap: 10px; }
+.raid-body h3 { margin: 6px 0 0; font-size: 17px; font-weight: 900; }
+.raid-body .cards { padding: 4px 0; background: transparent; overflow: visible; }
+.meter-row { display: flex; flex-direction: column; gap: 3px; }
+.meter-label { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; }
+.xp-bar.meter { height: 14px; }
+.xp-bar.meter span { background: linear-gradient(#a8dd7c, var(--green)); }
+.xp-bar.meter.hay span { background: linear-gradient(#f3d27a, #c9952f); }
+.bad { color: #b4362a; font-weight: 900; }
+.silo-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.silo-rows li { display: grid; grid-template-columns: 40px 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; background: var(--cream-2); border-radius: 10px; padding: 4px 10px; }
+.silo-rows li > :first-child { grid-row: span 3; }
+.silo-rows li > span:nth-of-type(1) { font-weight: 900; text-align: right; }
+.silo-rows li > .small { grid-column: 2 / 4; }
+.upgrade-row { display: flex; align-items: center; gap: 12px; font-weight: 800; border-top: 2px dashed #d9c8a2; padding-top: 10px; }
+.upgrade-row .card-buy { width: auto; min-width: 140px; margin: 0 0 0 auto; padding: 0 12px; }
+.card-buy.sell { background: linear-gradient(#f3d27a, var(--gold)); border-color: #8a6512; box-shadow: 0 3px 0 #8a6512; text-shadow: none; color: var(--ink); }
+.army-job { margin: 2px 0 6px; font-size: 12px; line-height: 1.25; }
+.card-stats dd .atlas-thumb, .card-stats dd canvas, .card-stats dd img { vertical-align: middle; }
+.field-head { display: flex; align-items: center; gap: 12px; }
+.field-head p { margin: 0; }
+.needles { display: flex; gap: 6px; min-height: 32px; align-items: center; margin: 0; }
+.modal-head .hint svg { vertical-align: middle; }
+
+/* ---------------------------------------------------------------- Edit farm bar */
+.toolbar.edit-bar { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 24px); }
+.edit-hint { flex: 1 0 100%; text-align: center; font-size: 14px; padding: 2px 6px; color: #fff; text-shadow: 0 1px 0 #3e2914; }
+.edit-hint .bad { color: #ffd2c8; }
+.btn.edit-save { min-width: 96px; font-size: 18px; justify-content: center; }
+.btn.edit-save:disabled { filter: grayscale(.8); opacity: .6; }
+.raid-body > * { flex: none; }
