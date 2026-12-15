@@ -4694,7 +4694,26 @@
    "layer": "fx",
    "scale": 2,
    "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
+  },
+  "building.county_board": {
+   "key": "building.county_board",
+   "atlas": "farm",
+   "frame": "building.county_board",
+   "logicalWidth": 67,
+   "logicalHeight": 63,
+   "pivot": {
+    "x": 0.6119,
+    "y": 0.9524
+   },
+   "pivotMode": "front",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "layer": "upright",
+   "scale": 2,
+   "provenance": "original: procedural SVG by scripts/art (asset register ART-001)"
   }
  },
- "sourceHash": "01a341f0453bca26"
+ "sourceHash": "3c139d333989726b"
 }

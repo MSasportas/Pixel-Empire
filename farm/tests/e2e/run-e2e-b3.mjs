@@ -25,7 +25,7 @@ async function run(viewport, isMobile) {
   await page.goto(url);
   await page.waitForSelector('.hud');
   await page.waitForTimeout(1200);
-  const coins = async () => Number((await page.textContent('.pill.money:not(.cash) b')).replace(/,/g, ''));
+  const coins = async () => Number((await page.textContent('.pill.money b')).replace(/,/g, ''));
   const at = (x, y) => page.evaluate(([x, y]) => window.__farmTest.toScreen(x, y), [x, y]);
   const tap = async (x, y) => {
     const p = await at(x, y);

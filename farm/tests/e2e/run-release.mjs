@@ -40,7 +40,7 @@ try {
     await page.reload();
     await page.waitForSelector('.hud');
     await page.waitForTimeout(2000);
-    check(`${name}: reference farm opens`, (await page.textContent('.hud'))?.includes('12,480') ?? false);
+    check(`${name}: reference farm opens`, (await page.textContent('.hud'))?.includes('40,000') ?? false);
     await ctx.close();
   }
 } finally {

@@ -213,4 +213,5 @@ def main():
     print(f'{len(metas)} low-poly frames on {len(lp_textures)} page(s), {total / 1e6:.1f} MB; missing in classic: {sorted(missing)}')
 
 
-main()
+if __name__ == '__main__':
+    main()

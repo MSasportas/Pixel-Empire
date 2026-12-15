@@ -57,6 +57,12 @@ export class GameStore {
     let env = await repo.load(farmId);
     if (env) {
       const checked = migrateAndValidate(env);
+      if (!checked.ok && checked.outdated) {
+        // A farm from the old plant-and-harvest game: start over fresh (owner's call). The old save stays as the backup.
+        const fresh = makeEnvelope(create(farmId, clock.now()), catalog.version, env.revision + 1, clock.now());
+        if (!readOnly) await repo.replace(fresh);
+        return new GameStore(repo, catalog, clock, fresh, readOnly);
+      }
       if (!checked.ok) throw new SaveLoadError(checked.error);
       env = checked.envelope;
     } else {

@@ -1,6 +1,5 @@
 import { levelProgress } from '../domain/levels';
-import { CashIcon, CoinIcon, GearIcon, RibbonIcon, BagIcon, StarIcon } from './icons';
-import { FuelPill } from './Progress';
+import { CoinIcon, GearIcon, RibbonIcon, StarIcon } from './icons';
 import { fmt, useController, useFarm } from './hooks';
 
 export function Hud() {
@@ -31,23 +30,16 @@ export function Hud() {
           <CoinIcon size={30} />
           <b>{fmt(state.coins)}</b>
         </div>
-        <div className="pill money cash" aria-label={`${fmt(state.cash)} farm cash`}>
-          <CashIcon size={30} />
-          <b>{fmt(state.cash)}</b>
+        <div className="pill money" aria-label={`${fmt(state.ribbons)} ribbons`} title="Ribbons: won in raids">
+          <RibbonIcon size={26} />
+          <b>{fmt(state.ribbons)}</b>
         </div>
-        <FuelPill />
       </div>
       <div className="farm-name">
         <span>{state.name}</span>
         <small className={`save save-${saveStatus}`} title={saveError ?? undefined} role="status">{saveText}</small>
       </div>
       <div className="hud-group right">
-        <button className="round-btn" onClick={() => c.openItems()} aria-label="Items and collections">
-          <BagIcon />
-        </button>
-        <button className="round-btn" onClick={() => c.openStats()} aria-label="Ribbons and mastery">
-          <RibbonIcon size={28} />
-        </button>
         <button className="round-btn" onClick={() => c.openSettings()} aria-label="Settings">
           <GearIcon />
         </button>

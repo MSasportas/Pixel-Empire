@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { classicCatalog as cat } from '../../src/catalog/catalog';
+import { raidCatalog as cat } from '../../src/catalog/catalog';
 import { createStarterFarm } from '../../src/application/farms';
 import { GameStore, makeEnvelope } from '../../src/application/store';
 import { ManualClock } from '../../src/domain/clock';

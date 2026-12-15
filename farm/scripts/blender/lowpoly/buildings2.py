@@ -633,6 +633,43 @@ def farm_stand():
     return [m]
 
 
+def county_board():
+    r = random.Random(3100)
+    m = Model('county_board', 3100)
+    # County Contracts: a roofed notice board with orders pinned to its face (front = -Y)
+    pad = geo.box(2.8, 1.5, 0.04).at(1.5, -1.05, 0)
+    pad.paint('dirt', r, 0.06, MATTE)
+    m.add(pad)
+    for x in (0.45, 2.55):
+        p = geo.box(0.16, 0.16, 2.3, bevel=0.02).at(x, -1.05, 0.04)
+        p.paint('wood_dark', r, 0.05, MATTE)
+        m.add(p)
+    board = geo.box(2.5, 0.12, 1.3, bevel=0.03).at(1.5, -1.05, 0.8)
+    board.paint(None, r, 0.05, MATTE, by=lambda f: 'wood' if f.normal.y < -0.5 else 'wood_dark')
+    m.add(board)
+    trim = geo.box(2.64, 0.16, 0.1, bevel=0.02).at(1.5, -1.05, 2.1)
+    trim.paint('wood_dark', r, 0.04, MATTE)
+    m.add(trim)
+    for k, (x, z, w, h, col, rot) in enumerate(((0.75, 1.0, 0.55, 0.8, 'paint_white', 4), (1.45, 0.95, 0.62, 0.9, 'straw', -2), (2.2, 1.05, 0.52, 0.75, 'petal_white', 3))):
+        note = geo.box(w, 0.02, h).at(x, -1.12, z, ry=rot)
+        note.paint(col, r, 0.03, MATTE)
+        m.add(note)
+        pin = geo.blob(0.045, 1).at(x, -1.14, z + h - 0.08)
+        pin.paint('barn_red', r, 0.03, SATIN)
+        m.add(pin)
+        for q in range(3):
+            ln = geo.box(w * 0.7, 0.01, 0.025).at(x, -1.135, z + h - 0.24 - q * 0.15, ry=rot)
+            ln.paint('wood_dark', r, 0.02, MATTE)
+            m.add(ln)
+    for side, rx in ((-1, 28), (1, -28)):  # little gable roof over the board
+        rf = geo.box(2.95, 0.42, 0.06, center_z=True).at(1.5, -1.05 + side * 0.17, 2.32, rx=rx)
+        rf.paint('roof_terracotta', r, 0.05, MATTE)
+        m.add(rf)
+    crate(m, r, 2.65, -1.65, 0.42, 0.34, fill=lambda m, r, x, y, z: produce(m, r, 'pumpkin', x, y, z, 0.55))
+    produce(m, r, 'pumpkin', 0.35, -1.7, 0.0, 0.75)
+    return [m]
+
+
 def cafe():
     r = random.Random(2900)
     m = Model('cafe', 2900)
@@ -745,6 +782,7 @@ ASSETS = [
     {'key': 'building.bakery', 'fp': (5, 4), 'build': bakery},
     {'key': 'building.winery', 'fp': (5, 4), 'build': winery},
     {'key': 'building.farm_stand', 'fp': (5, 4), 'build': farm_stand},
+    {'key': 'building.county_board', 'fp': (3, 2), 'build': county_board},
     {'key': 'building.cafe', 'fp': (5, 4), 'build': cafe},
     {'key': 'building.restaurant', 'fp': (5, 4), 'build': restaurant},
 ] + [
