@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pixel Empire</title>
+<meta name="theme-color" content="#12102a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="vignette"></div>
+
+<!-- top bar -->
+<header id="hud" hidden>
+  <div class="pill" id="coinPill" data-tut="coins"><span class="ico coin"></span><div><b id="coins">0</b><small id="rate">+0 a minute</small></div></div>
+  <div class="pill" id="fanPill"><span class="ico">💖</span><div><b id="fans">0</b><small>fans</small></div></div>
+  <button class="pill level" id="levelPill" data-tut="level" aria-label="Your studio and the next goal">
+    <span class="ico">🏠</span>
+    <div><b id="stageName">Garage</b><span class="bar"><i id="goalBar"></i></span><small id="goalText">Next: Office</small></div>
+  </button>
+  <button class="round" id="menuBtn" aria-label="Menu">☰</button>
+</header>
+
+<!-- bottom dock -->
+<nav id="dock" hidden>
+  <button class="dockBtn" id="shopBtn" data-tut="shop"><span>🛒</span>Shop<em class="badge" id="shopBadge" hidden>!</em></button>
+  <div id="centerSlot">
+    <button class="big go" id="makeBtn" data-tut="make"><span>🎮</span> Make a Game</button>
+    <div id="project" hidden data-tut="project">
+      <div class="projTop"><span id="projIcons"></span><b id="projName">Game</b><small id="projEngine"></small></div>
+      <div id="steps"></div>
+      <button class="big launch" id="launchBtn" data-tut="launch" hidden>🚀 LAUNCH!</button>
+    </div>
+  </div>
+  <button class="dockBtn" id="gamesBtn" data-tut="games"><span>🏆</span>Games</button>
+  <button class="dockBtn" id="goalsBtn" data-tut="goals"><span>🎯</span>Goals<em class="badge" id="goalBadge" hidden>0</em></button>
+</nav>
+
+<!-- pop-up sheets -->
+<div id="sheet" hidden>
+  <div class="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="round close" id="sheetClose" aria-label="Close">✕</button>
+    <h2 id="sheetTitle"></h2>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- title screen -->
+<section id="title">
+  <div class="logo"><span>PIXEL</span><span>EMPIRE</span></div>
+  <p class="tag">Build a video game studio, from a garage to a giant tower!</p>
+  <div id="slots"></div>
+  <p class="foot">Saves by itself on this device. Made with free tools.</p>
+</section>
+
+<!-- launch day -->
+<section id="launch" hidden>
+  <div class="spot"></div>
+  <div class="launchInner">
+    <div class="kick">LAUNCH DAY</div>
+    <div class="cover"><img id="launchCover" alt=""></div>
+    <h2 id="launchName"></h2>
+    <div id="launchStars" class="stars"></div>
+    <p id="launchReview" class="review"></p>
+    <div id="launchRewards" class="rewards"></div>
+    <p id="launchNote" class="note"></p>
+    <button class="big go" id="launchOk" hidden>Awesome!</button>
+  </div>
+  <canvas id="confetti"></canvas>
+</section>
+
+<!-- mini-games -->
+<section id="mini" hidden>
+  <div class="miniTop"><b id="miniName"></b><span id="miniTime"></span><span id="miniScore"></span></div>
+  <canvas id="miniCanvas"></canvas>
+  <div id="miniCard" class="miniCard"></div>
+</section>
+
+<!-- tutorial -->
+<div id="tutShade" hidden></div>
+<div id="tutRing" hidden></div>
+<div id="tutHand" hidden>👆</div>
+<div id="tutBox" hidden>
+  <div class="byte" aria-hidden="true">
+    <svg viewBox="0 0 80 80" width="64" height="64"><rect x="36" y="4" width="8" height="12" rx="3" fill="#9b7bff"/><circle cx="40" cy="6" r="6" fill="#ffc93c"/><rect x="10" y="16" width="60" height="48" rx="18" fill="#38d9ff"/><rect x="18" y="26" width="44" height="26" rx="11" fill="#12102a"/><circle cx="31" cy="39" r="5" fill="#5cf2a8"/><circle cx="49" cy="39" r="5" fill="#5cf2a8"/><path d="M33 47 q7 5 14 0" stroke="#5cf2a8" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="2" y="32" width="8" height="16" rx="4" fill="#9b7bff"/><rect x="70" y="32" width="8" height="16" rx="4" fill="#9b7bff"/><rect x="24" y="64" width="32" height="10" rx="5" fill="#9b7bff"/></svg>
+  </div>
+  <div class="tutText"><b>Byte</b><p id="tutMsg"></p><div class="tutBtns"><button id="tutSkip" class="link">Skip tutorial</button><button id="tutNext" class="small go">Next</button></div></div>
+</div>
+
+<div id="fly"></div>
+<div id="toasts"></div>
+<div id="err" hidden><h2>Oh no!</h2><p>This game needs 3D graphics (WebGL), and this browser has them turned off. Try Chrome, Edge, Safari or Firefox.</p></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.min.js",
+  "three/addons/": "./lib/jsm/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
