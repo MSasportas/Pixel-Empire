@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { loadModel } from './models.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { rigPlayer, rigReady, RIGS } from './rig.js';
 
 let base = null;
 const _wv = new THREE.Vector4(), _jv = new THREE.Vector4();
@@ -209,26 +210,36 @@ function addPinstripes(m, col) {
   m.customProgramCacheKey = () => 'pinstripe';
 }
 
+let _turnOnly = null;
+function turnOnlyClips() {
+  return _turnOnly || (_turnOnly = base.animations.map(c => new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(t => t.name.endsWith('.quaternion')))));
+}
 export class Player {
   constructor(look, { role = 'fielder', bat = null, glove = false } = {}) {
     this.look = look; this.role = role;
     const root = this.root = new THREE.Group();
     const model = this.model = SkeletonUtils.clone(base.scene);
     root.add(model);
-    const s = (look.size || 1) * 0.97;
-    model.scale.setScalar(s);
+    this.rigged = !!(look.rig && rigReady(look.rig));
+    const s = this.rigged ? 0.97 * RIGS[look.rig].height / 1.85 : (look.size || 1) * 0.97;
+    if (!this.rigged) model.scale.setScalar(s);
     this.size = s;
     this.bones = {};
     model.traverse(o => { if (o.isBone) this.bones[o.name.replace('DEF-', '')] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
     this.hairParts = [];
-    this.paint(look);
-    this.dress(look, glove);
-    this.setHelmet(true);
-    this.proportions();
-    // animation
+    if (this.rigged) {
+      // one of Matt's statues, brought to life: our skeleton is fitted inside it (see rig.js)
+      this.rig = rigPlayer(look.rig, model, this.bones);
+    } else {
+      this.paint(look);
+      this.dress(look, glove);
+      this.setHelmet(true);
+      this.proportions();
+    }
+    // animation (a fitted statue keeps its own bone lengths, so it only takes the turning part of each clip)
     this.mixer = new THREE.AnimationMixer(model);
     this.actions = {};
-    for (const c of base.animations) this.actions[c.name] = this.mixer.clipAction(c);
+    for (const c of this.rigged ? turnOnlyClips() : base.animations) this.actions[c.name] = this.mixer.clipAction(c);
     this.current = null;
     this.play(role === 'batter' ? 'Sword_Idle' : 'Idle_Loop', 0);
     this.mixer.update(Math.random() * 2);
@@ -373,6 +384,7 @@ export class Player {
   // cartoon proportions: a big round head and big hands (accessories grow with them).
   // The animation clips reset bone scale, so this runs after every mixer update.
   proportions() {
+    if (this.rigged) return;
     const B = this.bones;
     B.head.scale.setScalar(this.look.head || 1.22);
     B.handL.scale.setScalar(1.15); B.handR.scale.setScalar(1.15);
@@ -404,7 +416,10 @@ export class Player {
     return out.copy(keyed(PITCH.hand, 0)).multiplyScalar(this.size / 0.97).applyMatrix4(this.root.matrixWorld).add(pitchOffset(0).applyQuaternion(this.root.quaternion));
   }
   // where is the right hand (for the ball release)
-  handWorld(side = 'R', out = new THREE.Vector3()) { return this.bones['hand' + side].getWorldPosition(out); }
+  handWorld(side = 'R', out = new THREE.Vector3()) {
+    if (side === 'R' && this.rig && this.rig.ballLocal) return this.bones.handR.localToWorld(out.copy(this.rig.ballLocal));
+    return this.bones['hand' + side].getWorldPosition(out);
+  }
 
   update(dt) {
     // Three's mixer only writes a bone when its animated value changes. Our baseball moves are added on top of
@@ -495,7 +510,9 @@ export class Player {
       this.model.updateMatrixWorld(true);
       const offW = off.clone().applyQuaternion(root.quaternion);
       const hand = toW(keyed(PITCH.hand, t).clone().setY(keyed(PITCH.hand, t).y + breathe)).add(offW);
-      const glove = toW(keyed(PITCH.glove, t)).add(offW);
+      const gk = keyed(PITCH.glove, t).clone();
+      if (this.rigged) gk.y -= 0.2; // a statue's big glove sticks up past the wrist: hold it lower so it doesn't hide his face
+      const glove = toW(gk).add(offW);
       const back = V(0, -1, -0.6).applyQuaternion(root.quaternion);
       ik(B.upper_armR, B.forearmR, B.handR, hand, B.upper_armR.getWorldPosition(new THREE.Vector3()).add(back).add(side.clone().multiplyScalar(-0.5)), 1);
       ik(B.upper_armL, B.forearmL, B.handL, glove, B.upper_armL.getWorldPosition(new THREE.Vector3()).add(V(0, -1, 0)).add(side.clone().multiplyScalar(0.6)), 1);

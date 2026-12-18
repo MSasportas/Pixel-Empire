@@ -58,11 +58,12 @@ fireworks and every sound effect are made by the code itself.
 | `js/state.js` | Your progress: trophies, coins, heroes, boxes and quests. Saves itself. |
 | `js/world.js` | The 3D ballpark, crowd, ball physics, camera and fireworks. |
 | `js/players.js` | Loads the 3D player model, dresses it as a baseball player and animates the swing, pitch and catches. |
+| `js/rig.js` | Brings Matt's still 3D statues to life: fits our skeleton inside each one (joint spots are listed at the top), glues the skin to the bones and cuts off props stuck to them (Ray's bat, Ace's ball). To add a new statue, measure its joints and add it to `RIGS`. |
 | `js/characters.js` | The bat and the soft round shadows under players. |
 | `img/ray.png` | Matt's picture of Rookie Ray, shown on his hero card. |
 | `models/bat.glb.txt` | Matt's bat model. |
-| `models/ace-statue.glb.txt` | Matt's Tripo pitcher, standing on the mound in the menu. |
-| `models/ray-statue.glb.txt` | Matt's detailed 3D Ray (made with Tripo from his art, shrunk from 20 MB to under 3 MB). Shown on the menu screen. |
+| `models/ace-statue.glb.txt` | Matt's Tripo pitcher. He pitches every game (rigged at load time by `js/rig.js`). |
+| `models/ray-statue.glb.txt` | Matt's detailed 3D Ray (made with Tripo from his art, shrunk from 20 MB to under 3 MB). He is the batter when you play as Ray (rigged at load time by `js/rig.js`). |
 | `models/player.glb.txt` | The free rigged player model with its animations (a .glb packed as text by `tools/pack-model.py`). |
 | `js/portraits.js` | Takes a "photo" of each hero for the cards. |
 | `js/ui.js` | Menus, pop-ups, the scoreboard and Coach Buzz's speech bubbles. |
