@@ -121,6 +121,7 @@ export const raidCatalog: Catalog = {
     bubbleCoinsPerXp: 40,
     fieldsBase: 4,
     fieldsPerLevel: 1,
+    raids: { restMinutes: 15, skipCoinsPerLevel: 10, xpPerNeedle: 5, xpPerNeedlePerTier: 5 },
   },
   fields: byId(fields),
   animals: byId(animals),

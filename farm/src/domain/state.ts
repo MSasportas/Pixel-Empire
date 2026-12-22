@@ -74,6 +74,8 @@ export interface FarmState {
   ribbons: number;
   /** Lifetime counters (coins earned, raids...). */
   stats: Record<string, number>;
+  /** Raids on computer farms. Missing in saves from before raids. */
+  raid?: RaidState;
   /** Farm goals already claimed (see domain/goals.ts). Missing in saves from before goals. */
   goals?: string[];
   tutorial: { step: number; done: boolean };
@@ -81,5 +83,16 @@ export interface FarmState {
   helpClaimedDay?: string | null;
   settings: Settings;
 }
+
+export interface RaidState {
+  /** The computer farm you can raid next (see domain/raid/rival.ts). */
+  seed: number;
+  /** When the animals have rested after the last raid. */
+  readyAt: number;
+  /** The raid going on now: which farm, and the animals that may go. */
+  active: { seed: number; tier: number; army: Record<string, number>; startedAt: number } | null;
+}
+
+export const NEW_RAID: RaidState = { seed: 1, readyAt: 0, active: null };
 
 export const DEFAULT_SETTINGS: Settings = { musicVolume: 0.6, sfxVolume: 0.8, reducedMotion: false };

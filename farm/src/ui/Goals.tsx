@@ -2,7 +2,7 @@ import { fieldsAllowed, siloTier, siloTotal } from '../domain/economy';
 import { nextGoal } from '../domain/goals';
 import { levelProgress } from '../domain/levels';
 import { AtlasThumb } from './AtlasThumb';
-import { CloseIcon, CoinIcon, StarIcon } from './icons';
+import { CloseIcon, CoinIcon, NeedleIcon, StarIcon } from './icons';
 import { fmt, formatDuration, useController, useFarm, useNow, useUi } from './hooks';
 import type { Catalog } from '../catalog/types';
 import type { FarmState } from '../domain/state';
@@ -110,7 +110,7 @@ export function LevelWindow() {
             <li><StarIcon size={28} /> <span>Finish goals (the card at the bottom)</span></li>
             <li><CoinIcon size={28} /> <span>Collect silo coins: <b>1 XP</b> for every {cat.balance.bubbleCoinsPerXp} coins</span></li>
             <li><AtlasThumb frame="building.barn" size={32} alt="" /> <span>Upgrade the barn and silo</span></li>
-            <li><AtlasThumb frame={c.stackFrame(0)} size={32} alt="" /> <span>Raids are coming next!</span></li>
+            <li><NeedleIcon size={28} /> <span>Raid computer farms: <b>+{cat.balance.raids.xpPerNeedle} XP</b> and up for every needle</span></li>
           </ul>
           <h3>Level {next} gives you</h3>
           <ul className="xp-ways">{unlocks.map((u) => <li key={u}>{u}</li>)}</ul>

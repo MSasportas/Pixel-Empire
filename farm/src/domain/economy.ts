@@ -99,6 +99,40 @@ function fillStacks(stacks: ObjectEntity[], amount: number, cap: number): number
   return left;
 }
 
+/** Add hay to the haystacks (emptiest first, up to their cap); what doesn't fit goes into the silo if it has room. */
+export function storeHay(state: FarmState, c: Catalog, amount: number): FarmState {
+  const entities = state.entities.map((e) => (isHaystack(e, c) ? { ...e } : e));
+  const stacks = entities.filter((e): e is ObjectEntity => isHaystack(e, c));
+  const left = fillStacks(stacks, amount, stackCap(state.level, c));
+  const room = Math.max(0, siloTier(state, c).size - siloTotal(state.silo));
+  const put = Math.min(room, left);
+  const stock = { ...state.silo.stock };
+  if (put > 0) stock.hay = (stock.hay ?? 0) + put;
+  return { ...state, entities, silo: { ...state.silo, stock } };
+}
+
+/** Take hay away: from the silo first, then evenly from the haystacks. Returns the new state and what was taken. */
+export function takeHay(state: FarmState, c: Catalog, amount: number): { state: FarmState; taken: number } {
+  const stock = { ...state.silo.stock };
+  const fromSilo = Math.min(stock.hay ?? 0, amount);
+  if (fromSilo > 0) stock.hay = (stock.hay ?? 0) - fromSilo;
+  if ((stock.hay ?? 0) < 1e-6) delete stock.hay;
+  let left = amount - fromSilo;
+  const entities = state.entities.map((e) => (isHaystack(e, c) ? { ...e } : e));
+  const stacks = entities.filter((e): e is ObjectEntity => isHaystack(e, c));
+  for (let guard = 0; guard < 8 && left > 1e-9; guard++) {
+    const have = stacks.filter((st) => (st.hay ?? 0) > 1e-9);
+    if (!have.length) break;
+    const share = left / have.length;
+    for (const st of have) {
+      const t = Math.min(st.hay ?? 0, share);
+      st.hay = (st.hay ?? 0) - t;
+      left -= t;
+    }
+  }
+  return { state: { ...state, entities, silo: { ...state.silo, stock } }, taken: amount - left };
+}
+
 /** Everything that happened on the farm from `silo.settledAt` to `now`. Pure: returns a new state. */
 export function settleFarm(state: FarmState, c: Catalog, now: number): FarmState {
   const from = state.silo.settledAt;
