@@ -6,6 +6,7 @@ import { GOALS } from '../domain/goals';
 import type { Rect } from '../domain/footprint';
 import type { Point } from '../domain/iso';
 import type { Entity, FarmState, Rotation } from '../domain/state';
+import { RaidController } from './raid';
 import { TUTORIAL_STEPS, type TutorialStep } from './tutorialSteps';
 
 /** 'multi' = tap things to use them; 'edit' = Edit farm, drag anything anywhere. */
@@ -136,6 +137,8 @@ export class GameController {
   private displayCache: { from: FarmState; edit: EditState | null; state: FarmState } | null = null;
   camera: CameraControls | null = null;
   actor: Actor | null = null;
+  /** Raids on computer farms. */
+  readonly raid: RaidController = new RaidController(this);
   sfx: (name: Sfx) => void = () => {};
 
   constructor(

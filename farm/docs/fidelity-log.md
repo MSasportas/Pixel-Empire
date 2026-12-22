@@ -70,6 +70,13 @@ Where this build follows the classic reference (master spec), where it differs, 
 | 2026-12-08 | Low-poly prototype: decor | Apple Crate (120 coins) and Farm Sign (400 coins) added as decorations for the art brief | R/V |
 | 2026-12-08 | Low-poly prototype: art only | No gameplay, timer or economy changes. `#classic` shows the old art. Owner approved the prototype and the full conversion on 2026-12-08; only the effect badges stay classic | Owner brief, owner decision |
 
+## Raids on computer farms (owner-directed, 2026-12-22)
+
+Raids are the owner's own design (2026-12-11 to 2026-12-14). Opponents are clearly labelled computer farms made on
+the device: no fake players or network. Ribbons are personal progress, not a shared ranking. Design team calls
+(cows and horses on raids, knocked-out animals come home, loot numbers, 15 minute rest) are listed in
+modern/haystack-raids-step3.md.
+
 ## Haystack Raids farm rework (owner-directed, 2026-12-11 to 2026-12-14)
 
 The owner turned the game into a Clash of Clans style raid game with the farm as the base. This replaces the

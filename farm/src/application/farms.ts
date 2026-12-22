@@ -22,6 +22,7 @@ function baseFarm(farmId: string, now: number, catalog: Catalog, size: number): 
     ribbons: 0,
     stats: {},
     goals: [],
+    raid: { seed: 1, readyAt: 0, active: null },
     tutorial: { step: 0, done: false },
     settings: { ...DEFAULT_SETTINGS },
   };

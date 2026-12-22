@@ -127,6 +127,18 @@ export interface BalanceConfig {
   bubbleCoinsPerXp: number;
   fieldsBase: number;
   fieldsPerLevel: number;
+  raids: RaidConfig;
+}
+
+/** Raids on computer farms (build plan step 3). */
+export interface RaidConfig {
+  /** Animals rest this long after a raid before the next one. */
+  restMinutes: number;
+  /** Looking for another farm to raid costs this times your level. */
+  skipCoinsPerLevel: number;
+  /** XP per needle found: xpPerNeedle + xpPerNeedlePerTier x the farm's tier. */
+  xpPerNeedle: number;
+  xpPerNeedlePerTier: number;
 }
 
 export interface Catalog {

@@ -28,6 +28,7 @@ async function open() {
   await page.goto(url);
   await page.waitForSelector('.hud');
   await page.waitForSelector('#splash', { state: 'detached' });
+  await page.waitForFunction(() => window.__farmTest);
   if (await page.locator('button:has-text("Skip tips")').count()) await page.click('button:has-text("Skip tips")');
   return { ctx, page, errors };
 }

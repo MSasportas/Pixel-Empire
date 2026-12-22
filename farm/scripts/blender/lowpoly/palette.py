@@ -72,6 +72,8 @@ PALETTE = {
     'pig': '#F2B2AA', 'pig_dark': '#DE928B', 'pig_light': '#F8CBC4',
     'goat': '#EEE7D8', 'goat_shade': '#D6CCB8', 'horse': '#8F5A34', 'horse_dark': '#6A4026', 'mane': '#3D2A1E',
     'duck': '#F6F2E8', 'duck_shade': '#E2DACB', 'duck_bill': '#F0A33A',
+    'bull': '#6A4130', 'bull_dark': '#4A2C20', 'bull_face': '#7A4C38', 'goose_grey': '#B9B7B0', 'goose_dark': '#8F8C86',
+    'brass': '#D8A84A', 'brass_dark': '#A87C2E', 'hive_white': '#F2EEE2', 'hive_shade': '#D8D2C0', 'bee': '#F2C230', 'tank_blue': '#5C88B0', 'tank_blue_dark': '#46698C',
     # machines and extras
     'tractor_red': '#C8443A', 'tractor_red_dark': '#9C332C', 'tractor_green': '#4F8C45', 'tractor_green_dark': '#3B6E35',
     'machine_yellow': '#E9B53A', 'machine_yellow_dark': '#C2902A', 'tyre': '#35322F', 'tyre_light': '#4A4642',

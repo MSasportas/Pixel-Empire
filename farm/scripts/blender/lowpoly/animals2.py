@@ -27,6 +27,8 @@ SPEC = {
                 coat='pig', coat_shade='pig_dark', face='pig', ears='pig_dark', tail='pig_dark'),
     'goat': dict(body=(0.6, 1.15, 0.52, 0.56), leg=(0.065, 'goat_shade'), head=(0.3, 0.42, 0.32), neck=(0.3, 0.32),
                  coat='goat', coat_shade='goat_shade', face='goat', ears='goat_shade', tail='goat'),
+    'bull': dict(body=(0.92, 1.4, 0.74, 0.5), leg=(0.1, 'bull_dark'), head=(0.46, 0.46, 0.42), neck=(0.0, 0.0),
+                 coat='bull', coat_shade='bull_dark', face='bull_face', ears='bull_dark', tail='bull_dark'),
     'horse': dict(body=(0.62, 1.55, 0.62, 0.86), leg=(0.085, 'horse'), head=(0.32, 0.62, 0.34), neck=(0.5, 0.55),
                   coat='horse', coat_shade='horse_dark', face='horse', ears='horse_dark', tail='mane'),
 }
@@ -154,6 +156,23 @@ def quadruped(kind, frame=0):
             cap = geo.blob(0.17, 1, (1, 1, 0.7), r, 0.01).at(hc.x, hc.y + 0.06, hc.z + 0.16)
             cap.paint('wool', r, 0.04, MATTE)
             parts.append(cap)
+        if kind == 'bull':
+            for sx in (-1, 1):  # wide horns curving forward
+                h0 = hc + Vector((sx * hw * 0.42, 0.04, 0.16))
+                h1 = h0 + Vector((sx * 0.2, -0.02, 0.06))
+                h2 = h1 + Vector((sx * 0.06, -0.1, 0.12))
+                for a, b, r0, r1 in ((h0, h1, 0.06, 0.045), (h1, h2, 0.045, 0.012)):
+                    hn = geo.tube(a, b, r0, r1, 6)
+                    hn.paint('horn', r, 0.03, SATIN)
+                    parts.append(hn)
+            mz = geo.box(0.36, 0.12, 0.2, bevel=0.04, center_z=True).at(hc.x, hc.y - hl / 2 - 0.02, hc.z - 0.08)
+            mz.paint('cow_pink', r, 0.03, MATTE)
+            parts.append(mz)
+            ring = geo.prism(10, 0.07, 0.07, 0.022).at(0, 0, 0)
+            ring.transform(Matrix.Rotation(math.radians(90), 4, 'X'))
+            ring.at(hc.x, hc.y - hl / 2 - 0.1, hc.z - 0.2)
+            ring.paint('brass', r, 0.02, SATIN)
+            parts.append(ring)
         if kind == 'goat':
             for sx in (-1, 1):  # horns sweeping back
                 h0 = hc + Vector((sx * 0.08, 0.06, 0.14))
@@ -247,7 +266,7 @@ def _q(kind):
 ASSETS = [
     {'key': f'animal.{k}', 'cat': 'animals', 'fp': (2, 2), 'pivot': 'front', 'layer': 'upright', 'build': _q(k), 'r1': True,
      'anim': {'frames': 4, 'seq': HORSE_SEQ if k == 'horse' else SEQ, 'fps': 4}}
-    for k in ('sheep', 'pig', 'goat', 'horse')
+    for k in ('sheep', 'pig', 'goat', 'horse', 'bull')
 ] + [
     {'key': 'animal.duck', 'cat': 'animals', 'fp': (1, 1), 'pivot': 'front', 'layer': 'upright', 'build': duck, 'r1': True,
      'anim': {'frames': len(DUCK_POSES), 'seq': DUCK_SEQ, 'fps': 5}},

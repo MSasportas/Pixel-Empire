@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
-import { BarnIcon, BoxIcon, CloseIcon, FitIcon, HandIcon, MarketIcon, MinusIcon, MoveIcon, PlusIcon, SellIcon, TurnIcon, UndoIcon } from './icons';
-import { useController, useFarm, useUi } from './hooks';
+import { BarnIcon, BoxIcon, CloseIcon, FitIcon, HandIcon, MarketIcon, MinusIcon, MoveIcon, NeedleIcon, PlusIcon, SellIcon, TurnIcon, UndoIcon } from './icons';
+import { formatDuration, useController, useFarm, useNow, useUi } from './hooks';
 
 function ToolButton(props: { label: string; active?: boolean; disabled?: boolean; note?: string; onClick?: () => void; children: ReactElement; keyHint?: string }) {
   return (
@@ -21,7 +21,10 @@ function ToolButton(props: { label: string; active?: boolean; disabled?: boolean
 export function Toolbar() {
   const c = useController();
   const ui = useUi();
+  useFarm();
+  const now = useNow(c.store.clock.now);
   if (ui.edit) return <EditBar />;
+  const rest = c.raid.restLeft(now);
   return (
     <nav className="toolbar" aria-label="Farm tools">
       <ToolButton label="Hand" keyHint="1" active={ui.tool === 'multi' && !ui.placing} onClick={() => c.cancel()}><HandIcon /></ToolButton>
@@ -29,6 +32,7 @@ export function Toolbar() {
       <ToolButton label="Barn" keyHint="A" active={ui.window?.kind === 'barn'} onClick={() => c.openBarn()}><BarnIcon /></ToolButton>
       <ToolButton label="Storage" keyHint="B" active={ui.storageOpen} onClick={() => c.openStorage()}><BoxIcon /></ToolButton>
       <ToolButton label="Market" keyHint="M" active={!!ui.market} onClick={() => c.openMarket('fields')}><MarketIcon /></ToolButton>
+      <ToolButton label={rest > 0 ? formatDuration(rest) : 'Raid'} note={rest > 0 ? 'Your animals are resting after the last raid' : 'Raid a computer farm'} onClick={() => c.raid.open()}><NeedleIcon size={30} /></ToolButton>
     </nav>
   );
 }

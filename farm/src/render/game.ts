@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { FarmScene, type SceneDeps } from './FarmScene';
+import { RaidScene } from './RaidScene';
 
 /**
  * Creates the Phaser canvas. The canvas is rendered at device-pixel resolution
@@ -24,6 +25,29 @@ export function createGame(parent: HTMLElement, deps: Omit<SceneDeps, 'dpr'>): P
     scene: [],
   });
   game.scene.add('farm', FarmScene, true, { ...deps, dpr });
+  // Raids run in their own scene; the farm sleeps underneath and wakes up as it was.
+  const raid = deps.controller.raid;
+  let raidKey: string | null = null;
+  let raids = 0;
+  const dropRaid = () => {
+    if (raidKey) game.scene.remove(raidKey);
+    raidKey = null;
+  };
+  raid.host = {
+    start: (sim) => {
+      dropRaid();
+      game.scene.sleep('farm');
+      raidKey = `raid-${++raids}`;
+      game.scene.add(raidKey, new RaidScene(raidKey), true, { sim, raid, manifest: deps.manifest, dpr, reducedMotion: deps.store.state.settings.reducedMotion });
+    },
+    stop: () => {
+      dropRaid();
+      game.scene.wake('farm');
+    },
+    zoomBy: (f) => (raidKey ? (game.scene.getScene(raidKey) as RaidScene | null)?.zoomBy(f) : undefined),
+    fit: () => (raidKey ? (game.scene.getScene(raidKey) as RaidScene | null)?.fit() : undefined),
+  };
+  game.events.once('destroy', () => { raid.host = null; });
   const ro = new ResizeObserver(() => game.scale.resize(w(), h()));
   ro.observe(parent);
   game.events.once('destroy', () => ro.disconnect());

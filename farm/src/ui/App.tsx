@@ -17,6 +17,7 @@ import { PlacingBar, SellDialog, StoragePanel } from './Estate';
 import { ExpandDialog } from './Progress';
 import { FarmWindows } from './Raids';
 import { GoalCard, LevelWindow } from './Goals';
+import { RaidScreen, useRaid } from './RaidScreen';
 
 function Banner() {
   const { saveStatus, saveError, readOnly } = useFarm();
@@ -43,6 +44,37 @@ function FocusReturn({ controller }: { controller: GameController }) {
   return null;
 }
 
+/** The farm's own screens; hidden while a raid is on. */
+function FarmUi({ controller }: { controller: GameController }) {
+  return (
+    <>
+      <Hud />
+      <Banner />
+      <ZoomControls />
+      <Toolbar />
+      <Tutorial />
+      <GoalCard />
+      <HelpOffer />
+      <Tooltip />
+      <PlacingBar />
+      <Market />
+      <SellDialog />
+      <StoragePanel />
+      <ExpandDialog />
+      <FarmWindows />
+      <LevelWindow />
+      <Settings />
+      <LevelUp />
+      <FocusReturn controller={controller} />
+    </>
+  );
+}
+
+function Screens({ controller }: { controller: GameController }) {
+  const raid = useRaid();
+  return raid ? <RaidScreen /> : <FarmUi controller={controller} />;
+}
+
 export function App({ controller, manifest }: { controller: GameController; manifest: SpriteManifest }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -54,6 +86,10 @@ export function App({ controller, manifest }: { controller: GameController; mani
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea')) return;
+      if (controller.raid.view) {
+        if (e.key === 'Escape' && controller.raid.view.phase === 'scout') controller.raid.close();
+        return;
+      }
       const cam = controller.camera;
       const k = e.key;
       if (k === 'Escape') controller.cancel();
@@ -82,25 +118,8 @@ export function App({ controller, manifest }: { controller: GameController; mani
     <ControllerContext.Provider value={controller}>
       <div className="app">
         <div className="stage" ref={host} />
-        <Hud />
-        <Banner />
-        <ZoomControls />
-        <Toolbar />
-        <Tutorial />
-        <GoalCard />
-        <HelpOffer />
-        <Tooltip />
+        <Screens controller={controller} />
         <Toasts />
-        <PlacingBar />
-        <Market />
-        <SellDialog />
-        <StoragePanel />
-        <ExpandDialog />
-        <FarmWindows />
-        <LevelWindow />
-        <Settings />
-        <LevelUp />
-        <FocusReturn controller={controller} />
       </div>
     </ControllerContext.Provider>
   );

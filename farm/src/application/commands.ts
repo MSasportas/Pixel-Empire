@@ -1,9 +1,11 @@
 import type { Catalog } from '../catalog/types';
-import { armySpace, barnTier, fieldsAllowed, haystacks, isHaystack, settleFarm, siloTier, stacksAllowed } from '../domain/economy';
+import { armySpace, barnTier, fedCount, fieldsAllowed, haystacks, isHaystack, settleFarm, siloTier, stacksAllowed, storeHay, takeHay } from '../domain/economy';
+import { lootFor, makeRival, tierFor } from '../domain/raid/rival';
+import { KINDS } from '../domain/raid/rules';
 import { GOALS } from '../domain/goals';
 import { levelForXp } from '../domain/levels';
 import { nextExpansion } from '../domain/progress';
-import type { Entity, FarmState, FieldEntity, ObjectEntity, Rotation, Settings, StorableEntity } from '../domain/state';
+import { NEW_RAID, type Entity, type FarmState, type FieldEntity, type ObjectEntity, type Rotation, type Settings, type StorableEntity } from '../domain/state';
 import { buildOccupancy, findEntity, footprintAt, PLOT_SIZE, storageCapacity } from './world';
 
 /** Every change to a farm is one of these. Validation and the state change live here, never in sprite handlers. */
@@ -35,7 +37,13 @@ export type Command =
   | { type: 'TUTORIAL'; step: number; done: boolean }
   | { type: 'DAILY_HELP' }
   /** Take the reward for a finished farm goal. */
-  | { type: 'CLAIM_GOAL'; goalId: string };
+  | { type: 'CLAIM_GOAL'; goalId: string }
+  /** Skip this computer farm and look for another (costs a few coins). */
+  | { type: 'NEXT_RIVAL' }
+  /** The first animal is dropped: the raid on the farm you were scouting begins. */
+  | { type: 'START_RAID' }
+  /** The raid is over: needles found, animals sent, animals netted into the farm's pen. */
+  | { type: 'RAID_RESULT'; found: number; sent: Record<string, number>; lost: Record<string, number> };
 
 export type GameEvent =
   /** `reward` marks coins/XP that are gifts (level-ups, the helping hand). */
@@ -50,7 +58,8 @@ export type GameEvent =
   /** A new haystack arrived in storage, ready to place. */
   | { type: 'stackUnlocked'; entityId: string }
   | { type: 'needleMoved'; fromId: string; toId: string }
-  | { type: 'goal'; goalId: string };
+  | { type: 'goal'; goalId: string }
+  | { type: 'raid'; found: number; coins: number; hay: number; lost: number; ate: number };
 
 export type Rejection = 'NOT_ENOUGH_COINS' | 'BLOCKED' | 'OUT_OF_BOUNDS' | 'NOT_FOUND' | 'WRONG_STATE' | 'NOT_READY' | 'LOCKED' | 'UNKNOWN_ITEM' | 'FULL';
 
@@ -316,6 +325,52 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       let s: FarmState = { ...state, goals: [...(state.goals ?? []), g.id] };
       events.push({ type: 'goal', goalId: g.id });
       s = reward(s, catalog, g.coins, g.xp, 'farm', events, true);
+      return { ok: true, state: s, events };
+    }
+    case 'NEXT_RIVAL': {
+      const raid = state.raid ?? NEW_RAID;
+      if (raid.active) return reject('WRONG_STATE', 'Finish the raid first.');
+      const cost = catalog.balance.raids.skipCoinsPerLevel * state.level;
+      if (state.coins < cost) return reject('NOT_ENOUGH_COINS', `Looking for another farm costs ${cost} coins.`);
+      let s: FarmState = { ...state, raid: { ...raid, seed: raid.seed + 1 } };
+      s = reward(s, catalog, -cost, 0, 'farm', events);
+      return { ok: true, state: s, events };
+    }
+    case 'START_RAID': {
+      const raid = state.raid ?? NEW_RAID;
+      if (raid.readyAt > now) return reject('WRONG_STATE', 'Your animals are still resting after the last raid.');
+      const army: Record<string, number> = {};
+      for (const id of Object.keys(state.army)) { const n = fedCount(state, catalog, id); if (n > 0 && KINDS[id]) army[id] = n; }
+      if (!Object.keys(army).length) return reject('WRONG_STATE', 'You need fed animals to raid. Buy some in the barn.');
+      const active = { seed: raid.seed, tier: tierFor(state.level), army, startedAt: now };
+      const s: FarmState = { ...state, raid: { seed: raid.seed + 1, readyAt: now + catalog.balance.raids.restMinutes * 60_000, active } };
+      return { ok: true, state: s, events };
+    }
+    case 'RAID_RESULT': {
+      const raid = state.raid ?? NEW_RAID;
+      const act = raid.active;
+      if (!act) return reject('WRONG_STATE', 'There is no raid going on.');
+      if (!Number.isInteger(cmd.found) || cmd.found < 0 || cmd.found > 3) return reject('WRONG_STATE', 'A farm hides 3 needles.');
+      const count = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
+      for (const [k, n] of Object.entries(cmd.sent)) if (!Number.isInteger(n) || n < 0 || n > (act.army[k] ?? 0)) return reject('WRONG_STATE', 'Those animals could not go on this raid.');
+      for (const [k, n] of Object.entries(cmd.lost)) if (!Number.isInteger(n) || n < 0 || n > (cmd.sent[k] ?? 0) || n > (state.army[k] ?? 0)) return reject('WRONG_STATE', 'Those animals did not go on this raid.');
+      const farm = makeRival(act.seed, act.tier);
+      if (count(cmd.lost) > farm.pen.cap) return reject('WRONG_STATE', 'The pen is not that big.');
+      const loot = lootFor(act.tier);
+      const coins = Math.round((loot.coins * cmd.found) / 3), hay = Math.round((loot.hay * cmd.found) / 3);
+      const army = { ...state.army };
+      for (const [k, n] of Object.entries(cmd.lost)) { army[k] = (army[k] ?? 0) - n; if (army[k]! <= 0) delete army[k]; }
+      // the animals that came home are hungry: they eat hay from your own stacks
+      let meal = 0;
+      for (const [k, n] of Object.entries(cmd.sent)) meal += (KINDS[k]?.meal ?? 0) * (n - (cmd.lost[k] ?? 0));
+      let s: FarmState = storeHay({ ...state, army }, catalog, hay);
+      const fed = takeHay(s, catalog, meal);
+      s = fed.state;
+      const stats = { ...s.stats, raids: (s.stats.raids ?? 0) + 1, needles: (s.stats.needles ?? 0) + cmd.found, raid_coins: (s.stats.raid_coins ?? 0) + coins, animals_lost: (s.stats.animals_lost ?? 0) + count(cmd.lost), sweeps: (s.stats.sweeps ?? 0) + (cmd.found === 3 ? 1 : 0) };
+      s = { ...s, ribbons: s.ribbons + cmd.found, stats, raid: { ...raid, active: null } };
+      const xp = cmd.found * (catalog.balance.raids.xpPerNeedle + catalog.balance.raids.xpPerNeedlePerTier * act.tier);
+      events.push({ type: 'raid', found: cmd.found, coins, hay, lost: count(cmd.lost), ate: Math.round(fed.taken) });
+      s = reward(s, catalog, coins, xp, 'barn', events);
       return { ok: true, state: s, events };
     }
     case 'DAILY_HELP': {
