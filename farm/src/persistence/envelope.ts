@@ -57,6 +57,7 @@ function validateState(s: unknown): string | null {
   if (!isCounts(s.army)) return 'state.army is malformed';
   if (!isObj(s.tiers) || !isInt(s.tiers.silo) || !isInt(s.tiers.barn) || s.tiers.silo < 0 || s.tiers.barn < 0) return 'state.tiers is malformed';
   if (!isObj(s.stats)) return 'state.stats is malformed';
+  if (s.goals !== undefined && !(Array.isArray(s.goals) && s.goals.every((g) => typeof g === 'string'))) return 'state.goals is malformed';
   if (!isObj(s.avatar) || !isNum(s.avatar.x) || !isNum(s.avatar.y)) return 'state.avatar is malformed';
   if (!isObj(s.settings)) return 'state.settings is missing';
   if (!isObj(s.tutorial)) return 'state.tutorial is missing';

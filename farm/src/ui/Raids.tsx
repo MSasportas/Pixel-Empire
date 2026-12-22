@@ -158,6 +158,7 @@ function FieldWindow({ id }: { id: string }) {
         <AtlasThumb frame={`icon.crop.${e.cropId}`} size={64} alt="" />
         <p>Makes <b>{per(f?.perHour ?? 0)} {f?.name.toLowerCase()} an hour</b>, all the time. {f?.hay ? 'Hay goes into your haystacks first, then the silo.' : `It goes into the Feed Silo${eaters.length ? ` for your ${eaters.join(' and ')}` : ''}.`}</p>
       </div>
+      <p className="small">Fields on your farm: {state.entities.filter((x) => x.type === 'field').length} of {cat.balance.fieldsBase + cat.balance.fieldsPerLevel * state.level}. You get 1 more every level.</p>
       <h3>Grow something else</h3>
       <ul className="cards">
         {Object.values(cat.fields).filter((x) => x.id !== e.cropId).sort((a, b) => a.level - b.level).map((x) => (

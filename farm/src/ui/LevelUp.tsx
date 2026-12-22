@@ -25,6 +25,7 @@ export function LevelUp() {
         <div className="lv-star"><StarIcon size={110} /><b>{level}</b></div>
         <h2>Level {level}!</h2>
         <p className="lv-coins"><CoinIcon size={20} /> +{fmt(level * cat.balance.levelUpCoinsPerLevel)} coins</p>
+        <p>You can have <b>1 more field</b> now ({cat.balance.fieldsBase + cat.balance.fieldsPerLevel * level} in all).</p>
         {newStack && (
           <div className="biz-unlock">
             <AtlasThumb frame={c.stackFrame(0)} size={84} alt="" />

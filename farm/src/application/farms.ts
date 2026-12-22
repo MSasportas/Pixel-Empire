@@ -21,6 +21,7 @@ function baseFarm(farmId: string, now: number, catalog: Catalog, size: number): 
     tiers: { silo: 0, barn: 0 },
     ribbons: 0,
     stats: {},
+    goals: [],
     tutorial: { step: 0, done: false },
     settings: { ...DEFAULT_SETTINGS },
   };
