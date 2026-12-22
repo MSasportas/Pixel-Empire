@@ -11,7 +11,7 @@ export function Hud() {
   return (
     <header className="hud" aria-label="Farm status">
       <div className="hud-group">
-        <div className="pill level" title={`Level ${lp.level}`}>
+        <button className="pill level" title="How to level up" onClick={() => c.openLevel()} aria-label={`Level ${lp.level}: how to level up`}>
           <span className="level-star">
             <StarIcon size={44} />
             <b aria-label={`Level ${lp.level}`}>{lp.level}</b>
@@ -25,7 +25,7 @@ export function Hud() {
               <span style={{ width: `${pct}%` }} />
             </div>
           </div>
-        </div>
+        </button>
         <div className="pill money" aria-label={`${fmt(state.coins)} coins`}>
           <CoinIcon size={30} />
           <b>{fmt(state.coins)}</b>

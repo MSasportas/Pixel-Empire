@@ -5,7 +5,7 @@ Each visit the robot collects the silo coin bubble, feeds any animal kind that i
 
 | Robot | Level day 7 | Level day 30 | Coins day 30 | Fields (hay) | Animals (space) | Silo / barn size | Bubble coins total | Helping hands |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Twice a day | 6 | 13 | 5,862 | 17 (5) | 45 (55) | 3 / 4 | 58,362 | 1 |
-| Every 2 hours (8am to 10pm) | 6 | 14 | 15,969 | 18 (5) | 50 (55) | 3 / 4 | 65,269 | 9 |
-| Once a day | 5 | 9 | 6,223 | 13 (3) | 35 (35) | 2 / 3 | 23,223 | 0 |
+| Twice a day | 8 | 13 | 53,843 | 17 (5) | 34 (55) | 3 / 4 | 103,193 | 0 |
+| Every 2 hours (8am to 10pm) | 9 | 23 | 234,918 | 27 (7) | 41 (80) | 5 / 5 | 422,618 | 2 |
+| Once a day | 6 | 10 | 27,921 | 14 (4) | 29 (35) | 3 / 3 | 48,171 | 0 |
 

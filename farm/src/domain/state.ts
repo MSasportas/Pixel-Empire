@@ -74,6 +74,8 @@ export interface FarmState {
   ribbons: number;
   /** Lifetime counters (coins earned, raids...). */
   stats: Record<string, number>;
+  /** Farm goals already claimed (see domain/goals.ts). Missing in saves from before goals. */
+  goals?: string[];
   tutorial: { step: number; done: boolean };
   /** UTC day (YYYY-MM-DD) the out-of-coins helper grant was last claimed. */
   helpClaimedDay?: string | null;

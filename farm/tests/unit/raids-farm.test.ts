@@ -3,6 +3,7 @@ import { applyCommand, type Command } from '../../src/application/commands';
 import { createStarterFarm } from '../../src/application/farms';
 import { raidCatalog as cat } from '../../src/catalog/catalog';
 import { fedCount, haystacks, settleFarm, siloTotal, stackCap } from '../../src/domain/economy';
+import { GOALS, nextGoal } from '../../src/domain/goals';
 import type { FarmState } from '../../src/domain/state';
 
 const t0 = Date.UTC(2026, 0, 1, 12);
@@ -41,12 +42,13 @@ describe('fields and the Feed Silo', () => {
     s = { ...s, silo: { ...s.silo, stock: { wheat: 499 } }, army: {} };
     const later = settleFarm(s, cat, t0 + 2 * H);
     expect(siloTotal(later.silo)).toBeCloseTo(500, 5);
-    expect(later.silo.bank).toBeCloseTo((2 * 30 * 2 - 1) * 0.25, 5); // 119 wheat spilled at 0.25 coins
+    expect(later.silo.bank).toBeCloseTo((2 * 30 * 2 - 1) * cat.fields.wheat!.unitCoins, 5); // 119 wheat spilled
     const weekLater = settleFarm(s, cat, t0 + 7 * 24 * H);
     expect(weekLater.silo.bank).toBe(cat.balance.siloTiers[0]!.bank);
     const r = run(weekLater, { type: 'COLLECT_BANK' }, t0 + 7 * 24 * H);
-    expect(r.xp).toBe(s.xp + 600 / cat.balance.bubbleCoinsPerXp);
-    expect(r.coins).toBeGreaterThanOrEqual(s.coins + 600); // plus any level-up coins
+    const cap = cat.balance.siloTiers[0]!.bank!;
+    expect(r.xp).toBe(s.xp + Math.floor(cap / cat.balance.bubbleCoinsPerXp));
+    expect(r.coins).toBeGreaterThanOrEqual(s.coins + cap); // plus any level-up coins
     expect(r.silo.bank).toBe(0);
   });
   it('switching a field costs the new crop and keeps its spot', () => {
@@ -140,5 +142,33 @@ describe('edit farm (LAYOUT)', () => {
     const s = createStarterFarm('f', t0, cat);
     const [a, b] = haystacks(s, cat);
     expect(fail(s, { type: 'LAYOUT', moves: [{ entityId: a!.id, x: b!.x + 1, y: b!.y, rot: 0 }] })).toBe('BLOCKED');
+  });
+});
+
+describe('farm goals', () => {
+  it('always has a next goal, pays once, and shows the level that opens more', () => {
+    let s = createStarterFarm('f', t0, cat);
+    let g = nextGoal(s, cat);
+    expect(g.kind === 'goal' && g.goal.id === 'field_4' && !g.ready).toBe(true);
+    expect(fail(s, { type: 'CLAIM_GOAL', goalId: 'field_4' })).toBe('NOT_READY');
+    s = run(s, { type: 'BUY_FIELD', cropId: 'wheat', x: 16, y: 8 });
+    g = nextGoal(s, cat);
+    expect(g.kind === 'goal' && g.goal.id === 'field_4' && g.ready).toBe(true);
+    const before = s.coins;
+    s = run(s, { type: 'CLAIM_GOAL', goalId: 'field_4' });
+    expect(s.coins).toBe(before + 100);
+    expect(fail(s, { type: 'CLAIM_GOAL', goalId: 'field_4' })).toBe('WRONG_STATE');
+    // claim everything a level-2 farm can, then the card points at the next level
+    s = { ...s, goals: GOALS.filter((x) => x.level <= 2).map((x) => x.id), level: 2 };
+    g = nextGoal(s, cat);
+    expect(g.kind === 'level' && g.level === 3).toBe(true);
+  });
+  it('counts needle moves, layouts and coin collections for goals', () => {
+    let s = createStarterFarm('f', t0, cat);
+    const [a, b] = haystacks(s, cat);
+    s = run(s, { type: 'MOVE_NEEDLE', fromId: a!.id, toId: b!.id });
+    s = run(s, { type: 'LAYOUT', moves: [] });
+    expect(s.stats.needles_moved).toBe(1);
+    expect(s.stats.layouts).toBe(1);
   });
 });

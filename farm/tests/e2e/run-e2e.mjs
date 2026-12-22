@@ -91,6 +91,14 @@ async function run(viewport, isMobile) {
   await page.waitForTimeout(300);
   check(`${tag}: tutorial moves on to Edit farm`, (await page.textContent('.tutorial'))?.includes('Make it yours') ?? false);
 
+  // The market says how many fields you may have.
+  await page.click('.toolbar button:has-text("Market")');
+  await page.waitForSelector('.modal.market');
+  await shot('market-fields');
+  check(`${tag}: the market shows the field limit`, (await page.textContent('.field-limit'))?.includes('Fields: 3 of 5') ?? false, await page.textContent('.field-limit'));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+
   // Market: buy a wheat field and place it (touch: first tap previews, second places).
   await page.click('.toolbar button:has-text("Market")');
   await page.waitForSelector('.modal.market');
@@ -119,7 +127,7 @@ async function run(viewport, isMobile) {
   await page.click('.toolbar button:has-text("Edit farm")');
   await page.waitForTimeout(300);
   check(`${tag}: Edit farm opens its bar`, (await page.locator('.edit-bar').count()) === 1);
-  check(`${tag}: tutorial moves on after Edit farm`, (await page.textContent('.tutorial'))?.includes('Raids are coming') ?? false);
+  check(`${tag}: tutorial moves on after Edit farm`, (await page.textContent('.tutorial'))?.includes('Follow your goals') ?? false);
   const drag = async (fromId, dx, dy) => {
     // grab and drop in the middle of a cell, so the move is exactly dx, dy cells
     const e = (await state()).entities.find((x) => x.id === fromId);
@@ -161,6 +169,24 @@ async function run(viewport, isMobile) {
   check(`${tag}: Save moves the barn for good`, barnAt1.y === barnAt0.y + 12 && barnAt1.x === barnAt0.x, `${barnAt0.x},${barnAt0.y} -> ${barnAt1.x},${barnAt1.y}`);
   check(`${tag}: Edit farm closes after Save`, (await page.locator('.edit-bar').count()) === 0);
 
+  // After the tutorial the goal card shows what to do next, and pays out.
+  await page.click('.tutorial button:has-text("Let\'s farm")');
+  await page.waitForSelector('.tutorial', { state: 'detached' });
+  await page.waitForTimeout(300);
+  check(`${tag}: goal card appears after the tutorial`, (await page.locator('.goal-card').count()) === 1);
+  await shot('goal');
+  check(`${tag}: buying a field finished the first goal`, (await page.textContent('.goal-card'))?.includes('Goal done') ?? false, await page.textContent('.goal-card'));
+  const coinsBefore = (await state()).coins;
+  await page.click('.goal-card button:has-text("Claim")');
+  await page.waitForTimeout(600);
+  check(`${tag}: claiming a goal pays coins`, (await state()).coins === coinsBefore + 100, `${coinsBefore} -> ${(await state()).coins}`);
+  await page.click('.pill.level');
+  await page.waitForTimeout(300);
+  await shot('level');
+  check(`${tag}: the level star explains how to get XP`, (await page.textContent('[role=dialog][aria-label="Levels"]'))?.includes('How to get XP') ?? false);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
   // Time passes: the silo fills (2 wheat fields) and the haystacks grow (2 hay fields).
   const before = await live();
   await page.evaluate((ms) => (window.__clockOffset = ms), 3 * H);
@@ -176,7 +202,7 @@ async function run(viewport, isMobile) {
   await page.waitForSelector('.hud');
   await page.waitForTimeout(1200);
   s = await state();
-  check(`${tag}: everything survives a reload`, s.coins === 1000 && s.army.chicken === 5 && (await byDef('barn')).y === barnAt1.y);
+  check(`${tag}: everything survives a reload`, s.coins === 1100 && s.army.chicken === 5 && (await byDef('barn')).y === barnAt1.y);
 
   // Every visible button has a name, on the farm and in each window.
   const unnamed = () => page.$$eval('button', (bs) => bs.filter((b) => b.offsetParent !== null && !(b.getAttribute('aria-label') || b.textContent.trim() || b.title)).map((b) => b.outerHTML.slice(0, 80)));

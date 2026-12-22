@@ -4,7 +4,7 @@ import { AtlasThumb } from './AtlasThumb';
 import type { MarketTab } from './controller';
 import { CloseIcon, CoinIcon, LockIcon } from './icons';
 import { nextExpansion } from '../domain/progress';
-import { armySpace, barnTier } from '../domain/economy';
+import { armySpace, barnTier, fieldsAllowed } from '../domain/economy';
 import { fmt, useController, useFarm, useUi } from './hooks';
 
 const TABS: [MarketTab, string][] = [
@@ -17,7 +17,7 @@ const TABS: [MarketTab, string][] = [
 
 const per = (n: number) => (Number.isInteger(n) ? fmt(n) : n.toFixed(1));
 
-function FieldCard({ def, level, coins }: { def: FieldCropDef; level: number; coins: number }) {
+function FieldCard({ def, level, coins, full }: { def: FieldCropDef; level: number; coins: number; full: boolean }) {
   const c = useController();
   const locked = def.level > level;
   const eaters = Object.values(c.store.catalog.animals).filter((a) => a.eats === def.id).map((a) => a.name);
@@ -33,7 +33,7 @@ function FieldCard({ def, level, coins }: { def: FieldCropDef; level: number; co
       {locked ? (
         <div className="card-buy locked"><LockIcon /> Level {def.level}</div>
       ) : (
-        <button className="card-buy" disabled={coins < def.setupCoins} title={coins < def.setupCoins ? 'Not enough coins' : `Place a ${def.name.toLowerCase()} field`} onClick={() => c.startField(def.id)}>
+        <button className="card-buy" disabled={full || coins < def.setupCoins} title={full ? 'All your fields are used. Level up for one more.' : coins < def.setupCoins ? 'Not enough coins' : `Place a ${def.name.toLowerCase()} field`} onClick={() => c.startField(def.id)}>
           <CoinIcon size={18} /> {fmt(def.setupCoins)}
         </button>
       )}
@@ -110,9 +110,19 @@ export function Market() {
   const tab = ui.market;
   let body;
   if (tab === 'fields') {
-    body = Object.values(cat.fields)
-      .sort((a, b) => a.level - b.level || a.setupCoins - b.setupCoins)
-      .map((d) => <FieldCard key={d.id} def={d} level={state.level} coins={state.coins} />);
+    const have = state.entities.filter((e) => e.type === 'field').length;
+    const max = fieldsAllowed(state.level, cat);
+    body = [
+      <li key="limit" className={`card wide field-limit${have >= max ? ' full' : ''}`}>
+        <div className="wide-text">
+          <div className="card-title">Fields: {have} of {max}</div>
+          <p className="small">{have >= max ? `That's all for level ${state.level}. ` : ''}You get 1 more field every time you level up. Tap a field on your farm to switch its crop.</p>
+        </div>
+      </li>,
+      ...Object.values(cat.fields)
+        .sort((a, b) => a.level - b.level || a.setupCoins - b.setupCoins)
+        .map((d) => <FieldCard key={d.id} def={d} level={state.level} coins={state.coins} full={have >= max} />),
+    ];
   } else if (tab === 'animals') {
     const room = barnTier(state, cat).size - armySpace(state, cat);
     body = Object.values(cat.animals)

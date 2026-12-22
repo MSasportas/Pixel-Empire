@@ -5,19 +5,19 @@ import type { AnimalDef, Catalog, FieldCropDef, ObjectDef, Provenance } from './
  * Every number is a starting guess, to be tuned by play tests and the economy robot.
  * They are data, not rules: change them here and bump CATALOG_VERSION.
  */
-export const CATALOG_VERSION = 'raids-0.1.0';
+export const CATALOG_VERSION = 'raids-0.2.0';
 
 function field(id: string, name: string, level: number, setupCoins: number, perHour: number, unitCoins: number, xp: number, extra: Partial<FieldCropDef> = {}): FieldCropDef {
   return { id, name, level, setupCoins, perHour, unitCoins, xp, art: `crop.${id}`, status: 'R/V', ...extra };
 }
 
 const fields: FieldCropDef[] = [
-  field('wheat', 'Wheat', 1, 100, 30, 0.25, 10),
-  field('hay', 'Hay', 1, 100, 60, 0.1, 10, { hay: true }),
-  field('pumpkin', 'Pumpkins', 6, 400, 45, 0.5, 30),
-  field('carrot', 'Carrots', 10, 800, 60, 0.75, 50),
-  field('squash', 'Squash', 15, 1500, 90, 1, 80),
-  field('sunflower', 'Sunflowers', 22, 3000, 120, 1.5, 120),
+  field('wheat', 'Wheat', 1, 100, 30, 1, 10),
+  field('hay', 'Hay', 1, 100, 60, 0.25, 10, { hay: true }),
+  field('pumpkin', 'Pumpkins', 6, 400, 45, 2, 30),
+  field('carrot', 'Carrots', 10, 800, 60, 3, 50),
+  field('squash', 'Squash', 15, 1500, 90, 4, 80),
+  field('sunflower', 'Sunflowers', 22, 3000, 120, 6, 120),
 ];
 
 function animal(id: string, name: string, level: number, coins: number, eats: string, upkeepPerHour: number, space: number, xp: number, job: string): AnimalDef {
@@ -100,25 +100,25 @@ export const raidCatalog: Catalog = {
       { plots: 24, coins: 500000, level: 38 },
     ],
     siloTiers: [
-      { level: 1, upgradeCoins: 0, size: 500, bank: 600, xp: 0 },
-      { level: 4, upgradeCoins: 2000, size: 1500, bank: 1000, xp: 20 },
-      { level: 8, upgradeCoins: 8000, size: 4000, bank: 1500, xp: 80 },
-      { level: 14, upgradeCoins: 25000, size: 10000, bank: 2500, xp: 250 },
-      { level: 20, upgradeCoins: 60000, size: 25000, bank: 4000, xp: 600 },
+      { level: 1, upgradeCoins: 0, size: 500, bank: 1000, xp: 0 },
+      { level: 4, upgradeCoins: 1500, size: 1500, bank: 1500, xp: 20 },
+      { level: 8, upgradeCoins: 6000, size: 4000, bank: 2000, xp: 80 },
+      { level: 14, upgradeCoins: 20000, size: 10000, bank: 2500, xp: 250 },
+      { level: 20, upgradeCoins: 50000, size: 25000, bank: 3000, xp: 600 },
     ],
     barnTiers: [
       { level: 1, upgradeCoins: 0, size: 10, xp: 0 },
-      { level: 3, upgradeCoins: 1500, size: 20, xp: 15 },
-      { level: 7, upgradeCoins: 6000, size: 35, xp: 60 },
-      { level: 12, upgradeCoins: 20000, size: 55, xp: 200 },
-      { level: 18, upgradeCoins: 50000, size: 80, xp: 500 },
-      { level: 25, upgradeCoins: 120000, size: 110, xp: 1200 },
+      { level: 3, upgradeCoins: 1000, size: 20, xp: 15 },
+      { level: 7, upgradeCoins: 5000, size: 35, xp: 60 },
+      { level: 12, upgradeCoins: 15000, size: 55, xp: 200 },
+      { level: 18, upgradeCoins: 40000, size: 80, xp: 500 },
+      { level: 25, upgradeCoins: 100000, size: 110, xp: 1200 },
     ],
     haystacks: { defId: 'haystack', unlockLevels: [1, 1, 8, 16, 25], capBase: 200, capPerLevel: 50, needles: 3 },
     animalResale: 0.25,
     // Like a town hall in Clash of Clans: each level allows one more field (spill-over coins can't snowball).
-    // Until raids pay XP (step 3), collecting the silo's coin bubble does: 1 XP for every 20 coins.
-    bubbleCoinsPerXp: 20,
+    // Until raids pay XP (step 3), collecting the silo's coin bubble does: 1 XP for every 40 coins.
+    bubbleCoinsPerXp: 40,
     fieldsBase: 4,
     fieldsPerLevel: 1,
   },

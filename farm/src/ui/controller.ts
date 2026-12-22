@@ -1,7 +1,8 @@
 import { turnsOf, type Command, type GameEvent } from '../application/commands';
 import type { GameStore } from '../application/store';
 import { findEntity, footprintAt, footprintOf, PLOT_SIZE, buildOccupancy } from '../application/world';
-import { settleFarm } from '../domain/economy';
+import { fieldsAllowed, settleFarm } from '../domain/economy';
+import { GOALS } from '../domain/goals';
 import type { Rect } from '../domain/footprint';
 import type { Point } from '../domain/iso';
 import type { Entity, FarmState, Rotation } from '../domain/state';
@@ -72,6 +73,10 @@ export interface UiState {
   storageOpen: boolean;
   window: FarmWindow | null;
   edit: EditState | null;
+  /** The "how to level up" window. */
+  levelOpen: boolean;
+  /** The goal card is folded down to a small button. */
+  goalFolded: boolean;
 }
 
 export interface CameraControls {
@@ -122,6 +127,8 @@ export class GameController {
     confirmExpand: false,
     window: null,
     edit: null,
+    levelOpen: false,
+    goalFolded: false,
   };
   private listeners = new Set<() => void>();
   private nextToast = 1;
@@ -198,7 +205,23 @@ export class GameController {
     this.set({ market: tab, settingsOpen: false, storageOpen: false, placing: null, window: null });
   }
   closeModals(): void {
-    this.set({ market: null, settingsOpen: false, levelUp: null, confirmId: null, storageOpen: false, confirmExpand: false, window: null });
+    this.set({ market: null, settingsOpen: false, levelUp: null, confirmId: null, storageOpen: false, confirmExpand: false, window: null, levelOpen: false });
+  }
+  openLevel(): void {
+    this.sfx('click');
+    this.set({ levelOpen: true, market: null, storageOpen: false, settingsOpen: false, window: null });
+  }
+  foldGoal(folded: boolean): void {
+    this.set({ goalFolded: folded });
+  }
+  async claimGoal(goalId: string): Promise<void> {
+    const r = await this.store.dispatch({ type: 'CLAIM_GOAL', goalId });
+    if (!r.ok) {
+      this.sfx('error');
+      this.toast(r.message, 'error');
+      return;
+    }
+    this.sfx('levelUp');
   }
   openSettings(): void {
     this.set({ settingsOpen: true, market: null, storageOpen: false, window: null });
@@ -235,7 +258,7 @@ export class GameController {
   /** Any window over the farm (market, settings, dialogs). */
   modalOpen(): boolean {
     const u = this.ui;
-    return !!(u.market || u.settingsOpen || u.levelUp || u.confirmId || u.storageOpen || u.confirmExpand || u.window);
+    return !!(u.market || u.settingsOpen || u.levelUp || u.confirmId || u.storageOpen || u.confirmExpand || u.window || u.levelOpen);
   }
   /** Escape: close any window, then stop placing, then leave Edit farm (keeping nothing unsaved). */
   cancel(): void {
@@ -390,6 +413,15 @@ export class GameController {
     }
     this.sfx(p.kind === 'field' ? 'plant' : 'place');
     if (p.kind === 'stored') return this.set({ placing: null });
+    if (p.kind === 'field') {
+      const s = this.store.state;
+      const max = fieldsAllowed(s.level, this.store.catalog);
+      if (s.entities.filter((e) => e.type === 'field').length >= max) {
+        this.set({ placing: null });
+        this.toast(`That's all ${max} fields for level ${s.level}. Each new level gives you one more.`, 'info');
+        return;
+      }
+    }
     // Keep the same thing in hand for the next one (fences, fields), if affordable.
     const cost = this.placingCost() ?? 0;
     const again = this.store.state.coins >= cost;
@@ -575,6 +607,9 @@ export class GameController {
       if (ev.type === 'stackUnlocked') {
         this.toast('A new haystack! It is in Storage, ready to place.', 'good');
         this.sfx('levelUp');
+      } else if (ev.type === 'goal') {
+        const g = GOALS.find((x) => x.id === ev.goalId);
+        if (g) this.toast(`Goal done: ${g.title}! +${g.coins} coins, +${g.xp} XP`, 'good');
       } else if (ev.type === 'upgraded') {
         this.toast(`${ev.building === 'silo' ? 'Feed Silo' : 'Red Barn'} upgraded!`, 'good');
         this.sfx('levelUp');

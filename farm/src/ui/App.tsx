@@ -16,6 +16,7 @@ import { HelpOffer } from './HelpOffer';
 import { PlacingBar, SellDialog, StoragePanel } from './Estate';
 import { ExpandDialog } from './Progress';
 import { FarmWindows } from './Raids';
+import { GoalCard, LevelWindow } from './Goals';
 
 function Banner() {
   const { saveStatus, saveError, readOnly } = useFarm();
@@ -86,6 +87,7 @@ export function App({ controller, manifest }: { controller: GameController; mani
         <ZoomControls />
         <Toolbar />
         <Tutorial />
+        <GoalCard />
         <HelpOffer />
         <Tooltip />
         <Toasts />
@@ -95,6 +97,7 @@ export function App({ controller, manifest }: { controller: GameController; mani
         <StoragePanel />
         <ExpandDialog />
         <FarmWindows />
+        <LevelWindow />
         <Settings />
         <LevelUp />
         <FocusReturn controller={controller} />

@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog/types';
 import { armySpace, barnTier, fieldsAllowed, haystacks, isHaystack, settleFarm, siloTier, stacksAllowed } from '../domain/economy';
+import { GOALS } from '../domain/goals';
 import { levelForXp } from '../domain/levels';
 import { nextExpansion } from '../domain/progress';
 import type { Entity, FarmState, FieldEntity, ObjectEntity, Rotation, Settings, StorableEntity } from '../domain/state';
@@ -32,7 +33,9 @@ export type Command =
   | { type: 'MOVE_NEEDLE'; fromId: string; toId: string }
   | { type: 'SETTINGS'; patch: Partial<Settings> }
   | { type: 'TUTORIAL'; step: number; done: boolean }
-  | { type: 'DAILY_HELP' };
+  | { type: 'DAILY_HELP' }
+  /** Take the reward for a finished farm goal. */
+  | { type: 'CLAIM_GOAL'; goalId: string };
 
 export type GameEvent =
   /** `reward` marks coins/XP that are gifts (level-ups, the helping hand). */
@@ -46,7 +49,8 @@ export type GameEvent =
   | { type: 'upgraded'; building: 'silo' | 'barn'; tier: number }
   /** A new haystack arrived in storage, ready to place. */
   | { type: 'stackUnlocked'; entityId: string }
-  | { type: 'needleMoved'; fromId: string; toId: string };
+  | { type: 'needleMoved'; fromId: string; toId: string }
+  | { type: 'goal'; goalId: string };
 
 export type Rejection = 'NOT_ENOUGH_COINS' | 'BLOCKED' | 'OUT_OF_BOUNDS' | 'NOT_FOUND' | 'WRONG_STATE' | 'NOT_READY' | 'LOCKED' | 'UNKNOWN_ITEM' | 'FULL';
 
@@ -194,7 +198,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
         next.push(e.type === 'field' ? { ...e, x: m.x, y: m.y } : { ...e, x: m.x, y: m.y, rot: m.rot });
       }
       if (cmd.moves.some((m) => !state.entities.some((e) => e.id === m.entityId))) return reject('NOT_FOUND', 'Something you moved is gone.');
-      const s: FarmState = { ...state, entities: next };
+      const s: FarmState = { ...state, entities: next, stats: bump(state.stats, 'layouts') };
       // The whole new layout must fit: inside the farm and nothing overlapping.
       const grid = buildOccupancy({ ...s, entities: [] }, catalog);
       for (const e of next) {
@@ -284,7 +288,7 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       if (coins < 1) return reject('NOT_READY', 'No coins yet. Your silo sells crops once it is full.');
       const silo = state.silo;
       const siloId = state.entities.find((e) => e.type === 'object' && catalog.objects[e.defId]?.role === 'silo')?.id ?? 'silo';
-      let s: FarmState = { ...state, silo: { ...silo, bank: silo.bank - coins } };
+      let s: FarmState = { ...state, silo: { ...silo, bank: silo.bank - coins }, stats: bump(state.stats, 'bubbles') };
       s = reward(s, catalog, coins, Math.floor(coins / catalog.balance.bubbleCoinsPerXp), siloId, events);
       return { ok: true, state: s, events };
     }
@@ -296,13 +300,23 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       const entities = state.entities.map((e) =>
         e.id === from.id ? { ...from, needles: (from.needles ?? 0) - 1 } : e.id === to.id ? { ...to, needles: (to.needles ?? 0) + 1 } : e);
       events.push({ type: 'needleMoved', fromId: from.id, toId: to.id });
-      return { ok: true, state: { ...state, entities }, events };
+      return { ok: true, state: { ...state, entities, stats: bump(state.stats, 'needles_moved') }, events };
     }
     case 'SETTINGS':
       return { ok: true, state: { ...state, settings: { ...state.settings, ...cmd.patch } }, events };
     case 'TUTORIAL': {
       if (!Number.isInteger(cmd.step) || cmd.step < 0) return reject('WRONG_STATE', 'Bad tutorial step.');
       return { ok: true, state: { ...state, tutorial: { step: cmd.step, done: cmd.done } }, events };
+    }
+    case 'CLAIM_GOAL': {
+      const g = GOALS.find((x) => x.id === cmd.goalId);
+      if (!g) return reject('UNKNOWN_ITEM', 'That goal does not exist.');
+      if ((state.goals ?? []).includes(g.id)) return reject('WRONG_STATE', 'You already got that reward.');
+      if (state.level < g.level || !g.done(state, catalog)) return reject('NOT_READY', `Not done yet: ${g.hint}`);
+      let s: FarmState = { ...state, goals: [...(state.goals ?? []), g.id] };
+      events.push({ type: 'goal', goalId: g.id });
+      s = reward(s, catalog, g.coins, g.xp, 'farm', events, true);
+      return { ok: true, state: s, events };
     }
     case 'DAILY_HELP': {
       const day = new Date(now).toISOString().slice(0, 10);
@@ -313,6 +327,10 @@ function applyCore(state: FarmState, cmd: Command, catalog: Catalog, now: number
       return { ok: true, state: s, events };
     }
   }
+}
+
+function bump(stats: Record<string, number>, key: string): Record<string, number> {
+  return { ...stats, [key]: (stats[key] ?? 0) + 1 };
 }
 
 /** Room left in the barn. */

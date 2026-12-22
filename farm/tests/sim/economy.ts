@@ -10,6 +10,7 @@ import { createStarterFarm } from '../../src/application/farms';
 import { buildOccupancy, PLOT_SIZE } from '../../src/application/world';
 import { armySpace, barnTier, production, settleFarm, siloTier, upkeep } from '../../src/domain/economy';
 import { nextExpansion } from '../../src/domain/progress';
+import { GOALS } from '../../src/domain/goals';
 import type { FarmState } from '../../src/domain/state';
 
 const H = 3600_000;
@@ -72,6 +73,7 @@ export function simulate(sc: Scenario, days: number): DayRow[] {
       const bank = Math.floor(s.silo.bank);
       if (bank >= 1 && run({ type: 'COLLECT_BANK' }, now)) bubble += bank;
       if (run({ type: 'DAILY_HELP' }, now)) help++;
+      for (const g of GOALS) run({ type: 'CLAIM_GOAL', goalId: g.id }, now);
       // Spend until nothing sensible is left (cap the loop so a bug can't spin forever).
       for (let k = 0; k < 40; k++) {
         const made = production(s, cat), eaten = upkeep(s, cat);
